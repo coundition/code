@@ -4,6 +4,7 @@ import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
+import { useView } from '../../composables/useView'
 import { bytes, day } from '../../lib/format'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
@@ -14,6 +15,7 @@ import GameRow from './GameRow.vue'
 
 const { downloads, waiting, finished, jobs, activeId, percentOf } = useDownloads()
 const { find, installed } = useLibrary()
+const { place } = useView()
 const { sessions } = useSessions()
 
 const gamesOf = (ids: string[]) => ids.map(find).filter((game): game is Game => !!game)
@@ -34,7 +36,7 @@ const doneNote = (game: Game) => `${bytes(game.installed!.size)}, ${sessions.val
 
 function playedNote(game: Game) {
   if (sessions.value[game.id]) return statusOf(game)
-  return game.played ? `Last played ${day(game.played.last)}` : 'Never played'
+  return game.played ? `Last played ${day(game.played.last).replace(/^[TY]/, (letter) => letter.toLowerCase())}` : 'Never played'
 }
 
 const groups = computed(() =>
@@ -45,13 +47,17 @@ const groups = computed(() =>
     { title: 'Finished', games: done.value, note: doneNote },
   ].filter((group) => group.games.length),
 )
+const idle = computed(() => !active.value && !groups.value.length)
 </script>
 
 <template>
-  <div class="page">
+  <div class="page" :class="{ idle }">
     <div class="column">
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
-      <p v-else-if="!queued.length && !paused.length && !offline.length" class="none">Nothing is downloading.</p>
+      <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
+        <p>Nothing is downloading.</p>
+        <button class="btn" @click="place = 'all'">Browse games</button>
+      </div>
 
       <section v-for="group in groups" :key="group.title">
         <h2>{{ group.title }}</h2>
@@ -92,12 +98,12 @@ const groups = computed(() =>
 }
 
 @media (min-width: 1300px) {
-  .page {
+  .page:not(.idle) {
     grid-template-columns: minmax(0, 1fr) 400px;
     gap: 24px;
   }
 
-  .storage {
+  .page:not(.idle) .storage {
     align-self: start;
     padding: 16px;
     border-radius: var(--large);
@@ -109,7 +115,14 @@ h2 {
   margin-bottom: 6px;
 }
 
+.none .btn {
+  color: var(--fg);
+}
+
 .none {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
   color: var(--dim);
 }
 
