@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { PanelRightClose } from '@lucide/vue'
+import { useDownloads } from '../../composables/useDownloads'
+import { useInstallSizes } from '../../composables/useInstallSizes'
 import { statusOf } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import { bytes, day, playTime, sized } from '../../lib/format'
@@ -12,12 +14,23 @@ import GameActions from './GameActions.vue'
 
 const props = defineProps<{ game: Game }>()
 const { select } = useView()
+const { downloads } = useDownloads()
+const { sizes, check } = useInstallSizes()
+const CHECK_DELAY = 400
 const broken = ref(false)
+const unknown = ref(false)
+const size = computed(() => sizes.value[props.game.id])
+const installable = computed(() => !props.game.installed && !props.game.needs_launcher)
+const idle = computed(() => installable.value && !downloads.value[props.game.id])
 const art = computed(() => (broken.value ? null : (props.game.hero ?? props.game.cover)))
 const about = computed(() => (props.game.description === props.game.title ? null : props.game.description))
 const facts = computed(() => {
   const { installed, played, developer } = props.game
   const list: [string, string][] = [['Status', statusOf(props.game)]]
+  if (installable.value && (size.value || idle.value)) {
+    const missing = unknown.value ? 'Unknown' : 'Checking'
+    list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
+  }
   if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
   if (installed) list.push(['Size', bytes(installed.size)], ['Version', installed.version])
   if (developer) list.push(['Developer', developer])
@@ -25,6 +38,20 @@ const facts = computed(() => {
 })
 
 watch(() => props.game.id, () => (broken.value = false))
+watch(
+  [() => props.game.id, idle],
+  ([id, wanted], _, onCleanup) => {
+    unknown.value = false
+    if (!wanted) return
+    let current = true
+    const timer = setTimeout(() => check(id).catch(() => (unknown.value ||= current)), CHECK_DELAY)
+    onCleanup(() => {
+      current = false
+      clearTimeout(timer)
+    })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

@@ -2,22 +2,24 @@
 import { computed, onMounted, ref } from 'vue'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useDownloads } from '../../composables/useDownloads'
+import { useInstallSizes } from '../../composables/useInstallSizes'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
-import type { Game, InstallSize } from '../../types/game'
+import type { Game } from '../../types/game'
 import ModalShell from '../ui/ModalShell.vue'
 
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { install } = useDownloads()
+const { sizes, check } = useInstallSizes()
 const { fail } = useNotice()
 const folder = ref('')
 const free = ref<number | null>(null)
-const size = ref<InstallSize | null>(null)
+const size = computed(() => sizes.value[props.game.id])
 const problem = ref<string | null>(null)
-const tooSmall = computed(() => size.value !== null && free.value !== null && size.value.disk > free.value)
+const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk > free.value)
 
 async function useFolder(path: string) {
   folder.value = path
@@ -36,10 +38,7 @@ function start() {
 
 onMounted(() => {
   backend.settings().then((settings) => useFolder(settings.install_folder)).catch(fail)
-  backend
-    .installSize(props.game.id)
-    .then((value) => (size.value = value))
-    .catch((error) => (problem.value = String(error)))
+  check(props.game.id).catch((error) => (problem.value = String(error)))
 })
 </script>
 

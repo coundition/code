@@ -27,9 +27,8 @@ async function focusSearch() {
 
 const quit = () => getCurrentWindow().close()
 
-function gameEntries(game: Game): MenuEntry[] {
+function mainEntries(game: Game): MenuEntry[] {
   const session = sessions.value[game.id]
-  const removing = actions.removing.value === game.id
   if (session) return [{ label: 'Stop', run: () => stop(game.id), disabled: session === 'starting' }]
   const download = downloads.value[game.id]
   if (download) {
@@ -44,16 +43,23 @@ function gameEntries(game: Game): MenuEntry[] {
     ]
   }
   if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher }]
+  const removing = actions.removing.value === game.id
   const entries: MenuEntry[] = [{ label: 'Play', run: () => view.activate(game), keys: 'Enter', disabled: removing }]
   if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing })
-  entries.push(
+  return entries
+}
+
+function gameEntries(game: Game): MenuEntry[] {
+  if (!game.installed) return mainEntries(game)
+  const busy = !!sessions.value[game.id] || !!downloads.value[game.id] || actions.removing.value === game.id
+  return [
+    ...mainEntries(game),
     'line',
     { label: 'Open game folder', run: () => actions.openFolder(game) },
     { label: 'Open log', run: () => actions.openLog(game) },
     'line',
-    { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: removing, danger: true },
-  )
-  return entries
+    { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
+  ]
 }
 
 export const sortNames: Record<Sort, string> = { name: 'Name', played: 'Last played', size: 'Size on disk' }
