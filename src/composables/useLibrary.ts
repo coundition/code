@@ -1,13 +1,15 @@
 import { computed, ref } from 'vue'
 import { backend } from '../lib/backend'
-import type { Game } from '../types/game'
+import { connectable } from '../lib/stores'
+import type { Connectable, Game, Store } from '../types/game'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 
 const games = ref<Game[]>([])
-const refreshing = ref(false)
-const problem = ref<string | null>(null)
-let again = false
+const refreshing = ref<Store[]>([])
+const problems = ref<Partial<Record<Connectable, string>>>({})
+const problem = computed(() => [...new Set(Object.values(problems.value))].join(' '))
+const again = new Set<Connectable>()
 const installed = computed(() => games.value.filter((game) => game.installed))
 const updates = computed(() => games.value.filter(hasUpdate))
 
@@ -20,45 +22,40 @@ async function reload() {
   games.value = await backend.cachedLibrary()
 }
 
-async function report(text: string) {
-  if (!(await check())) {
-    problem.value = OFFLINE
-    return
-  }
-  problem.value = text
-  if (games.value.length) fail(text)
+async function report(store: Connectable, text: string) {
+  const online = await check()
+  problems.value[store] = online ? text : OFFLINE
+  if (online && games.value.length) fail(problem.value)
 }
 
-async function refresh() {
-  if (refreshing.value) {
-    again = true
+async function refresh(store: Connectable) {
+  if (refreshing.value.includes(store)) {
+    again.add(store)
     return
   }
-  refreshing.value = true
-  problem.value = null
+  refreshing.value.push(store)
+  delete problems.value[store]
   try {
-    const { games: found, problems } = await backend.refreshLibrary()
-    games.value = found
-    if (problems.length) await report(problems.join(' '))
+    await backend.refreshLibrary(store)
+    await reload()
   } catch (error) {
-    await report(String(error))
+    await report(store, String(error))
   } finally {
-    refreshing.value = false
+    refreshing.value = refreshing.value.filter((other) => other !== store)
   }
-  if (again) {
-    again = false
-    await refresh()
-  }
+  if (again.delete(store)) await refresh(store)
 }
+
+const refreshAll = () => Promise.all(connectable.map(refresh))
 
 async function start() {
   await reload()
-  if (await check()) await refresh()
-  else problem.value = OFFLINE
+  if (await check()) await refreshAll()
+  else for (const store of connectable) problems.value[store] = OFFLINE
 }
 
 const find = (id: string) => games.value.find((game) => game.id === id)
 
 export const hasUpdate = (game: Game) => !!game.installed?.outdated
 
-export const useLibrary = () => ({ games, installed, updates, refreshing, problem, start, reload, refresh, find })
+export const useLibrary = () => ({ games, installed, updates, refreshing, problem, start, reload, refresh, refreshAll, find })

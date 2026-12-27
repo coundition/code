@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Refreshed, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -9,7 +9,7 @@ export const backend = {
   signInWithBrowser: (store: Connectable) => invoke<void>('sign_in_browser', { store }),
   signOut: (store: Connectable) => invoke<void>('sign_out', { store }),
   cachedLibrary: () => invoke<Game[]>('library_cached'),
-  refreshLibrary: () => invoke<Refreshed>('library_refresh'),
+  refreshLibrary: (store: Connectable) => invoke<void>('library_refresh', { store }),
   installSize: (id: string) => invoke<InstallSize>('install_size', { id }),
   about: (id: string) => invoke<About | null>('game_about', { id }),
   settings: () => invoke<Settings>('settings_get'),

@@ -50,11 +50,6 @@ export interface Disk {
   total: number
 }
 
-export interface Refreshed {
-  games: Game[]
-  problems: string[]
-}
-
 export interface InstallSize {
   download: number
   disk: number

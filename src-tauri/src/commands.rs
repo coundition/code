@@ -2,7 +2,7 @@ use crate::about::{self, About};
 use crate::compat;
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
-use crate::library::{self, Game, InstallSize, Refreshed};
+use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
 use crate::runner::{self, Session, Sessions};
 use crate::settings::{self, Settings};
@@ -129,8 +129,8 @@ pub fn library_cached(paths: State<Paths>) -> Vec<Game> {
 }
 
 #[tauri::command]
-pub async fn library_refresh(paths: State<'_, Paths>) -> Answer<Refreshed> {
-    Ok(library::refresh(&paths).await)
+pub async fn library_refresh(paths: State<'_, Paths>, store: Store) -> Answer<()> {
+    library::refresh(&paths, store).await
 }
 
 #[tauri::command]

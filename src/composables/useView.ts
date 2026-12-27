@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import type { Game, Store } from '../types/game'
-import { storeNames } from '../lib/stores'
+import { connectable, storeNames } from '../lib/stores'
 import { useDownloads } from './useDownloads'
 import { useLibrary } from './useLibrary'
 import { useNetwork } from './useNetwork'
@@ -13,7 +13,7 @@ export type Layout = 'covers' | 'table'
 export type CoverSize = 'small' | 'medium' | 'large'
 export type Filter = 'installed' | 'missing' | 'unplayed'
 
-const { games, installed, updates, find } = useLibrary()
+const { games, installed, updates, refreshing, refresh, find } = useLibrary()
 const { downloads, waiting, resume } = useDownloads()
 const { online } = useNetwork()
 const { say } = useNotice()
@@ -46,6 +46,13 @@ const stores = computed(() =>
     .map((id) => ({ id, name: storeNames[id], count: games.value.filter((game) => game.store === id).length }))
     .filter((store) => store.count),
 )
+
+const listStores = computed(() => {
+  const one = connectable.filter((store) => store === place.value)
+  return one.length ? one : connectable
+})
+const listRefreshing = computed(() => listStores.value.some((store) => refreshing.value.includes(store)))
+const refreshList = () => Promise.all(listStores.value.map(refresh))
 
 const list = computed(() => {
   if (place.value === 'all' || !isList.value) return games.value
@@ -123,6 +130,8 @@ export const useView = () => ({
   search,
   dialog,
   stores,
+  listRefreshing,
+  refreshList,
   shown,
   selected,
   select,

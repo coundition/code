@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { connectable } from '../../composables/useAccounts'
+import { connectable } from '../../lib/stores'
 import LogoMark from '../ui/LogoMark.vue'
 import ConnectorCard from './ConnectorCard.vue'
 import SignIn from './SignIn.vue'

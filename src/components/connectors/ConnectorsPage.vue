@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { connectable, useAccounts } from '../../composables/useAccounts'
+import { useAccounts } from '../../composables/useAccounts'
+import { connectable } from '../../lib/stores'
 import ConnectorCard from './ConnectorCard.vue'
 import SignIn from './SignIn.vue'
 import StoreConnector from './StoreConnector.vue'

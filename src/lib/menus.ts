@@ -3,7 +3,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useAccounts } from '../composables/useAccounts'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
-import { hasUpdate, useLibrary } from '../composables/useLibrary'
+import { hasUpdate } from '../composables/useLibrary'
 import { useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
 import { useSessions } from '../composables/useSessions'
@@ -14,7 +14,6 @@ import type { Game } from '../types/game'
 const view = useView()
 const actions = useGameActions()
 const { connected } = useAccounts()
-const { refresh } = useLibrary()
 const { online } = useNetwork()
 const { sessions, stop } = useSessions()
 const { downloads, leaving, pause, resume, cancel } = useDownloads()
@@ -152,7 +151,7 @@ export const shortcuts: { key: string; label: string; run: () => void }[] = [
   { key: '4', label: 'Connectors', run: () => (view.place.value = 'connectors') },
   { key: ',', label: 'Settings', run: () => (view.place.value = 'settings') },
   { key: 'f', label: 'Search games', run: focusSearch },
-  { key: 'r', label: 'Refresh the library', run: refresh },
+  { key: 'r', label: 'Refresh the library', run: view.refreshList },
   { key: 'q', label: 'Quit Coundition', run: quit },
 ]
 

@@ -1,4 +1,6 @@
-import type { Store } from '../types/game'
+import type { Connectable, Store } from '../types/game'
+
+export const connectable: Connectable[] = ['epic', 'gog']
 
 export const storeNames: Record<Store, string> = {
   epic: 'Epic Games',

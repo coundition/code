@@ -7,8 +7,8 @@ import { openGameMenu } from '../../lib/menus'
 import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
-const { games, refreshing, problem, refresh } = useLibrary()
-const { place, search, filters, clearFilters, shown, layout, coverSize, selected, select, activate } = useView()
+const { games, refreshing, problem } = useLibrary()
+const { place, search, filters, clearFilters, shown, layout, coverSize, refreshList, selected, select, activate } = useView()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
@@ -35,10 +35,10 @@ async function move(event: KeyboardEvent) {
       <p v-else-if="search">No game matches "{{ search }}".</p>
       <p v-else-if="games.length && place === 'updates'">Every installed game is up to date.</p>
       <p v-else-if="games.length">Nothing is installed yet. Pick a game from All games to install it.</p>
-      <p v-else-if="refreshing">Getting your games. A large library can take a minute the first time.</p>
+      <p v-else-if="refreshing.length">Getting your games. A large library can take a minute the first time.</p>
       <template v-else>
-        <p>{{ problem ?? 'No games yet. Get a game in one of your connected stores, then refresh.' }}</p>
-        <button v-if="online" class="btn" @click="refresh">{{ problem ? 'Try again' : 'Refresh' }}</button>
+        <p>{{ problem || 'No games yet. Get a game in one of your connected stores, then refresh.' }}</p>
+        <button v-if="online" class="btn" @click="refreshList">{{ problem ? 'Try again' : 'Refresh' }}</button>
       </template>
     </div>
     <GameTable v-else-if="layout === 'table'" />

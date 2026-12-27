@@ -34,12 +34,6 @@ pub struct InstallSize {
     pub disk: u64,
 }
 
-#[derive(Serialize)]
-pub struct Refreshed {
-    games: Vec<Game>,
-    problems: Vec<String>,
-}
-
 fn cache_name(store: Store) -> String {
     format!("{}-library.json", store.id())
 }
@@ -73,10 +67,12 @@ pub fn cached(paths: &Paths) -> Vec<Game> {
     games
 }
 
-pub async fn refresh(paths: &Paths) -> Refreshed {
-    let signed_in = |store: Store| store.account(paths).is_some();
-    let epic = async { if signed_in(Store::Epic) { epic::library::refresh(paths).await } else { Ok(()) } };
-    let gog = async { if signed_in(Store::Gog) { gog::library::refresh(paths).await } else { Ok(()) } };
-    let (epic, gog) = tokio::join!(epic, gog);
-    Refreshed { games: cached(paths), problems: [epic, gog].into_iter().filter_map(Result::err).collect() }
+pub async fn refresh(paths: &Paths, store: Store) -> Result<(), String> {
+    if store.account(paths).is_none() {
+        return Ok(());
+    }
+    match store {
+        Store::Epic => epic::library::refresh(paths).await,
+        Store::Gog => gog::library::refresh(paths).await,
+    }
 }

@@ -35,7 +35,7 @@ const places = computed(() => [
       <button v-for="store in stores" :key="store.id" :aria-current="place === store.id ? 'page' : undefined" @click="place = store.id">
         <StoreIcon :store="store.id" />
         <span>{{ store.name }}</span>
-        <RefreshCw v-if="refreshing" class="spin" :size="12" aria-label="Refreshing" />
+        <RefreshCw v-if="refreshing.includes(store.id)" class="spin" :size="12" aria-label="Refreshing" />
         <small v-else>{{ store.count }}</small>
       </button>
       <button :aria-current="place === 'connectors' ? 'page' : undefined" @click="place = 'connectors'">

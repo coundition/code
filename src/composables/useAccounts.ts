@@ -1,12 +1,10 @@
 import { computed, ref, watch } from 'vue'
 import { backend, onSignIn } from '../lib/backend'
-import { storeNames } from '../lib/stores'
+import { connectable, storeNames } from '../lib/stores'
 import type { Connectable } from '../types/game'
 import { useLibrary } from './useLibrary'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
-
-export const connectable: Connectable[] = ['epic', 'gog']
 
 const accounts = ref<Partial<Record<Connectable, string>>>({})
 const ready = ref(false)
@@ -18,7 +16,7 @@ const library = useLibrary()
 const { online } = useNetwork()
 
 watch(online, (value) => {
-  if (value && connected.value.length) library.refresh()
+  if (value && connected.value.length) library.refreshAll()
 })
 
 async function start() {
@@ -27,7 +25,7 @@ async function start() {
     if (update.state === 'failed') fail(update.error)
     if (update.state === 'connected') {
       accounts.value[update.store] = update.name
-      library.refresh()
+      library.refresh(update.store)
     }
   })
   accounts.value = await backend.accounts()

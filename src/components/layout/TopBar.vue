@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RefreshCw, Search, X } from '@lucide/vue'
-import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
@@ -9,18 +8,18 @@ import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, isList, search, selected, shown } = useView()
-const { refreshing, refresh } = useLibrary()
+const { place, isList, search, listRefreshing, refreshList, selected, shown } = useView()
 const { online } = useNetwork()
 const titles = { all: 'All games', installed: 'Installed', updates: 'Updates', downloads: 'Downloads', connectors: 'Connectors', settings: 'Settings', ...storeNames }
 const title = computed(() => titles[place.value])
+const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${title.value}` : 'Refresh all stores'))
 </script>
 
 <template>
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
-    <button v-if="isList && online" v-tip="'Refresh the library (Ctrl+R)'" class="refresh" aria-label="Refresh the library" :disabled="refreshing" @click="refresh">
-      <RefreshCw :class="{ spin: refreshing }" :size="14" />
+    <button v-if="isList && online" v-tip="`${refreshLabel} (Ctrl+R)`" class="refresh" :aria-label="refreshLabel" :disabled="listRefreshing" @click="refreshList">
+      <RefreshCw :class="{ spin: listRefreshing }" :size="14" />
     </button>
     <OfflineBadge />
     <label v-if="isList" class="find" for="search">
