@@ -95,7 +95,7 @@ It needs `dbus-run-session` because only one copy of Coundition runs per desktop
 
 ## Reporting a bug
 
-Open an issue with your distro, the game, the store it's from, and what you did before it broke. Add the game's log: right-click the game and choose **Open log**. Download logs are in the `logs` folder and end in `-download.log`. Read a log through and take out any login codes before you post it.
+Open **Settings > About** in the app and press **Report**. The form asks for your system details, which you can copy from the same page. Add the game's log too: right-click the game and choose **Open log**. Download logs are in the `logs` folder and end in `-download.log`. Read a log through and take out any login codes before you post it.
 
 Security problems go through the private form in [SECURITY.md](SECURITY.md).
 

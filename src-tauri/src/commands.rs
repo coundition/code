@@ -101,7 +101,7 @@ pub fn open_video(id: String) -> Answer<()> {
 
 #[tauri::command]
 pub fn open_project_page(new_issue: bool) -> Answer<()> {
-    xdg_open(if new_issue { format!("{PROJECT}/issues/new") } else { PROJECT.into() })
+    xdg_open(if new_issue { format!("{PROJECT}/issues/new?template=bug.yml") } else { PROJECT.into() })
 }
 
 #[tauri::command]

@@ -1,0 +1,41 @@
+name: Something is broken
+description: A game won't install or start, or the app does something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: Tell us what you did, what you expected, and what you got. If the app showed an error, copy its exact text.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Leave this empty if it has nothing to do with one game.
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store
+      options:
+        - Epic Games
+        - GOG
+        - Not about a store
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: Your system
+      description: In Coundition, open Settings > About and press Copy next to "Your system". If the app won't open, write down your distro and the Coundition version. Add your graphics card if a game won't start or looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Right-click the game and choose Open log. For a failed download, use the file ending in `-download.log` in `~/.local/share/coundition/logs`.
+        Read it through first and take out login codes and tokens.
+      render: text
