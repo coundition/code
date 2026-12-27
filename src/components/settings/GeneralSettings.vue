@@ -40,6 +40,9 @@ const sorts = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label:
   <section>
     <h2>Window</h2>
     <div class="card">
+      <SettingRow title="Keep running in the background" note="Closing the window leaves Coundition open. To quit, press Ctrl+Q or use the tray icon.">
+        <ToggleSwitch :model-value="settings!.keep_running" label="Keep running in the background" @update:model-value="change({ keep_running: $event })" />
+      </SettingRow>
       <SettingRow title="Minimize while playing" note="The window comes back when you close the game.">
         <ToggleSwitch
           :model-value="settings!.minimize_while_playing"

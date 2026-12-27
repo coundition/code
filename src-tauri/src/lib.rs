@@ -1,4 +1,5 @@
 mod about;
+mod background;
 mod commands;
 mod compat;
 mod downloads;
@@ -29,10 +30,7 @@ use videos::Videos;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+            background::show(app);
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(Downloads::default())
@@ -42,11 +40,20 @@ pub fn run() {
             let data = dirs::data_dir().ok_or("Couldn't find your data folder")?.join("coundition");
             let tools = app.path().resource_dir()?.join("tools");
             app.manage(Paths { data, tools });
+            background::add_tray(app.handle())?;
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
-                window.app_handle().exit(0);
+            if window.label() != "main" {
+                return;
+            }
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    background::close(window.app_handle());
+                }
+                WindowEvent::Destroyed => window.app_handle().exit(0),
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -81,6 +88,7 @@ pub fn run() {
             commands::uninstall,
             commands::game_play,
             commands::game_stop,
+            commands::quit,
         ])
         .build(tauri::generate_context!())
         .expect("Coundition couldn't start")

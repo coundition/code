@@ -11,6 +11,7 @@ pub struct Settings {
     pub overlay: bool,
     pub game_mode: bool,
     pub minimize_while_playing: bool,
+    pub keep_running: bool,
     pub start_page: String,
 }
 
@@ -23,6 +24,7 @@ impl Default for Settings {
             overlay: false,
             game_mode: false,
             minimize_while_playing: false,
+            keep_running: true,
             start_page: "all".into(),
         }
     }
@@ -73,6 +75,7 @@ mod tests {
         std::fs::write(paths.settings(), r#"{"install_folder":"/games"}"#).unwrap();
         let mut settings = load(&paths);
         assert_eq!((settings.install_folder.to_str(), settings.parts_at_once), (Some("/games"), 16));
+        assert!(settings.keep_running);
         settings.parts_at_once = 4;
         save(&paths, &settings).unwrap();
         assert_eq!(load(&paths).parts_at_once, 4);

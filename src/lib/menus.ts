@@ -1,11 +1,11 @@
 import { nextTick } from 'vue'
-import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useAccounts } from '../composables/useAccounts'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
 import { hasUpdate } from '../composables/useLibrary'
 import { useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
+import { useQuit } from '../composables/useQuit'
 import { useSessions } from '../composables/useSessions'
 import { waitingFor } from '../composables/useStatus'
 import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
@@ -25,8 +25,6 @@ async function focusSearch() {
   await nextTick()
   document.querySelector<HTMLInputElement>('#search')?.select()
 }
-
-const quit = () => getCurrentWindow().close()
 
 function mainEntries(game: Game): MenuEntry[] {
   const session = sessions.value[game.id]
@@ -152,7 +150,7 @@ export const shortcuts: { key: string; label: string; run: () => void }[] = [
   { key: ',', label: 'Settings', run: () => (view.place.value = 'settings') },
   { key: 'f', label: 'Search games', run: focusSearch },
   { key: 'r', label: 'Refresh the library', run: view.refreshList },
-  { key: 'q', label: 'Quit Coundition', run: quit },
+  { key: 'q', label: 'Quit Coundition', run: () => useQuit().quit() },
 ]
 
 export function onShortcut(event: KeyboardEvent) {

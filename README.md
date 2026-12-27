@@ -38,7 +38,7 @@ The first start compiles every Rust dependency, so give it a few minutes. It als
 | `pnpm typecheck` | Checks the TypeScript and Vue code |
 | `cargo test --lib` | Runs the Rust tests, from `src-tauri` |
 | `pnpm tools` | Downloads the pinned programs without starting the app |
-| `pnpm tauri build --bundles deb` | Builds a `.deb` in `src-tauri/target/release/bundle` |
+| `pnpm tauri build --bundles deb` | Builds a `.deb` in `src-tauri/target/release/bundle`. On Ubuntu it also needs `libayatana-appindicator3-dev` |
 
 `pnpm dev` on its own serves the interface with no backend behind it, so you won't get far with it in a normal browser.
 

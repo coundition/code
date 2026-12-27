@@ -29,6 +29,7 @@ export interface Settings {
   overlay: boolean
   game_mode: boolean
   minimize_while_playing: boolean
+  keep_running: boolean
   start_page: 'all' | 'installed'
 }
 
@@ -80,6 +81,8 @@ export type DownloadUpdate = { id: string } & (Download | { state: 'done' | 'can
 export type Session = 'starting' | 'preparing' | 'running'
 
 export type SessionUpdate = { id: string } & ({ state: Session } | { state: 'stopped'; error: string | null })
+
+export type Obstacle = 'game' | 'download'
 
 export type SignInUpdate = { store: Connectable } & (
   | { state: 'checking' }

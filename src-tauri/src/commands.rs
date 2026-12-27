@@ -1,4 +1,5 @@
 use crate::about::{self, About};
+use crate::background;
 use crate::compat;
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
@@ -161,8 +162,10 @@ pub fn settings_get(paths: State<Paths>) -> Settings {
 }
 
 #[tauri::command]
-pub fn settings_save(paths: State<Paths>, settings: Settings) -> Answer<()> {
-    settings::save(&paths, &settings)
+pub fn settings_save(app: AppHandle, paths: State<Paths>, settings: Settings) -> Answer<()> {
+    settings::save(&paths, &settings)?;
+    background::show_tray(&app, settings.keep_running);
+    Ok(())
 }
 
 #[tauri::command]
@@ -286,4 +289,9 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
 #[tauri::command]
 pub fn game_stop(sessions: State<Sessions>, id: String) -> Answer<()> {
     sessions.stop(&id)
+}
+
+#[tauri::command]
+pub fn quit(app: AppHandle, stop_downloads: bool) {
+    background::quit(&app, stop_downloads);
 }

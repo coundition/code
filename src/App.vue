@@ -7,6 +7,7 @@ import WelcomePage from './components/connectors/WelcomePage.vue'
 import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
 import OfflineBadge from './components/layout/OfflineBadge.vue'
+import QuitDialog from './components/layout/QuitDialog.vue'
 import SideBar from './components/layout/SideBar.vue'
 import TipPopup from './components/layout/TipPopup.vue'
 import TopBar from './components/layout/TopBar.vue'
@@ -18,6 +19,7 @@ import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
 import { useNetwork } from './composables/useNetwork'
 import { useNotice } from './composables/useNotice'
+import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
 import { useView } from './composables/useView'
@@ -37,7 +39,7 @@ onMounted(async () => {
     const { settings, load } = useSettings()
     await load()
     place.value = settings.value!.start_page
-    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start()])))
+    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start()])))
     await start()
   } catch (error) {
     fail(error)
@@ -64,6 +66,7 @@ onMounted(async () => {
     </main>
     <InfoBar />
     <GameDialogs />
+    <QuitDialog />
     <MenuPopup />
     <TipPopup />
   </div>

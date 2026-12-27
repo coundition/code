@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, SessionUpdate, Settings, SignInUpdate, PlayTools, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -34,6 +34,7 @@ export const backend = {
   isOnline: () => invoke<boolean>('is_online'),
   openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
+  quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
 }
 
 export const onSignIn = (run: (update: SignInUpdate) => void) =>
@@ -44,3 +45,6 @@ export const onDownload = (run: (update: DownloadUpdate) => void) =>
 
 export const onSession = (run: (update: SessionUpdate) => void) =>
   listen<SessionUpdate>('game://session', (event) => run(event.payload))
+
+export const onObstacle = (run: (obstacle: Obstacle) => void) =>
+  listen<Obstacle>('app://obstacle', (event) => run(event.payload))
