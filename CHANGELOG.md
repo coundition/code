@@ -1,3 +1,9 @@
+## 26.1228.1 - 2026-12-28
+
+### Fixed
+
+- Fixed issue where the tray icon was missing after starting a game from a shortcut with Run in the background turned off.
+
 ## 26.1227.1 - 2026-12-27
 
 ### Added

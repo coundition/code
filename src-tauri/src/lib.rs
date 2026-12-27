@@ -103,6 +103,7 @@ pub fn run() {
             commands::install::uninstall,
             commands::play::game_play,
             commands::play::game_stop,
+            commands::app::show_window,
             commands::app::quit,
             commands::app::set_tray_games,
             commands::play::wanted_game,

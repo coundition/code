@@ -81,7 +81,6 @@ pub fn add_tray(app: &AppHandle) -> tauri::Result<()> {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
-    show_tray(app, settings::load(&app.state::<Paths>()).keep_running);
     Ok(())
 }
 
@@ -97,6 +96,7 @@ pub fn show(app: &AppHandle) {
         let _ = window.unminimize();
         let _ = window.set_focus();
     }
+    show_tray(app, settings::load(&app.state::<Paths>()).keep_running);
 }
 
 pub fn close(app: &AppHandle) {

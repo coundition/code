@@ -52,6 +52,11 @@ pub fn disk_space(folder: PathBuf) -> Option<settings::Disk> {
 }
 
 #[tauri::command]
+pub fn show_window(app: AppHandle) {
+    background::show(&app);
+}
+
+#[tauri::command]
 pub fn quit(app: AppHandle, stop_downloads: bool) {
     background::quit(&app, stop_downloads);
 }

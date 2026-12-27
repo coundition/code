@@ -35,6 +35,7 @@ export const backend = {
   isOnline: () => invoke<boolean>('is_online'),
   openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
+  showWindow: () => invoke<void>('show_window'),
   quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
   setShortcut: (id: string, wanted: boolean) => invoke<void>('set_shortcut', { id, wanted }),
   wantedGame: () => invoke<string | null>('wanted_game'),

@@ -1,4 +1,3 @@
-import { getCurrentWindow } from '@tauri-apps/api/window'
 import { backend, onPlay } from '../lib/backend'
 import { useDownloads } from './useDownloads'
 import { useGameActions } from './useGameActions'
@@ -18,7 +17,7 @@ async function launch() {
   const id = await backend.wantedGame()
   if (!id || sessions.value[id]) return
   if (!downloads.value[id] && !removing.value.includes(id)) return play(id)
-  await getCurrentWindow().show()
+  await backend.showWindow()
   const game = find(id)
   if (game) showGame(game)
   fail(`${game?.title ?? 'The game'} can't start while it is being downloaded or removed.`)
