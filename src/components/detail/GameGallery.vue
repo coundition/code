@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, Play } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
+import { videoPicture } from '../../composables/usePictures'
 import { backend } from '../../lib/backend'
 import type { About } from '../../types/game'
 
@@ -41,7 +42,7 @@ function step(by: number) {
     <div v-if="video" class="large">
       <iframe :key="video.id" :src="video.page" :title="`${title}, video`" allow="autoplay; encrypted-media; fullscreen" allowfullscreen />
     </div>
-    <div v-else-if="picture" class="large">
+    <div v-else-if="picture" class="large" :style="{ backgroundImage: `url('${picture.small}')` }">
       <img :key="picture.large" :src="picture.large" :alt="`${title}, picture ${at + 1} of ${about.pictures.length}`" draggable="false" />
       <template v-if="about.pictures.length > 1">
         <button class="turn" aria-label="Previous picture" @click="step(-1)"><ChevronLeft :size="20" /></button>
@@ -58,7 +59,7 @@ function step(by: number) {
         :disabled="!online"
         @click="watchVideo(item.id)"
       >
-        <img :src="`https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`" alt="" loading="lazy" draggable="false" />
+        <img :src="videoPicture(item.id)" alt="" draggable="false" />
         <span><Play :size="16" fill="currentColor" /></span>
       </button>
       <button
@@ -68,7 +69,7 @@ function step(by: number) {
         :aria-current="(!video && index === at) || undefined"
         @click="show(index)"
       >
-        <img :src="item.small" alt="" loading="lazy" draggable="false" />
+        <img :src="item.small" alt="" draggable="false" />
       </button>
     </div>
     <button v-if="video" class="btn" @click="backend.openVideo(video.id).catch(fail)">Open on YouTube</button>
@@ -86,7 +87,7 @@ function step(by: number) {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--bg) center / contain no-repeat;
 }
 
 img {

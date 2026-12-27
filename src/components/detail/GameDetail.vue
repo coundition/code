@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ChevronRight, PanelRightClose } from '@lucide/vue'
 import { useAbout } from '../../composables/useAbout'
 import { useNetwork } from '../../composables/useNetwork'
+import { usePictures } from '../../composables/usePictures'
 import { useView } from '../../composables/useView'
 import { sized } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
@@ -17,6 +18,7 @@ const LOAD_DELAY = 250
 const props = defineProps<{ game: Game }>()
 const { select, dialog } = useView()
 const { about, load } = useAbout()
+const { preload, stop } = usePictures()
 const { online } = useNetwork()
 const broken = ref(false)
 const art = computed(() => (broken.value ? null : (props.game.hero ?? props.game.cover)))
@@ -29,8 +31,17 @@ watch(
   [() => props.game.id, online] as const,
   ([id], _, onCleanup) => {
     broken.value = false
-    const timer = setTimeout(() => load(id).catch(() => {}), LOAD_DELAY)
-    onCleanup(() => clearTimeout(timer))
+    let current = true
+    const timer = setTimeout(async () => {
+      await load(id).catch(() => {})
+      const found = about.value[id]
+      if (current && found && online.value) preload(found)
+    }, LOAD_DELAY)
+    onCleanup(() => {
+      current = false
+      clearTimeout(timer)
+      stop()
+    })
   },
   { immediate: true },
 )
