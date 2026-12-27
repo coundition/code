@@ -16,6 +16,7 @@ mod settings;
 mod sign_in;
 mod storage;
 mod stores;
+mod system;
 mod videos;
 
 use downloads::Downloads;
@@ -71,6 +72,8 @@ pub fn run() {
             commands::active_downloads,
             commands::active_games,
             commands::open_data_folder,
+            commands::open_project_page,
+            commands::system_details,
             commands::disk_space,
             commands::install_start,
             commands::install_cancel,

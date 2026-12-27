@@ -9,6 +9,7 @@ use crate::settings::{self, Settings};
 use crate::sign_in;
 use crate::storage;
 use crate::stores::Store;
+use crate::system;
 use crate::videos::Videos;
 use crate::{epic, gog, network};
 use serde::Serialize;
@@ -18,6 +19,8 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 type Answer<T> = Result<T, String>;
+
+const PROJECT: &str = "https://github.com/coundition/code";
 
 #[derive(Clone, Serialize)]
 pub struct Update<T> {
@@ -94,6 +97,16 @@ pub fn open_video(id: String) -> Answer<()> {
         return Err("This video can't be opened.".into());
     }
     xdg_open(format!("https://www.youtube.com/watch?v={id}"))
+}
+
+#[tauri::command]
+pub fn open_project_page(new_issue: bool) -> Answer<()> {
+    xdg_open(if new_issue { format!("{PROJECT}/issues/new") } else { PROJECT.into() })
+}
+
+#[tauri::command]
+pub fn system_details() -> String {
+    system::details()
 }
 
 #[tauri::command]
