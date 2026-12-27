@@ -35,6 +35,7 @@ The first start compiles every Rust dependency, so give it a few minutes. It als
 | Command | What it does |
 | --- | --- |
 | `pnpm tauri dev` | Runs the app and rebuilds it when you save |
+| `pnpm rules` | Checks file length, shared buttons and colours, and stray comments |
 | `pnpm typecheck` | Checks the TypeScript and Vue code |
 | `cargo test --lib` | Runs the Rust tests, from `src-tauri` |
 | `pnpm tools` | Downloads the pinned programs without starting the app |
@@ -46,7 +47,7 @@ The first start compiles every Rust dependency, so give it a few minutes. It als
 
 Coundition leaves most of the store work to other programs: [legendary](https://github.com/Heroic-Games-Launcher/legendary) for Epic, [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) for GOG, and [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) for Proton. It runs them as separate processes and reads what they print.
 
-The window calls Rust through the commands in `commands.rs`. Rust answers with events: `store://sign-in`, `install://status`, and `game://session`. On the interface side, all of that goes through `src/lib/backend.ts`.
+The window calls Rust through the commands in `src-tauri/src/commands/`. Rust answers with events: `store://sign-in`, `install://status`, and `game://session`. On the interface side, all of that goes through `src/lib/backend.ts`.
 
 Epic downloads get some extra code. legendary can wait forever on a server that has gone silent, so we replace its download worker with our own. It moves to the next server after five seconds without data. Before a download over 200 MB, Coundition also times each of Epic's servers for about a second and starts with the fastest.
 
@@ -54,11 +55,11 @@ Epic downloads get some extra code. legendary can wait forever on a server that 
 
 ```
 src/                     the interface
-  components/            one folder per part of the window
+  components/            one folder per part of the window, shared pieces in ui/
   composables/           shared state: library, downloads, sessions, settings
   lib/                   backend calls, menus, shortcuts, formatting
 src-tauri/
-  src/commands.rs        every command the interface can call
+  src/commands/          every command the interface can call, one file per topic
   src/downloads.rs       the download queue
   src/runner.rs          starts and stops games through umu
   src/epic/, src/gog/    one folder per store
