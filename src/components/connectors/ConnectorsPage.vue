@@ -23,13 +23,9 @@ const { connected } = useAccounts()
   display: grid;
   flex: 1;
   align-content: start;
-  gap: 16px;
+  gap: 24px;
   min-height: 0;
   overflow-y: auto;
   padding: 4px 20px 24px;
-}
-
-.page > * {
-  max-width: 640px;
 }
 </style>

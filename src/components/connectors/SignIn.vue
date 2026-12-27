@@ -61,6 +61,7 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
 <style scoped>
 .under {
   flex-basis: 100%;
+  max-width: 640px;
 }
 
 form {

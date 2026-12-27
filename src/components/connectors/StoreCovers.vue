@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useLibrary } from '../../composables/useLibrary'
+import { useView } from '../../composables/useView'
+import type { Connectable } from '../../types/game'
+import Cover from '../library/Cover.vue'
+import PressArea from '../ui/PressArea.vue'
+
+const MOST = 24
+
+const props = defineProps<{ store: Connectable }>()
+const { games } = useLibrary()
+const { showGame } = useView()
+
+const first = computed(() =>
+  games.value
+    .filter((game) => game.store === props.store)
+    .sort((a, b) => (b.played?.last ?? 0) - (a.played?.last ?? 0) || Number(!!b.installed) - Number(!!a.installed) || a.title.localeCompare(b.title))
+    .slice(0, MOST),
+)
+</script>
+
+<template>
+  <div v-if="first.length" class="covers">
+    <PressArea v-for="game in first" :key="game.id" v-tip class="game" tabindex="-1" :aria-label="game.title" @click="showGame(game)"><Cover :game="game" /></PressArea>
+  </div>
+</template>
+
+<style scoped>
+.covers {
+  display: grid;
+  grid-template-rows: auto;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-auto-rows: 0;
+  column-gap: 12px;
+  overflow: hidden;
+}
+
+.game {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.game:hover {
+  opacity: 0.85;
+}
+
+.game:active {
+  opacity: 0.7;
+}
+</style>
