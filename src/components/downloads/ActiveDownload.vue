@@ -7,7 +7,6 @@ import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
-import LoadingText from '../ui/LoadingText.vue'
 import SpeedChart from './SpeedChart.vue'
 
 const props = defineProps<{ game: Game }>()
@@ -46,9 +45,8 @@ const stats = computed<[string, string][]>(() => {
       <img v-if="art" :src="sized(art, 480)" alt="" draggable="false" />
       <div class="about">
         <button v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</button>
-        <p v-if="!progress"><LoadingText>Getting ready</LoadingText></p>
-        <p v-else-if="stalled">No data coming in. Still trying.</p>
-        <p v-else>Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
+        <p v-if="stalled && progress">No data coming in. Still trying.</p>
+        <p v-else-if="progress">Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
       </div>
       <GameButton :game="game" />
       <CancelDownload :game="game" />
