@@ -4,8 +4,7 @@ withDefaults(defineProps<{ size?: number }>(), { size: 16 })
 
 <template>
   <svg viewBox="0 0 38 38" :width="size" :height="size" aria-hidden="true">
-    <circle class="ring" cx="19" cy="19" r="15.9155" />
-    <circle class="arc" cx="19" cy="19" r="15.9155" />
+    <circle cx="19" cy="19" r="15.9155" />
   </svg>
 </template>
 
@@ -18,13 +17,6 @@ circle {
   fill: none;
   stroke: var(--fg);
   stroke-width: 5;
-}
-
-.ring {
-  opacity: 0.16;
-}
-
-.arc {
   stroke-linecap: round;
   transform-origin: 19px 19px;
   animation:
