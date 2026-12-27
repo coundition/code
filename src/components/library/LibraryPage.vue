@@ -33,11 +33,11 @@ async function move(event: KeyboardEvent) {
         <button class="btn" @click="clearFilters">Clear filters</button>
       </template>
       <p v-else-if="search">No game matches "{{ search }}".</p>
-      <p v-else-if="games.length && place === 'updates'">Every installed game is up to date.</p>
-      <p v-else-if="games.length">Nothing is installed yet. Pick a game from All games to install it.</p>
-      <p v-else-if="refreshing.length">Getting your games. A large library can take a minute the first time.</p>
+      <p v-else-if="games.length && place === 'updates'">Everything is up to date.</p>
+      <p v-else-if="games.length">Nothing installed yet. Pick a game from All games.</p>
+      <p v-else-if="refreshing.length">Loading your games. A big library can take a minute the first time.</p>
       <template v-else>
-        <p>{{ problem || 'No games yet. Get a game in one of your connected stores, then refresh.' }}</p>
+        <p>{{ problem || 'No games yet. If you just got one, refresh.' }}</p>
         <button v-if="online" class="btn" @click="refreshList">{{ problem ? 'Try again' : 'Refresh' }}</button>
       </template>
     </div>

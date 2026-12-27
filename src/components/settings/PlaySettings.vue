@@ -24,7 +24,7 @@ onMounted(() => backend.playTools().then((found) => (tools.value = found)).catch
   <section>
     <h2>Proton</h2>
     <div class="card">
-      <SettingRow title="Proton version" note="Proton runs Windows games on Linux. Automatic keeps UMU-Proton up to date. The list shows the versions in Steam's compatibilitytools.d folder.">
+      <SettingRow title="Proton version" note="Proton runs Windows games on Linux. Automatic uses the latest UMU-Proton. Versions in Steam's compatibilitytools.d folder show up here too.">
         <SelectButton :model-value="settings!.proton" label="Proton version" :choices="protons" @update:model-value="change({ proton: $event })" />
       </SettingRow>
     </div>
@@ -32,13 +32,13 @@ onMounted(() => backend.playTools().then((found) => (tools.value = found)).catch
   <section v-if="tools">
     <h2>While playing</h2>
     <div class="card">
-      <SettingRow title="Performance overlay" :note="tools.overlay ? 'Shows FPS, temperatures, and load over the game with MangoHud.' : 'Install MangoHud to show FPS, temperatures, and load over the game.'">
+      <SettingRow title="Performance overlay" :note="tools.overlay ? 'Shows FPS, temperatures, and load while you play.' : 'Install MangoHud to see FPS, temperatures, and load while you play.'">
         <ToggleSwitch :model-value="settings!.overlay" label="Performance overlay" :disabled="!tools.overlay" @update:model-value="change({ overlay: $event })" />
       </SettingRow>
-      <SettingRow title="GameMode" :note="tools.game_mode ? 'Asks the system to favour the game while it runs.' : 'Install GameMode to have the system favour the game while it runs.'">
+      <SettingRow title="GameMode" :note="tools.game_mode ? 'Tells your system to put the game first while it runs.' : 'Install GameMode to put the game first while it runs.'">
         <ToggleSwitch :model-value="settings!.game_mode" label="GameMode" :disabled="!tools.game_mode" @update:model-value="change({ game_mode: $event })" />
       </SettingRow>
     </div>
-    <p class="hint">These settings apply to every game, from its next start.</p>
+    <p class="hint">Changes apply the next time you start a game.</p>
   </section>
 </template>

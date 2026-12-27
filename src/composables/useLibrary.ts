@@ -16,7 +16,7 @@ const updates = computed(() => games.value.filter(hasUpdate))
 const { fail } = useNotice()
 const { check } = useNetwork()
 
-const OFFLINE = "You're offline. Your games load when the connection is back."
+const OFFLINE = "You're offline. Your games will load once you're back online."
 
 async function reload() {
   games.value = await backend.cachedLibrary()

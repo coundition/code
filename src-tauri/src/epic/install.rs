@@ -86,7 +86,7 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     }
     Err(cli::explain(&log)
         .or(problem)
-        .unwrap_or_else(|| "The download stopped before it finished. Install it again to continue.".into()))
+        .unwrap_or_else(|| "The download stopped before it finished. Resume it to continue.".into()))
 }
 
 pub async fn uninstall(paths: &Paths, id: &str) -> Result<(), String> {

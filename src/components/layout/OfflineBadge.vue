@@ -2,7 +2,7 @@
 import { LoaderCircle, WifiOff } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 
-const help = 'No internet connection. Installed games can still start. Click to check again.'
+const help = 'No internet. You can still play installed games. Click to check again.'
 const { online, checking, check } = useNetwork()
 </script>
 

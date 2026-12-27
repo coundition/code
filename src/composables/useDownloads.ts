@@ -110,7 +110,7 @@ async function onUpdate(update: DownloadUpdate) {
     return
   }
   forget(id)
-  say(`${title}: download stopped. Install it again to continue where it left off.`)
+  say(`Stopped downloading ${title}. Install it again to pick up where you left off.`)
 }
 
 async function start() {

@@ -26,10 +26,10 @@ const sorts = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label:
   <section>
     <h2>Library</h2>
     <div class="card">
-      <SettingRow title="First page" note="The page Coundition shows when it opens.">
+      <SettingRow title="First page" note="What you see when Coundition opens.">
         <ChoiceGroup :model-value="settings!.start_page" label="First page" :choices="pages" @update:model-value="change({ start_page: $event })" />
       </SettingRow>
-      <SettingRow title="Show games as" note="Covers show the artwork. The list adds store, status, and size columns.">
+      <SettingRow title="Show games as" note="The list also shows store, status, and size.">
         <ChoiceGroup v-model="layout" label="Show games as" :choices="layouts" />
       </SettingRow>
       <SettingRow title="Sort games by">
@@ -40,7 +40,7 @@ const sorts = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label:
   <section>
     <h2>Window</h2>
     <div class="card">
-      <SettingRow title="Minimize while playing" note="Coundition steps aside when a game starts and comes back when you close it.">
+      <SettingRow title="Minimize while playing" note="The window comes back when you close the game.">
         <ToggleSwitch
           :model-value="settings!.minimize_while_playing"
           label="Minimize while playing"

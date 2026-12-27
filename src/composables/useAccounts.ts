@@ -38,7 +38,7 @@ async function signOut(store: Connectable) {
     await backend.signOut(store)
     delete accounts.value[store]
     await library.reload()
-    say(`${storeNames[store]} account disconnected. Installed games stay on your disk.`)
+    say(`${storeNames[store]} disconnected. Installed games stay on your disk.`)
   } catch (error) {
     fail(error)
   }

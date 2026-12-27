@@ -63,9 +63,9 @@ onMounted(() => {
       <dt>Free in this folder</dt>
       <dd :class="{ bad: tooSmall }">{{ free === null ? 'Unknown' : bytes(free) }}</dd>
     </dl>
-    <p v-if="tooSmall" class="bad">There isn't enough space here. Free some up or choose another folder.</p>
+    <p v-if="tooSmall" class="bad">Not enough space here. Free some up or choose another folder.</p>
 
-    <p v-if="!online" class="bad">You're offline. You can install this game when the connection is back.</p>
+    <p v-if="!online" class="bad">You're offline. You can install this game once you're back online.</p>
 
     <template #footer>
       <button class="btn" @click="emit('close')">Cancel</button>

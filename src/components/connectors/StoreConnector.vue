@@ -57,7 +57,7 @@ function disconnect() {
   </ConnectorCard>
 
   <ModalShell v-if="asking" :title="`Disconnect ${storeNames[store]}?`" @close="asking = false">
-    <p>Your {{ storeNames[store] }} games leave the library until you sign in again. Installed games stay on your disk.</p>
+    <p>Your {{ storeNames[store] }} games will disappear from the library until you sign in again. Installed games stay on your disk.</p>
     <template #footer>
       <button class="btn" @click="asking = false">Cancel</button>
       <button class="btn danger" @click="disconnect">Disconnect</button>

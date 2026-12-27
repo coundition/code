@@ -34,11 +34,11 @@ async function chooseFolder() {
     <div class="card">
       <SettingRow
         title="Download speed"
-        :note="`${settings!.parts_at_once} parts at once. Fewer parts leave more of your connection for other things. Applies from the next download.`"
+        note="Pick Light if downloads slow down everything else on your connection. Applies from the next download."
       >
         <ChoiceGroup :model-value="settings!.parts_at_once" label="Download speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
       </SettingRow>
-      <SettingRow title="Find the fastest server" note="For Epic Games. Tries each server for about a second before a big download. When off, Epic's first server is used.">
+      <SettingRow title="Find the fastest server" note="Epic Games only. Tries each server for about a second before a big download.">
         <ToggleSwitch :model-value="settings!.fastest_server" label="Find the fastest server" @update:model-value="change({ fastest_server: $event })" />
       </SettingRow>
     </div>

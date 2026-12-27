@@ -24,7 +24,7 @@ const open = computed(() => connectable.filter((store) => !connected.value.inclu
         <ConnectorCard v-for="store in open" :key="store" :store="store" note="Not connected">
           <SignIn :store="store" />
         </ConnectorCard>
-        <ConnectorCard store="steam" note="In development. You can't connect it yet.">
+        <ConnectorCard store="steam" note="Still in development">
           <template #state><button class="btn" disabled>Connect</button></template>
         </ConnectorCard>
       </div>

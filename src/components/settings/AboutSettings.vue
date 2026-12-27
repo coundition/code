@@ -7,9 +7,9 @@ import SettingRow from './SettingRow.vue'
 
 const version = ref('')
 const uses: Record<string, string> = {
-  legendary: 'Signs in to Epic Games, downloads games, and starts them.',
-  gogdl: 'Signs in to GOG and downloads games.',
-  'umu-run': 'Runs Windows games with Proton outside Steam.',
+  legendary: 'Epic Games sign-in, downloads, and launching',
+  gogdl: 'GOG sign-in and downloads',
+  'umu-run': 'Runs Windows games with Proton',
 }
 
 onMounted(async () => (version.value = await getVersion()))

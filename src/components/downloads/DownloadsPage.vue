@@ -59,7 +59,7 @@ const groups = computed(() =>
         <ArrowDownToLine :size="20" />
         <div>
           <h2>Nothing is downloading</h2>
-          <p>Pick a game and press Install. Its progress shows up here.</p>
+          <p>Install a game and you can follow it here.</p>
         </div>
         <button class="btn" @click="place = 'all'">Browse games</button>
       </div>

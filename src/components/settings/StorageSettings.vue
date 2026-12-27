@@ -28,17 +28,17 @@ onMounted(measure)
   <section>
     <h2>App data</h2>
     <div class="card">
-      <SettingRow title="Proton data" note="The Windows files each game runs in, and the libraries GOG games share. Some games keep their saves here too.">
+      <SettingRow title="Proton data" note="The Windows files your games need. Some games keep their saves here too.">
         <b>{{ usage ? bytes(usage.prefixes) : '' }}</b>
       </SettingRow>
-      <SettingRow title="Library data" note="Your game list, sign-in, and install records.">
+      <SettingRow title="Library data" note="Your game list, sign-ins, and install records.">
         <b>{{ usage ? bytes(usage.library) : '' }}</b>
       </SettingRow>
-      <SettingRow title="Logs" note="What Proton and the last download of each game reported.">
+      <SettingRow title="Logs" note="Handy when a game or a download fails.">
         <b>{{ usage ? bytes(usage.logs) : '' }}</b>
         <button class="btn" :disabled="!usage?.logs" @click="deleteLogs">Delete logs</button>
       </SettingRow>
-      <SettingRow title="Data folder" note="Everything above, in one place.">
+      <SettingRow title="Data folder" note="Where all of this is kept.">
         <button class="btn" @click="backend.openDataFolder().catch(fail)">Open folder</button>
       </SettingRow>
     </div>

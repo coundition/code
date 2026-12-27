@@ -25,16 +25,16 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
 <template>
   <p v-if="checking[store]" class="row"><LoaderCircle class="spin" :size="16" /> Checking your account</p>
 
-  <p v-else-if="!online">You're offline. You can sign in when the connection is back.</p>
+  <p v-else-if="!online">You're offline. You can sign in once you're back online.</p>
 
   <form v-else-if="byCode" @submit.prevent="submit">
     <label :for="`code-${store}`">
       <template v-if="store === 'epic'">
-        Sign in on the page that opened in your browser. It then shows a short text: copy the value after
+        Sign in on the page that opened in your browser. You'll see a short text at the end. Copy the value after
         <b>authorizationCode</b> and paste it here.
       </template>
       <template v-else>
-        Sign in on the page that opened in your browser. You end up on an empty page: copy its whole address and paste it here.
+        Sign in on the page that opened in your browser. You'll land on an empty page. Copy its full address and paste it here.
       </template>
     </label>
     <input

@@ -111,7 +111,7 @@ function activate(game: Game) {
   select(game)
   const paused = downloads.value[game.id]?.state === 'paused' && !waiting.value.includes(game.id)
   if (sessions.value[game.id] || (downloads.value[game.id] && !paused)) return
-  if (!online.value && (paused || !(game.installed || game.needs_launcher))) return say("You're offline. Try again when the connection is back.")
+  if (!online.value && (paused || !(game.installed || game.needs_launcher))) return say("You're offline. Try again once you're back online.")
   if (paused) return resume(game.id)
   if (game.installed) play(game.id)
   else if (!game.needs_launcher) dialog.value = 'install'

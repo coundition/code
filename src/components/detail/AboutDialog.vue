@@ -24,7 +24,6 @@ const text = computed<Block[]>(() => {
   const short = info.value?.summary ?? props.game.description
   return short && short !== props.game.title ? [{ kind: 'text', text: short }] : []
 })
-const fromSteam = computed(() => props.game.store === 'epic' && !!info.value?.details.length)
 
 function get() {
   problem.value = null
@@ -49,18 +48,17 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
     <div class="body">
       <div class="main">
         <GameGallery v-if="info && (info.pictures.length || info.videos.length)" :about="info" :title="game.title" />
-        <p v-if="info === undefined && !problem" class="note"><LoaderCircle class="spin" :size="15" /> Getting the details</p>
-        <p v-if="problem && !online" class="note">You're offline. The pictures and the full description load when the connection is back.</p>
+        <p v-if="info === undefined && !problem" class="note"><LoaderCircle class="spin" :size="15" /> Loading</p>
+        <p v-if="problem && !online" class="note">You're offline. Pictures and the full description will load once you're back online.</p>
         <div v-else-if="problem" class="note">{{ problem }} <button class="btn" @click="get">Try again</button></div>
         <article v-if="text.length">
           <component :is="block.kind === 'heading' ? 'h3' : 'p'" v-for="(block, index) in text" :key="index" :class="block.kind">{{ block.text }}</component>
         </article>
-        <p v-else-if="info === null" class="note">There is no description for this one.</p>
+        <p v-else-if="info === null" class="note">No description for this game.</p>
       </div>
       <aside>
         <GameActions plain :game="game" />
         <GameFacts full :game="game" />
-        <small v-if="info">Details come from GOG's game database{{ fromSteam ? ", the description from the game's Steam page" : '' }}.</small>
       </aside>
     </div>
   </ModalShell>
@@ -171,10 +169,6 @@ article p {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--dim);
-}
-
-small {
   color: var(--dim);
 }
 </style>
