@@ -10,7 +10,7 @@ import { bytes } from '../../lib/format'
 import type { Game } from '../../types/game'
 import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
-import ToggleSwitch from '../ui/ToggleSwitch.vue'
+import SwitchRow from '../ui/SwitchRow.vue'
 
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
@@ -67,13 +67,7 @@ onMounted(() => {
       <dt>Free in this folder</dt>
       <dd :class="{ bad: tooSmall }">{{ free === null ? 'Unknown' : bytes(free) }}</dd>
     </dl>
-    <div class="row">
-      <div>
-        <span>Add a shortcut</span>
-        <small>On your desktop and in the app menu</small>
-      </div>
-      <ToggleSwitch v-model="shortcut" label="Add a shortcut" />
-    </div>
+    <SwitchRow v-model="shortcut" title="Add a shortcut" note="On your desktop and in the app menu" />
     <p v-if="tooSmall" class="bad">Not enough space here. Free some up or choose another folder.</p>
 
     <p v-if="!online" class="bad">You're offline. You can install this game once you're back online.</p>

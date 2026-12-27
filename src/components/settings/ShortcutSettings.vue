@@ -1,46 +1,37 @@
 <script setup lang="ts">
 import { shortcuts } from '../../lib/menus'
-import SettingsSection from './SettingsSection.vue'
 
 const keys = [
   ...shortcuts.map(({ key, label }) => ({ keys: `Ctrl+${key.toUpperCase()}`, label })),
   { keys: 'Arrow keys', label: 'Move between games' },
-  { keys: 'Enter', label: 'Play or install' },
+  { keys: 'Enter', label: 'Play or install the selected game' },
 ]
 </script>
 
 <template>
-  <SettingsSection title="Keyboard">
-    <dl>
-      <div v-for="entry in keys" :key="entry.keys">
-        <dt>{{ entry.keys }}</dt>
-        <dd>{{ entry.label }}</dd>
-      </div>
-    </dl>
-  </SettingsSection>
+  <dl>
+    <template v-for="entry in keys" :key="entry.keys">
+      <dt>{{ entry.label }}</dt>
+      <dd>{{ entry.keys }}</dd>
+    </template>
+  </dl>
 </template>
 
 <style scoped>
 dl {
-  margin: 0;
-  padding: 6px 0;
-  columns: 2 220px;
-  column-gap: 24px;
-}
-
-div {
   display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 12px;
-  padding-bottom: 8px;
-  break-inside: avoid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 24px;
+  margin: 0;
 }
 
 dt {
-  color: var(--dim);
+  font-weight: 500;
 }
 
 dd {
   margin: 0;
+  text-align: right;
+  color: var(--dim);
 }
 </style>

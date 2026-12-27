@@ -4,7 +4,6 @@ import { getVersion } from '@tauri-apps/api/app'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import LogoMark from '../ui/LogoMark.vue'
-import SettingsSection from './SettingsSection.vue'
 
 const { say, fail } = useNotice()
 const version = ref('')
@@ -31,15 +30,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <SettingsSection title="About">
-    <div class="app"><LogoMark /> Coundition {{ version }}</div>
-    <p>{{ system }}</p>
-    <div class="actions">
-      <button class="btn" @click="openPage(true)">Report a problem</button>
-      <button class="btn" :disabled="!system" @click="copy">Copy system details</button>
-      <button class="btn" @click="openPage(false)">View on GitHub</button>
-    </div>
-  </SettingsSection>
+  <div class="app"><LogoMark /> Coundition {{ version }}</div>
+  <p>{{ system }}</p>
+  <div class="actions">
+    <button class="btn" @click="openPage(true)">Report a problem</button>
+    <button class="btn" :disabled="!system" @click="copy">Copy system details</button>
+    <button class="btn" @click="openPage(false)">View on GitHub</button>
+  </div>
 </template>
 
 <style scoped>

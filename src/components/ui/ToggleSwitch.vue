@@ -11,9 +11,9 @@ const on = defineModel<boolean>({ required: true })
 button {
   flex: none;
   width: 38px;
-  height: 20px;
-  padding: 5px 6px;
-  border-radius: 5px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 11px;
   background: #46464b;
 }
 
@@ -44,16 +44,15 @@ button:disabled {
 
 i {
   display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   background: #fff;
-  transform: rotate(45deg);
   transition: transform 120ms;
 }
 
 [aria-checked='true'] i {
   background: var(--bg);
-  transform: translateX(16px) rotate(45deg);
+  transform: translateX(16px);
 }
 </style>

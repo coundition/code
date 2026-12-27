@@ -7,8 +7,7 @@ import { bytes } from '../../lib/format'
 import type { Usage } from '../../types/game'
 import DiskMeter from '../downloads/DiskMeter.vue'
 import LoadingText from '../ui/LoadingText.vue'
-import SettingRow from './SettingRow.vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingRow from '../ui/SettingRow.vue'
 
 const { say, fail } = useNotice()
 const { settings } = useSettings()
@@ -36,25 +35,18 @@ onMounted(measure)
 </script>
 
 <template>
-  <SettingsSection title="Storage">
-    <DiskMeter :key="settings!.install_folder" class="space" />
-    <SettingRow v-for="{ title, size, note } in kinds" :key="title" beside :title="title" :note="note">
-      <span class="size"><template v-if="usage">{{ bytes(usage[size]) }}</template><LoadingText v-else>Checking</LoadingText></span>
-    </SettingRow>
-    <div class="actions">
-      <button class="btn" @click="backend.openDataFolder().catch(fail)">Open data folder</button>
-      <button class="btn" :disabled="!usage?.logs" @click="deleteLogs">Delete logs</button>
-    </div>
-  </SettingsSection>
+  <DiskMeter :key="settings!.install_folder" />
+  <SettingRow v-for="{ title, size, note } in kinds" :key="title" :title="title" :note="note">
+    <span class="size"><template v-if="usage">{{ bytes(usage[size]) }}</template><LoadingText v-else>Checking</LoadingText></span>
+  </SettingRow>
+  <div class="actions">
+    <button class="btn" @click="backend.openDataFolder().catch(fail)">Open data folder</button>
+    <button class="btn" :disabled="!usage?.logs" @click="deleteLogs">Delete logs</button>
+  </div>
 </template>
 
 <style scoped>
-.space {
-  margin: 12px 0 4px;
-}
-
 .size {
-  width: 64px;
   font-variant-numeric: tabular-nums;
 }
 
