@@ -11,7 +11,7 @@ export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors'
 export type Sort = 'name' | 'played' | 'size'
 export type Layout = 'covers' | 'table'
 export type CoverSize = 'small' | 'medium' | 'large'
-export type Filter = 'installed' | 'missing' | 'unplayed' | Store
+export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, find } = useLibrary()
 const { downloads, waiting, resume } = useDownloads()
@@ -70,8 +70,7 @@ function passes(game: Game) {
   const on = filters.value
   if (on.includes('installed') && !game.installed) return false
   if (on.includes('missing') && game.installed) return false
-  if (on.includes('unplayed') && game.played) return false
-  return on.includes(game.store) || !on.some((filter) => filter in storeNames)
+  return !(on.includes('unplayed') && game.played)
 }
 
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))

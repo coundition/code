@@ -10,7 +10,6 @@ import { useSessions } from '../composables/useSessions'
 import { waitingFor } from '../composables/useStatus'
 import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
 import type { Game } from '../types/game'
-import { storeNames } from './stores'
 
 const view = useView()
 const actions = useGameActions()
@@ -116,7 +115,7 @@ export function openCoverMenu(event: MouseEvent) {
 
 export function openFilterMenu(event: MouseEvent) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  const { filters, place, stores } = view
+  const { filters, place } = view
   const show = () => useMenu().show(entries(), box.right - MENU_WIDTH, box.bottom + 6)
   const entry = (value: Filter, label: string): MenuEntry => ({
     label,
@@ -129,11 +128,9 @@ export function openFilterMenu(event: MouseEvent) {
   })
   const entries = (): MenuEntry[] => {
     const onlyInstalled = place.value === 'installed' || place.value === 'updates'
-    const oneStore = place.value in storeNames || stores.value.length < 2
     return [
       ...(onlyInstalled ? [] : [entry('installed', 'Installed'), entry('missing', 'Not installed')]),
       entry('unplayed', 'Not played yet'),
-      ...(oneStore ? [] : ['line' as const, ...stores.value.map((store) => entry(store.id, store.name))]),
       'line',
       { label: 'Clear filters', disabled: !filters.value.length, run: view.clearFilters },
     ]
