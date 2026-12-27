@@ -61,6 +61,5 @@ img {
   inset: 0 0 auto;
   background: #161617a6;
   backdrop-filter: grayscale(1);
-  transition: height 600ms linear;
 }
 </style>

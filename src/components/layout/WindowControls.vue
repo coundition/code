@@ -7,9 +7,9 @@ const current = getCurrentWindow()
 
 <template>
   <div class="controls">
-    <button aria-label="Minimize" @click="current.minimize()"><Minus :size="15" /></button>
-    <button aria-label="Maximize" @click="current.toggleMaximize()"><Square :size="12" /></button>
-    <button class="close" aria-label="Close" @click="current.close()"><X :size="16" /></button>
+    <button v-tip aria-label="Minimize" @click="current.minimize()"><Minus :size="15" /></button>
+    <button v-tip aria-label="Maximize" @click="current.toggleMaximize()"><Square :size="12" /></button>
+    <button v-tip class="close" aria-label="Close" @click="current.close()"><X :size="16" /></button>
   </div>
 </template>
 

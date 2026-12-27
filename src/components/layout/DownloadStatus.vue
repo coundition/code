@@ -29,7 +29,7 @@ const line = computed(() => {
     <button class="open" :aria-label="`Show downloads, ${game.title}`" @click="place = 'downloads'">
       <Cover small :game="game" />
       <span class="text">
-        <span class="title">{{ game.title }}</span>
+        <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
         <span class="line"><span>{{ line }}</span><span v-if="percentOf(game.id)">{{ Math.floor(percentOf(game.id)) }}%</span></span>
       </span>
     </button>
@@ -120,7 +120,6 @@ i {
   display: block;
   height: 100%;
   background: var(--load);
-  transition: width 900ms linear;
 }
 
 .paused {

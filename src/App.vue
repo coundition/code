@@ -8,6 +8,7 @@ import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
 import OfflineBadge from './components/layout/OfflineBadge.vue'
 import SideBar from './components/layout/SideBar.vue'
+import TipPopup from './components/layout/TipPopup.vue'
 import TopBar from './components/layout/TopBar.vue'
 import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
@@ -64,6 +65,7 @@ onMounted(async () => {
     <InfoBar />
     <GameDialogs />
     <MenuPopup />
+    <TipPopup />
   </div>
 </template>
 

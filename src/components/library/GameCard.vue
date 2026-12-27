@@ -30,9 +30,9 @@ const status = computed(() => {
 <template>
   <button :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}`" :aria-pressed="selected">
     <Cover :game="game" />
-    <span class="title" :title="game.title">{{ game.title }}</span>
+    <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
     <span class="line">
-      <span v-if="mixed" class="store"><StoreIcon :store="game.store" :size="14" /> <template v-if="coverSize !== 'small'">{{ storeNames[game.store] }}</template></span>
+      <span v-if="mixed" v-tip="coverSize === 'small' && storeNames[game.store]" class="store"><StoreIcon :store="game.store" :size="14" /> <template v-if="coverSize !== 'small'">{{ storeNames[game.store] }}</template></span>
       <span v-else-if="!downloads[game.id] || downloads[game.id].state === 'downloading'" class="maker">{{ game.developer }}</span>
       <span v-if="status" class="status" :class="{ live: game.installed }">{{ status }}</span>
     </span>

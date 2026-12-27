@@ -43,7 +43,7 @@ const stats = computed<[string, string][]>(() => {
     <header>
       <img v-if="art" :src="sized(art, 480)" alt="" draggable="false" />
       <div class="about">
-        <button class="name" @click="showGame(game)">{{ game.title }}</button>
+        <button v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</button>
         <p v-if="!progress">{{ game.store === 'epic' ? 'Getting ready. Coundition is looking for the fastest server.' : 'Getting ready. Coundition is asking GOG for the list of files.' }}</p>
         <p v-else-if="stalled">No data is arriving. Trying another server.</p>
         <p v-else>Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
@@ -152,7 +152,6 @@ dt {
   height: 100%;
   border-radius: 3px;
   background: var(--load);
-  transition: width 900ms linear;
 }
 
 dl {

@@ -11,7 +11,7 @@ const { showGame } = useView()
   <div class="row">
     <Cover small :game="game" />
     <div>
-      <button @click="showGame(game)">{{ game.title }}</button>
+      <button v-tip.cut="game.title" @click="showGame(game)">{{ game.title }}</button>
       <p>{{ note }}</p>
     </div>
     <slot />

@@ -190,7 +190,7 @@ tbody tr {
 }
 
 .spin {
-  animation: spin 900ms linear infinite;
+  animation: spin 960ms steps(12) infinite;
 }
 
 @keyframes spin {

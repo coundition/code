@@ -2,12 +2,13 @@
 import { LoaderCircle, WifiOff } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 
+const help = 'No internet connection. Installed games can still start. Click to check again.'
 const { online, checking, check } = useNetwork()
 </script>
 
 <template>
   <div role="status">
-    <button v-if="!online" title="No internet connection. Installed games can still start. Click to check again." @click="check">
+    <button v-if="!online" v-tip="help" :aria-description="help" @click="check">
       <LoaderCircle v-if="checking" class="spin" :size="13" />
       <WifiOff v-else :size="13" />
       Offline

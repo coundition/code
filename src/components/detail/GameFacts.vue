@@ -57,7 +57,7 @@ watch(
   <dl :class="{ full }">
     <template v-for="[label, value] in facts" :key="label">
       <dt>{{ label }}</dt>
-      <dd :title="full ? undefined : value">{{ value }}</dd>
+      <dd v-tip.cut="value">{{ value }}</dd>
     </template>
   </dl>
 </template>

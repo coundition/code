@@ -19,14 +19,14 @@ const title = computed(() => titles[place.value])
 <template>
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
-    <button v-if="isList && online" class="refresh" title="Refresh the library (Ctrl+R)" aria-label="Refresh the library" :disabled="refreshing" @click="refresh">
+    <button v-if="isList && online" v-tip="'Refresh the library (Ctrl+R)'" class="refresh" aria-label="Refresh the library" :disabled="refreshing" @click="refresh">
       <RefreshCw :class="{ spin: refreshing }" :size="14" />
     </button>
     <OfflineBadge />
     <label v-if="isList" class="find" for="search">
       <Search :size="14" />
       <input id="search" v-model="search" placeholder="Search" aria-label="Search games" @keydown.esc="search = ''" />
-      <button v-if="search" aria-label="Clear search" @click="search = ''"><X :size="13" /></button>
+      <button v-if="search" v-tip aria-label="Clear search" @click="search = ''"><X :size="13" /></button>
     </label>
     <ListTools v-if="isList" />
     <WindowControls v-if="!selected || !isList" />

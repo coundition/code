@@ -8,15 +8,15 @@ const { filters, sort, reversed, layout } = useView()
 
 <template>
   <div class="tools">
-    <button aria-haspopup="menu" title="Filter" :aria-label="filters.length ? `Filter, ${filters.length} on` : 'Filter'" :class="{ on: filters.length }" @click="openFilterMenu">
+    <button v-tip aria-haspopup="menu" :aria-label="filters.length ? `Filter, ${filters.length} on` : 'Filter'" :class="{ on: filters.length }" @click="openFilterMenu">
       <Funnel :size="14" /> <span>Filter</span> <small v-if="filters.length">{{ filters.length }}</small>
     </button>
-    <button aria-haspopup="menu" title="Sort" :aria-label="`Sort by: ${sortNames[sort]}, ${directionNames[sort][reversed ? 1 : 0]}`" @click="openSortMenu">
+    <button v-tip aria-haspopup="menu" :aria-label="`Sort by: ${sortNames[sort]}, ${directionNames[sort][reversed ? 1 : 0]}`" @click="openSortMenu">
       <component :is="reversed ? ArrowUpNarrowWide : ArrowDownWideNarrow" :size="15" /> <span>{{ sortNames[sort] }}</span>
     </button>
-    <button v-if="layout === 'covers'" class="icon" aria-haspopup="menu" title="Cover size" aria-label="Cover size" @click="openCoverMenu"><Proportions :size="15" /></button>
-    <button class="icon" title="Covers" aria-label="Covers" :aria-pressed="layout === 'covers'" @click="layout = 'covers'"><LayoutGrid :size="15" /></button>
-    <button class="icon" title="List" aria-label="List" :aria-pressed="layout === 'table'" @click="layout = 'table'"><List :size="16" /></button>
+    <button v-if="layout === 'covers'" v-tip class="icon" aria-haspopup="menu" aria-label="Cover size" @click="openCoverMenu"><Proportions :size="15" /></button>
+    <button v-tip class="icon" aria-label="Covers" :aria-pressed="layout === 'covers'" @click="layout = 'covers'"><LayoutGrid :size="15" /></button>
+    <button v-tip class="icon" aria-label="List" :aria-pressed="layout === 'table'" @click="layout = 'table'"><List :size="16" /></button>
   </div>
 </template>
 

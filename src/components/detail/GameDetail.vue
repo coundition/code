@@ -50,7 +50,7 @@ watch(
 <template>
   <aside :aria-label="game.title">
     <header data-tauri-drag-region>
-      <button aria-label="Close details" @click="select(null)"><PanelRightClose :size="16" /></button>
+      <button v-tip aria-label="Close details" @click="select(null)"><PanelRightClose :size="16" /></button>
       <WindowControls />
     </header>
     <div class="art">
@@ -58,7 +58,7 @@ watch(
     </div>
     <div class="body">
       <div>
-        <h2><button aria-haspopup="dialog" title="More about this game" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
+        <h2><button aria-haspopup="dialog" v-tip="'More about this game'" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
         <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
       </div>
       <GameActions :game="game" />

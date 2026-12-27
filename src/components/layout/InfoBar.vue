@@ -9,7 +9,7 @@ const { notice, dismiss } = useNotice()
   <div class="place" aria-live="polite">
     <div v-if="notice" class="note" :class="{ error: notice.error }">
       <p>{{ notice.text }}</p>
-      <button class="btn icon" aria-label="Dismiss" @click="dismiss"><X :size="16" /></button>
+      <button v-tip class="btn icon" aria-label="Dismiss" @click="dismiss"><X :size="16" /></button>
     </div>
   </div>
 </template>

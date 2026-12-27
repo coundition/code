@@ -40,7 +40,7 @@ function move(event: KeyboardEvent, step: number) {
         @keydown.up.prevent="move($event, -1)"
         @contextmenu.prevent="openGameMenu(game, $event)"
       >
-        <td><span class="cell"><Cover small :game="game" /> {{ game.title }}</span></td>
+        <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}</span></td>
         <td><span class="cell"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span></td>
         <td :class="{ live: game.installed }">{{ statusOf(game) }}</td>
         <td class="number">{{ game.installed ? bytes(game.installed.size) : '' }}</td>

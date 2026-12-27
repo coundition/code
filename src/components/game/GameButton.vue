@@ -46,6 +46,7 @@ const solid = computed(() => action.value.run && action.value.icon !== Download)
 
 <template>
   <button
+    v-tip="bare && `${action.label} ${game.title}`"
     :class="[!bare && 'btn', !bare && action.look, { fill: percent }]"
     :style="{ '--done': `${percent}%` }"
     :disabled="!action.run || (action.download && !online)"

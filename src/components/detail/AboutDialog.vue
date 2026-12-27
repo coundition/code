@@ -43,7 +43,7 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
           <h2>{{ game.title }}</h2>
           <span><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
         </div>
-        <button aria-label="Close" @click="emit('close')"><X :size="16" /></button>
+        <button v-tip aria-label="Close" @click="emit('close')"><X :size="16" /></button>
       </header>
     </template>
     <div class="body">

@@ -45,8 +45,8 @@ function step(by: number) {
     <div v-else-if="picture" class="large" :style="{ backgroundImage: `url('${picture.small}')` }">
       <img :key="picture.large" :src="picture.large" :alt="`${title}, picture ${at + 1} of ${about.pictures.length}`" draggable="false" />
       <template v-if="about.pictures.length > 1">
-        <button class="turn" aria-label="Previous picture" @click="step(-1)"><ChevronLeft :size="20" /></button>
-        <button class="turn next" aria-label="Next picture" @click="step(1)"><ChevronRight :size="20" /></button>
+        <button v-tip class="turn" aria-label="Previous picture" @click="step(-1)"><ChevronLeft :size="20" /></button>
+        <button v-tip class="turn next" aria-label="Next picture" @click="step(1)"><ChevronRight :size="20" /></button>
       </template>
     </div>
     <div class="small">
@@ -54,7 +54,8 @@ function step(by: number) {
         v-for="item in about.videos"
         :key="item.id"
         :aria-label="`Play ${item.name ?? 'the trailer'}`"
-        :title="online ? (item.name ?? 'Trailer') : 'Videos need an internet connection'"
+        v-tip="item.name ?? 'Trailer'"
+        :title="online ? undefined : 'Videos need an internet connection'"
         :aria-current="item.id === video?.id || undefined"
         :disabled="!online"
         @click="watchVideo(item.id)"
