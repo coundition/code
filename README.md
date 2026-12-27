@@ -6,17 +6,6 @@ Coundition is a desktop launcher for Linux that puts your Epic Games and GOG lib
 
 The interface is Vue 3 and TypeScript. The backend is Rust, and [Tauri 2](https://v2.tauri.app) holds the two together.
 
-## What it does
-
-- Signs in to Epic Games and GOG, in its own window or in your browser.
-- Installs, updates, and uninstalls games. Downloads wait in a queue, and you can pause one and resume it after a restart.
-- Gives every game its own Proton prefix and looks up its fix in the umu database.
-- Uses the latest UMU-Proton, or any build in `~/.local/share/Steam/compatibilitytools.d`.
-- Starts installed games without a connection. A download that loses its connection waits and carries on by itself.
-- Turns on MangoHud and GameMode from Settings if you have them installed.
-
-GOG support is newer than Epic support and has seen fewer games. Some Epic games install through another launcher, such as the EA app. Those show up in your library, but Coundition can't download them. The same goes for GOG games that only come as an offline installer.
-
 ## Build it
 
 There are no releases yet, so you run Coundition from source. You need:
@@ -55,13 +44,7 @@ The first start compiles every Rust dependency, so give it a few minutes. It als
 
 ## How it works
 
-Coundition leaves most of the store work to three programs. It runs them as separate processes and reads what they print:
-
-| Program | Job |
-| --- | --- |
-| [legendary](https://github.com/Heroic-Games-Launcher/legendary) | Epic sign-in, library, and downloads |
-| [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) | GOG sign-in and downloads |
-| [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) | Running games with Proton outside Steam |
+Coundition leaves most of the store work to other programs: [legendary](https://github.com/Heroic-Games-Launcher/legendary) for Epic, [gogdl](https://github.com/Heroic-Games-Launcher/heroic-gogdl) for GOG, and [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) for Proton. It runs them as separate processes and reads what they print.
 
 The window calls Rust through the commands in `commands.rs`. Rust answers with events: `store://sign-in`, `install://status`, and `game://session`. On the interface side, all of that goes through `src/lib/backend.ts`.
 
