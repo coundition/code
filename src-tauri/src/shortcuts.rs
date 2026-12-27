@@ -2,11 +2,11 @@ use crate::launch;
 use crate::library::{self, Game};
 use crate::paths::{write_file, Paths};
 use crate::stores::Store;
-use crate::{epic, gog, icons};
+use crate::{epic, gog, icons, system};
 use std::fs::Permissions;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 pub struct Shortcuts {
     folders: Vec<PathBuf>,
@@ -17,7 +17,7 @@ impl Shortcuts {
     pub fn find() -> Option<Self> {
         let menu = dirs::data_dir()?.join("applications");
         let desktop = dirs::desktop_dir().filter(|folder| folder.is_dir() && Some(folder) != dirs::home_dir().as_ref());
-        Some(Shortcuts { folders: [Some(menu), desktop].into_iter().flatten().collect(), program: std::env::current_exe().ok()? })
+        Some(Shortcuts { folders: [Some(menu), desktop].into_iter().flatten().collect(), program: system::program()? })
     }
 
     pub fn exists(&self, store: Store, id: &str) -> bool {
@@ -73,7 +73,7 @@ fn program(paths: &Paths, game: &Game) -> Option<PathBuf> {
 fn write(file: &Path, text: &str) -> Result<(), String> {
     write_file(file, text.as_bytes())?;
     std::fs::set_permissions(file, Permissions::from_mode(0o755)).map_err(|e| format!("Couldn't change {}: {e}", file.display()))?;
-    let _ = Command::new("gio")
+    let _ = system::command("gio")
         .args(["set", "-t", "string"])
         .arg(file)
         .args(["metadata::trusted", "true"])

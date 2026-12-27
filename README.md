@@ -6,9 +6,21 @@ Coundition is a desktop launcher for Linux that puts your Epic Games and GOG lib
 
 The interface is Vue 3 and TypeScript. The backend is Rust, and [Tauri 2](https://v2.tauri.app) holds the two together.
 
+## Install it
+
+Get the newest version from the [releases page](https://github.com/coundition/code/releases/latest). It runs on 64-bit Intel and AMD computers and needs Python 3.
+
+| Your system | File |
+| --- | --- |
+| Fedora, openSUSE | `Coundition.rpm` |
+| Ubuntu, Debian, Linux Mint | `Coundition.deb` |
+| Any other distribution | `Coundition.AppImage`. Make it executable before you open it |
+
+Coundition tells you when there is a new version and installs it for you. What changed is in the [changelog](CHANGELOG.md).
+
 ## Build it
 
-There are no releases yet, so you run Coundition from source. You need:
+To run Coundition from source you need:
 
 - Node.js 22 and pnpm
 - a stable Rust toolchain

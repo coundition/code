@@ -1,11 +1,12 @@
 use crate::paths::Paths;
+use crate::system;
 use std::process::Stdio;
 use tokio::process::Command;
 
 pub const UNREACHABLE: &str = "Couldn't reach GOG. Check your connection and try again.";
 
 pub fn command(paths: &Paths, args: &[&str]) -> Command {
-    let mut command = Command::new("python3");
+    let mut command = Command::from(system::command("python3"));
     command
         .arg(paths.gogdl())
         .arg("--auth-config-path")

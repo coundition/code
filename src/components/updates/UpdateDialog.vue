@@ -10,7 +10,7 @@ import ModalShell from '../ui/ModalShell.vue'
 import ProgressBar from '../ui/ProgressBar.vue'
 import UpdateNotes from './UpdateNotes.vue'
 
-const { version, phase, offer, progress, percent, problem, open, playing, download, install } = useUpdater()
+const { version, kind, phase, offer, progress, percent, problem, open, playing, download, install } = useUpdater()
 const { activeId } = useDownloads()
 const { find } = useLibrary()
 
@@ -20,8 +20,8 @@ const line = computed(() => {
   if (phase.value === 'failed') return 'The download stopped. Check your connection and try again.'
   if (problem.value) return `Couldn't install it: ${problem.value}`
   if (game.value) return `Close ${game.value} to install the update.`
-  if (activeId.value) return "You'll enter your password, then Coundition restarts. Your game download pauses, and you can resume it afterwards."
-  return "You'll enter your password, then Coundition restarts."
+  const steps = kind.value === 'package' ? "You'll enter your password, then Coundition restarts." : 'Coundition restarts to finish the update.'
+  return activeId.value ? `${steps} Your game download pauses, and you can resume it afterwards.` : steps
 })
 
 function hide() {

@@ -1,11 +1,11 @@
 use super::Answer;
 use crate::runner::Sessions;
-use crate::updates::{self, Offer};
+use crate::updates::{self, Kind, Offer};
 use tauri::{AppHandle, State};
 
 #[tauri::command]
-pub fn can_update() -> bool {
-    updates::supported()
+pub fn update_kind() -> Option<Kind> {
+    updates::kind()
 }
 
 #[tauri::command]

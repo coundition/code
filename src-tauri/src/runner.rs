@@ -4,6 +4,7 @@ use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::settings::{self, Settings};
 use crate::stores::Store;
+use crate::system;
 use nix::sys::signal::{killpg, Signal};
 use nix::unistd::Pid;
 use serde::Serialize;
@@ -147,7 +148,7 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
     if let Some(id) = child.id() {
         sessions.started(&launch.id, Pid::from_raw(id as i32));
         if options.game_mode {
-            let _ = Command::new("gamemoded").arg(format!("-r{id}")).stdout(Stdio::null()).stderr(Stdio::null()).status().await;
+            let _ = Command::from(system::command("gamemoded")).arg(format!("-r{id}")).stdout(Stdio::null()).stderr(Stdio::null()).status().await;
         }
     }
 
@@ -173,7 +174,7 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
 }
 
 fn proton(paths: &Paths, options: &Settings, launch: &Launch, fix: &str, program: &Path, args: &[String]) -> Command {
-    let mut command = Command::new("python3");
+    let mut command = Command::from(system::command("python3"));
     if let Some(proton) = options.proton.as_ref().filter(|name| compat::has_proton(name)) {
         command.env("PROTONPATH", proton);
     }

@@ -1,0 +1,12 @@
+## 26.1227.1 - 2026-12-27
+
+### Added
+
+- Library with the games from every store you connect, in covers or as a list.
+- Game downloads with a queue, pause, and resume. Unfinished ones are still there after a restart.
+- Automatic Proton setup, with a separate Proton folder for every Windows game.
+- Unsupported list for games that can't be played on Linux, for example because of their anti-cheat.
+- Game shortcuts for the desktop and the app menu, which start a game without opening the Coundition window.
+- Tray icon with a menu to start your installed games.
+- Updates tab in Settings, which finds and installs new versions of Coundition.
+- Packages for Fedora and openSUSE (rpm), Ubuntu and Debian (deb), and other distributions (AppImage).

@@ -4,6 +4,7 @@ use crate::addresses::{self, PROJECT};
 use crate::library;
 use crate::paths::{check_id, Paths};
 use crate::stores::Store;
+use crate::system;
 use serde::Deserialize;
 use std::path::PathBuf;
 use tauri::State;
@@ -17,7 +18,7 @@ pub enum ProjectPage {
 }
 
 pub fn xdg_open(target: impl AsRef<std::ffi::OsStr>) -> Answer<()> {
-    std::process::Command::new("xdg-open")
+    system::command("xdg-open")
         .arg(target)
         .spawn()
         .map(|_| ())

@@ -107,7 +107,7 @@ pub fn run() {
             commands::app::set_tray_games,
             commands::play::wanted_game,
             commands::install::set_shortcut,
-            commands::update::can_update,
+            commands::update::update_kind,
             commands::update::update_check,
             commands::update::update_download,
             commands::update::update_install,

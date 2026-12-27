@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateProgress, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -38,7 +38,7 @@ export const backend = {
   quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
   setShortcut: (id: string, wanted: boolean) => invoke<void>('set_shortcut', { id, wanted }),
   wantedGame: () => invoke<string | null>('wanted_game'),
-  canUpdate: () => invoke<boolean>('can_update'),
+  updateKind: () => invoke<UpdateKind | null>('update_kind'),
   checkUpdate: () => invoke<Offer | null>('update_check'),
   downloadUpdate: () => invoke<void>('update_download'),
   installUpdate: () => invoke<boolean>('update_install'),

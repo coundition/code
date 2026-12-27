@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { getVersion } from '@tauri-apps/api/app'
 import { backend, onUpdateProgress } from '../lib/backend'
-import type { Offer, UpdateProgress } from '../types/game'
+import type { Offer, UpdateKind, UpdateProgress } from '../types/game'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
@@ -9,7 +9,7 @@ import { useSessions } from './useSessions'
 const EVERY = 10 * 60_000
 
 const version = ref('')
-const able = ref(true)
+const kind = ref<UpdateKind | null>('package')
 const phase = ref<'idle' | 'checking' | 'downloading' | 'failed' | 'ready' | 'installing'>('idle')
 const offer = ref<Offer | null>(null)
 const progress = ref<UpdateProgress>({ received: 0, total: null })
@@ -36,7 +36,7 @@ async function download() {
 }
 
 async function check(asked = false) {
-  if (!able.value || phase.value !== 'idle') return
+  if (!kind.value || phase.value !== 'idle') return
   phase.value = 'checking'
   try {
     offer.value = await backend.checkUpdate()
@@ -70,7 +70,7 @@ function look() {
 }
 
 async function start() {
-  ;[version.value, able.value] = await Promise.all([getVersion(), backend.canUpdate()])
+  ;[version.value, kind.value] = await Promise.all([getVersion(), backend.updateKind()])
   const stopProgress = await onUpdateProgress((update) => (progress.value = update))
   const timer = setInterval(look, EVERY)
   const stopWatching = watch(() => online.value && !playing.value.length, look)
@@ -82,4 +82,4 @@ async function start() {
   }
 }
 
-export const useUpdater = () => ({ version, able, phase, offer, progress, percent, checked, problem, open, playing, start, check, download, install })
+export const useUpdater = () => ({ version, kind, phase, offer, progress, percent, checked, problem, open, playing, start, check, download, install })

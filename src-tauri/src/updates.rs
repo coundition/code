@@ -1,4 +1,5 @@
 use crate::addresses;
+use crate::system;
 use serde::Serialize;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,6 +30,14 @@ struct Progress {
     total: Option<u64>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Package,
+    AppImage,
+    Development,
+}
+
 struct Installer {
     program: &'static str,
     option: &'static str,
@@ -43,8 +52,14 @@ fn installer(kind: Option<BundleType>) -> Option<Installer> {
     }
 }
 
-pub fn supported() -> bool {
-    tauri::is_dev() || installer(bundle_type()).is_some()
+pub fn kind() -> Option<Kind> {
+    if tauri::is_dev() {
+        return Some(Kind::Development);
+    }
+    match bundle_type() {
+        Some(BundleType::AppImage) => std::env::var_os("APPIMAGE").map(|_| Kind::AppImage),
+        found => installer(found).map(|_| Kind::Package),
+    }
 }
 
 pub async fn check(app: &AppHandle) -> Result<Option<Offer>, String> {
@@ -87,12 +102,16 @@ pub async fn download(app: &AppHandle) -> Result<(), String> {
 }
 
 pub async fn install(app: &AppHandle) -> Result<bool, String> {
-    let installer = installer(bundle_type()).ok_or("This copy can't update itself.")?;
+    let kind = kind().filter(|kind| *kind != Kind::Development).ok_or("This copy can't update itself.")?;
     let updates = app.state::<Updates>();
     let package = updates.package.lock().unwrap().clone().ok_or("The update isn't downloaded yet.")?;
+    let Some(installer) = installer(bundle_type()).filter(|_| kind == Kind::Package) else {
+        let update = updates.found.lock().unwrap().clone().ok_or("There is no update to install.")?;
+        return update.install(package).map(|_| true).map_err(|e| e.to_string());
+    };
     let mut file = tempfile::Builder::new().prefix("coundition-").suffix(installer.ending).tempfile().map_err(|e| e.to_string())?;
     file.write_all(&package).map_err(|e| e.to_string())?;
-    let result = Command::new("pkexec")
+    let result = Command::from(system::command("pkexec"))
         .args([installer.program, installer.option])
         .arg(file.path())
         .output()
@@ -119,7 +138,7 @@ pub fn start_again(app: &AppHandle) {
         return;
     }
     if let Ok(program) = tauri::process::current_binary(&app.env()) {
-        let _ = std::process::Command::new(program).spawn();
+        let _ = system::command(program).spawn();
     }
 }
 

@@ -95,6 +95,8 @@ export interface Offer {
   notes: string
 }
 
+export type UpdateKind = 'package' | 'appimage' | 'development'
+
 export interface UpdateProgress {
   received: number
   total: number | null

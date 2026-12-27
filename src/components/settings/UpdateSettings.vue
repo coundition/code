@@ -11,11 +11,11 @@ import SettingRow from '../ui/SettingRow.vue'
 
 const { say, fail } = useNotice()
 const { online } = useNetwork()
-const { version, able, phase, offer, percent, checked, open, check } = useUpdater()
+const { version, kind, phase, offer, percent, checked, open, check } = useUpdater()
 const system = ref('')
 
 const status = computed(() => {
-  if (!able.value) return "You built this copy yourself, so it doesn't update on its own."
+  if (!kind.value) return "You built this copy yourself, so it doesn't update on its own."
   if (phase.value === 'downloading') return `Downloading ${offer.value!.version}, ${Math.floor(percent.value)}%`
   if (phase.value === 'failed') return `Couldn't download ${offer.value!.version}.`
   if (phase.value === 'ready' || phase.value === 'installing') return `${offer.value!.version} is ready to install.`
@@ -43,7 +43,7 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
     <LogoMark />
     <SettingRow :title="`Coundition ${version}`" :note="status">
       <BaseButton v-if="waiting" look="main" @click="open = true">Show update</BaseButton>
-      <BaseButton v-else-if="able" :disabled="phase === 'checking' || !online" @click="check(true)">
+      <BaseButton v-else-if="kind" :disabled="phase === 'checking' || !online" @click="check(true)">
         <LoaderMark v-if="phase === 'checking'" :size="14" />{{ phase === 'checking' ? 'Checking' : 'Check for updates' }}
       </BaseButton>
     </SettingRow>

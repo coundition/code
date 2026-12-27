@@ -1,4 +1,5 @@
 use crate::paths::Paths;
+use crate::system;
 use std::path::Path;
 use std::process::Stdio;
 use tokio::process::Command;
@@ -8,7 +9,7 @@ pub fn command(paths: &Paths, args: &[&str]) -> Command {
 }
 
 pub fn python(paths: &Paths, program: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new("python3");
+    let mut command = Command::from(system::command("python3"));
     command
         .arg(program)
         .args(args)
