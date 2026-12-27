@@ -5,6 +5,7 @@ import { useDownloads } from '../../composables/useDownloads'
 import { useInstallSizes } from '../../composables/useInstallSizes'
 import { useNetwork } from '../../composables/useNetwork'
 import { statusOf } from '../../composables/useStatus'
+import { useSupport } from '../../composables/useSupport'
 import { bytes, date, day, playTime } from '../../lib/format'
 import type { Game } from '../../types/game'
 import LoadingText from '../ui/LoadingText.vue'
@@ -16,17 +17,17 @@ const props = defineProps<{ game: Game; full?: boolean }>()
 const { about } = useAbout()
 const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
+const { canInstall } = useSupport()
 const { online } = useNetwork()
 const unknown = ref(false)
 const size = computed(() => sizes.value[props.game.id])
-const installable = computed(() => !props.game.installed && !props.game.needs_launcher)
+const installable = computed(() => !props.game.installed && canInstall(props.game))
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
 const facts = computed(() => {
   const { installed, played, developer } = props.game
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
-  if (props.game.linux === 'blocked') list.push(['Linux', 'Not supported'])
   if (installable.value && (size.value || idle.value)) {
     const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])

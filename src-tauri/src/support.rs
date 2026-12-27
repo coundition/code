@@ -17,6 +17,7 @@ pub enum Linux {
     #[default]
     Works,
     OfflineOnly,
+    Unsupported,
     Blocked,
 }
 
@@ -108,7 +109,7 @@ async fn judge(client: &Client, list: &AntiCheats, game: &Game) -> Result<Linux,
             let report = get(client, &format!("{VALVE}{id}")).await?.unwrap_or_default();
             match read_valve(&report) {
                 Some(Valve::Works) => return Ok(Linux::Works),
-                Some(Valve::Refuses) => return Ok(Linux::Blocked),
+                Some(Valve::Refuses) => return Ok(Linux::Unsupported),
                 Some(Valve::AntiCheat) => known = Some(AntiCheat::Refused),
                 None => continue,
             }

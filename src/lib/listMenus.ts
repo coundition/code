@@ -2,6 +2,7 @@ import { FunnelX, LayoutGrid, List, RefreshCw, Search } from '@lucide/vue'
 import { under, useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
 import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
+import { useSupport, type Way } from '../composables/useSupport'
 import { focusSearch } from './shortcuts'
 
 const view = useView()
@@ -91,4 +92,13 @@ export function openFilterMenu(event: MouseEvent) {
     ]
   }
   show()
+}
+
+export function openUnsupportedMenu(event: MouseEvent) {
+  const { showing, showAs, toggle } = useSupport()
+  const [x, y] = under(event)
+  const entry = (value: Way, label: string): MenuEntry => ({ label, checked: showing.value === value, run: () => showAs(value) })
+  const entries = [entry('mixed', 'Show with other games'), entry('only', 'Show on their own')]
+  if (showing.value !== 'none') entries.push('line', { label: 'Hide', run: toggle })
+  useMenu().show(entries, x, y)
 }

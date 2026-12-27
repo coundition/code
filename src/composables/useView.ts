@@ -16,7 +16,7 @@ export type CoverSize = 'small' | 'medium' | 'large'
 export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, refreshing, refresh, find } = useLibrary()
-const { cannotRun, visible } = useSupport()
+const { showing, canInstall, isUnsupported, visible, leaveOnly } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
 const { removing } = useGameActions()
 const { online } = useNetwork()
@@ -29,7 +29,6 @@ const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
 const reversed = ref(localStorage.getItem('reversed') === 'true')
 const coverSize = ref((localStorage.getItem('cover-size') as CoverSize | null) ?? 'medium')
 const filters = ref<Filter[]>([])
-const showUnplayable = ref(false)
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
 const dialog = ref<'install' | 'uninstall' | 'about' | null>(null)
@@ -40,7 +39,7 @@ watch(reversed, (value) => localStorage.setItem('reversed', String(value)))
 watch(coverSize, (value) => localStorage.setItem('cover-size', value))
 watch(place, () => {
   clearFilters()
-  showUnplayable.value = false
+  leaveOnly()
 })
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
@@ -73,7 +72,7 @@ const opposite: Partial<Record<Filter, Filter>> = { installed: 'missing', missin
 
 function open(next: Place) {
   place.value = next
-  showUnplayable.value = false
+  leaveOnly()
 }
 
 function toggleFilter(filter: Filter) {
@@ -95,16 +94,16 @@ function passes(game: Game) {
 
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
 
-const unplayable = computed(() => list.value.filter(cannotRun))
-watch(unplayable, (found) => {
-  if (!found.length) showUnplayable.value = false
+const unsupported = computed(() => list.value.filter(isUnsupported))
+watch(unsupported, (found) => {
+  if (!found.length) leaveOnly()
 })
 
 const matches = (game: Game) => passes(game) && game.title.toLowerCase().includes(search.value.trim().toLowerCase())
-const hidesMatches = computed(() => !showUnplayable.value && unplayable.value.some(matches))
+const hidesMatches = computed(() => showing.value === 'none' && unsupported.value.some(matches))
 
 const shown = computed(() => {
-  const found = list.value.filter((game) => cannotRun(game) === showUnplayable.value && matches(game))
+  const found = list.value.filter((game) => (showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')) && matches(game))
   const way = reversed.value ? -1 : 1
   return found.sort((a, b) => {
     const byTitle = a.title.localeCompare(b.title)
@@ -123,7 +122,7 @@ function select(game: Game | null) {
 
 function showGame(game: Game) {
   select(game)
-  showUnplayable.value = false
+  leaveOnly()
   clearFilters()
   search.value = ''
   place.value = 'all'
@@ -133,10 +132,10 @@ function activate(game: Game) {
   select(game)
   const paused = downloads.value[game.id]?.state === 'paused' && !waiting.value.includes(game.id)
   if (sessions.value[game.id] || removing.value.includes(game.id) || (downloads.value[game.id] && !paused)) return
-  if (!online.value && (paused || !(game.installed || game.needs_launcher))) return say("You're offline. Try again once you're back online.")
+  if (!online.value && (paused || !(game.installed || !canInstall(game)))) return say("You're offline. Try again once you're back online.")
   if (paused) return resume(game.id)
   if (game.installed) play(game.id)
-  else if (!game.needs_launcher) dialog.value = 'install'
+  else if (canInstall(game)) dialog.value = 'install'
 }
 
 export const useView = () => ({
@@ -155,8 +154,7 @@ export const useView = () => ({
   stores,
   listRefreshing,
   refreshList,
-  unplayable,
-  showUnplayable,
+  unsupported,
   hidesMatches,
   shown,
   selected,

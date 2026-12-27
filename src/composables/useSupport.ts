@@ -1,12 +1,34 @@
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Game } from '../types/game'
 import { useDownloads } from './useDownloads'
 import { useLibrary } from './useLibrary'
 
+export type Way = 'mixed' | 'only'
+
 const { games } = useLibrary()
 const { downloads } = useDownloads()
 
-const cannotRun = (game: Game) => (game.linux === 'blocked' || !!game.needs_launcher) && !game.installed && !downloads.value[game.id]
-const visible = computed(() => games.value.filter((game) => !cannotRun(game)))
+const way = ref<Way>(localStorage.getItem('unsupported-way') === 'only' ? 'only' : 'mixed')
+const showing = ref<Way | 'none'>(localStorage.getItem('unsupported-shown') === 'true' ? 'mixed' : 'none')
 
-export const useSupport = () => ({ cannotRun, visible })
+watch(way, (value) => localStorage.setItem('unsupported-way', value))
+watch(showing, (value) => localStorage.setItem('unsupported-shown', String(value === 'mixed')))
+
+const canInstall = (game: Game) => !game.needs_launcher && game.linux !== 'blocked'
+const isUnsupported = (game: Game) => (!canInstall(game) || game.linux === 'unsupported') && !game.installed && !downloads.value[game.id]
+const visible = computed(() => (showing.value === 'mixed' ? games.value : games.value.filter((game) => !isUnsupported(game))))
+
+function toggle() {
+  showing.value = showing.value === 'none' ? way.value : 'none'
+}
+
+function showAs(next: Way) {
+  way.value = next
+  showing.value = next
+}
+
+function leaveOnly() {
+  if (showing.value === 'only') showing.value = 'none'
+}
+
+export const useSupport = () => ({ way, showing, canInstall, isUnsupported, visible, toggle, showAs, leaveOnly })

@@ -2,6 +2,7 @@
 import { nextTick, ref } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { openListMenu } from '../../lib/listMenus'
 import { openGameMenu } from '../../lib/menus'
@@ -12,7 +13,8 @@ import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem } = useLibrary()
-const { place, search, filters, clearFilters, shown, showUnplayable, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
+const { place, search, filters, clearFilters, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
+const { toggle } = useSupport()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
@@ -34,7 +36,7 @@ async function move(event: KeyboardEvent) {
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
         <p>{{ search ? `The games that match "${search}" aren't supported.` : "These games aren't supported." }}</p>
-        <BaseButton @click="showUnplayable = true">Show them</BaseButton>
+        <BaseButton @click="toggle">Show them</BaseButton>
       </template>
       <template v-else-if="filters.length">
         <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>

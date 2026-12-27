@@ -17,6 +17,7 @@ export function statusOf(game: Game): string {
   if (download) return download.state === 'queued' ? 'Waiting' : 'Getting ready'
   if (hasUpdate(game)) return 'Update available'
   if (game.installed) return 'Installed'
+  if (game.linux === 'blocked' || game.linux === 'unsupported') return 'Not supported'
   return game.needs_launcher ? `Needs ${launcherOf(game)}` : 'Not installed'
 }
 

@@ -21,7 +21,7 @@ export interface Game {
   needs_launcher: string | null
   installed: Installed | null
   played: { last: number; seconds: number } | null
-  linux: 'works' | 'offline_only' | 'blocked'
+  linux: 'works' | 'offline_only' | 'unsupported' | 'blocked'
 }
 
 export interface Settings {

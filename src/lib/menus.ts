@@ -34,6 +34,7 @@ function mainEntries(game: Game): MenuEntry[] {
   }
   const keys = view.isList.value ? 'Enter' : undefined
   if (!game.installed) {
+    if (game.linux === 'blocked') return [{ label: 'Blocked by its anti-cheat', icon: Download, run: () => {}, disabled: true }]
     if (game.needs_launcher) return [{ label: `Needs ${launcherOf(game)}`, icon: Download, run: () => {}, disabled: true }]
     return [{ label: 'Install', icon: Download, run: () => view.activate(game), keys, disabled: !online.value }]
   }

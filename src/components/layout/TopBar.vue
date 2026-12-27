@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RefreshCw, Search, X } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
 import IconButton from '../ui/IconButton.vue'
@@ -10,7 +11,8 @@ import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, isList, search, listRefreshing, refreshList, selected, shown, showUnplayable } = useView()
+const { place, isList, search, listRefreshing, refreshList, selected, shown } = useView()
+const { showing } = useSupport()
 const { online } = useNetwork()
 const titles = { all: 'All games', installed: 'Installed', updates: 'Updates', downloads: 'Downloads', connectors: 'Connectors', settings: 'Settings', ...storeNames }
 const title = computed(() => titles[place.value])
@@ -19,7 +21,7 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
 
 <template>
   <header data-tauri-drag-region>
-    <h1>{{ showUnplayable ? 'Unsupported' : title }} <small v-if="isList">{{ shown.length }}</small></h1>
+    <h1>{{ showing === 'only' ? 'Unsupported' : title }} <small v-if="isList">{{ shown.length }}</small></h1>
     <IconButton
       v-if="isList && online"
       :label="refreshLabel"

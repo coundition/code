@@ -1,27 +1,29 @@
 <script setup lang="ts">
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Eye, EyeOff, Funnel, LayoutGrid, List, Proportions } from '@lucide/vue'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
-import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, sortNames } from '../../lib/listMenus'
+import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, openUnsupportedMenu, sortNames } from '../../lib/listMenus'
 import BaseButton from '../ui/BaseButton.vue'
 import IconButton from '../ui/IconButton.vue'
+import SplitButton from '../ui/SplitButton.vue'
 
-const { filters, sort, reversed, layout, unplayable, showUnplayable } = useView()
+const { filters, sort, reversed, layout, unsupported } = useView()
+const { showing, toggle } = useSupport()
 </script>
 
 <template>
   <div class="tools">
-    <BaseButton
-      v-if="unplayable.length"
-      v-tip
-      look="quiet"
-      class="tool long"
-      :icon="showUnplayable ? Eye : EyeOff"
-      :aria-label="showUnplayable ? 'Back to your games' : `Show unsupported games, ${unplayable.length}`"
-      :aria-current="showUnplayable || undefined"
-      @click="showUnplayable = !showUnplayable"
-    >
-      <span>Unsupported</span> <small>{{ unplayable.length }}</small>
-    </BaseButton>
+    <SplitButton
+      v-if="unsupported.length"
+      text="Unsupported"
+      :count="unsupported.length"
+      :icon="showing === 'none' ? EyeOff : Eye"
+      :label="`${showing === 'none' ? 'Show' : 'Hide'} unsupported games`"
+      menu-label="How to show unsupported games"
+      :on="showing !== 'none'"
+      @press="toggle"
+      @menu="openUnsupportedMenu"
+    />
     <BaseButton
       v-tip
       look="quiet"
@@ -68,18 +70,6 @@ span {
 
 small {
   font-size: 12px;
-}
-
-@container (max-width: 780px) {
-  .long {
-    width: 32px;
-    padding: 0;
-  }
-
-  .long span,
-  .long small {
-    display: none;
-  }
 }
 
 @container (max-width: 620px) {

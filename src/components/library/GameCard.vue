@@ -4,6 +4,7 @@ import { useDownloads } from '../../composables/useDownloads'
 import { hasUpdate } from '../../composables/useLibrary'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
@@ -14,6 +15,7 @@ import Cover from './Cover.vue'
 const props = defineProps<{ game: Game; selected: boolean }>()
 const { downloads, leaving, waiting, percentOf } = useDownloads()
 const { sessions } = useSessions()
+const { showing, isUnsupported } = useSupport()
 const { stores, place } = useView()
 
 const mixed = computed(() => stores.value.length > 1 && place.value !== props.game.store)
@@ -24,6 +26,7 @@ const status = computed(() => {
   if (waiting.value.includes(props.game.id)) return 'Waiting'
   if (download || sessions.value[props.game.id]) return statusOf(props.game)
   if (hasUpdate(props.game)) return 'Update'
+  if (showing.value === 'mixed' && isUnsupported(props.game)) return 'Unsupported'
   return props.game.installed ? 'Installed' : null
 })
 </script>
