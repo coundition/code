@@ -1,35 +1,46 @@
 <script setup lang="ts">
 import { shortcuts } from '../../lib/menus'
-import SettingRow from './SettingRow.vue'
+import SettingsSection from './SettingsSection.vue'
+
+const keys = [
+  ...shortcuts.map(({ key, label }) => ({ keys: `Ctrl+${key.toUpperCase()}`, label })),
+  { keys: 'Arrow keys', label: 'Move between games' },
+  { keys: 'Enter', label: 'Play or install' },
+]
 </script>
 
 <template>
-  <section>
-    <h2>Keyboard shortcuts</h2>
-    <div class="card">
-      <SettingRow v-for="shortcut in shortcuts" :key="shortcut.key" class="short" :title="shortcut.label">
-        <kbd>Ctrl</kbd><kbd>{{ shortcut.key.toUpperCase() }}</kbd>
-      </SettingRow>
-      <SettingRow class="short" title="Move between games"><kbd>Arrow keys</kbd></SettingRow>
-      <SettingRow class="short" title="Play or install the selected game"><kbd>Enter</kbd></SettingRow>
-    </div>
-  </section>
+  <SettingsSection title="Keyboard">
+    <dl>
+      <div v-for="entry in keys" :key="entry.keys">
+        <dt>{{ entry.keys }}</dt>
+        <dd>{{ entry.label }}</dd>
+      </div>
+    </dl>
+  </SettingsSection>
 </template>
 
 <style scoped>
-.short {
-  min-height: 44px;
-  padding-block: 8px;
+dl {
+  margin: 0;
+  padding: 6px 0;
+  columns: 2 220px;
+  column-gap: 24px;
 }
 
-kbd {
-  min-width: 26px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--raised);
-  color: var(--fg);
-  font: inherit;
-  font-size: 12px;
-  text-align: center;
+div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding-bottom: 8px;
+  break-inside: avoid;
+}
+
+dt {
+  color: var(--dim);
+}
+
+dd {
+  margin: 0;
 }
 </style>

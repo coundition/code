@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { open } from '@tauri-apps/plugin-dialog'
 import { useSettings } from '../../composables/useSettings'
-import DiskMeter from '../downloads/DiskMeter.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SettingRow from './SettingRow.vue'
+import SettingsSection from './SettingsSection.vue'
 
 const { settings, change } = useSettings()
 const speeds = [
@@ -19,31 +19,21 @@ async function chooseFolder() {
 </script>
 
 <template>
-  <section>
-    <h2>Location</h2>
-    <div class="card">
-      <SettingRow title="Install folder" :note="settings!.install_folder">
-        <button class="btn" @click="chooseFolder">Change</button>
-      </SettingRow>
-      <DiskMeter :key="settings!.install_folder" class="space" />
-    </div>
-  </section>
-  <section>
-    <h2>Speed</h2>
-    <div class="card">
-      <SettingRow
-        title="Download speed"
-        note="Pick Light if downloads slow down everything else on your connection. Applies from the next download."
-      >
-        <ChoiceGroup :model-value="settings!.parts_at_once" label="Download speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
-      </SettingRow>
-    </div>
-  </section>
+  <SettingsSection title="Downloads">
+    <SettingRow title="Install folder">
+      <span v-tip.cut="settings!.install_folder" class="path">{{ settings!.install_folder }}</span>
+      <button class="btn" @click="chooseFolder">Change</button>
+    </SettingRow>
+    <SettingRow title="Speed" note="Pick Light if downloads slow down everything else on your connection. Applies from the next download.">
+      <ChoiceGroup :model-value="settings!.parts_at_once" label="Speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
+    </SettingRow>
+  </SettingsSection>
 </template>
 
 <style scoped>
-.space {
-  margin: 0;
-  padding: 0 16px 16px;
+.path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

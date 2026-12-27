@@ -4,7 +4,7 @@ import { getVersion } from '@tauri-apps/api/app'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import LogoMark from '../ui/LogoMark.vue'
-import SettingRow from './SettingRow.vue'
+import SettingsSection from './SettingsSection.vue'
 
 const { say, fail } = useNotice()
 const version = ref('')
@@ -31,30 +31,36 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section>
-    <h2>Coundition</h2>
-    <div class="card">
-      <SettingRow title="Coundition" :note="`Version ${version}`">
-        <template #icon><LogoMark class="mark" /></template>
-        <button class="btn" @click="openPage(false)">View on GitHub</button>
-      </SettingRow>
+  <SettingsSection title="About">
+    <div class="app"><LogoMark /> Coundition {{ version }}</div>
+    <p>{{ system }}</p>
+    <div class="actions">
+      <button class="btn" @click="openPage(true)">Report a problem</button>
+      <button class="btn" :disabled="!system" @click="copy">Copy system details</button>
+      <button class="btn" @click="openPage(false)">View on GitHub</button>
     </div>
-  </section>
-  <section>
-    <h2>Help</h2>
-    <div class="card">
-      <SettingRow title="Report a problem" note="Tell us which game it was and what happened. You need a GitHub account.">
-        <button class="btn" @click="openPage(true)">Report</button>
-      </SettingRow>
-      <SettingRow title="Your system" :note="system">
-        <button class="btn" :disabled="!system" @click="copy">Copy</button>
-      </SettingRow>
-    </div>
-  </section>
+  </SettingsSection>
 </template>
 
 <style scoped>
-.mark {
-  width: 24px;
+.app,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app {
+  gap: 10px;
+  min-height: 32px;
+}
+
+svg {
+  width: 26px;
+}
+
+p {
+  color: var(--dim);
 }
 </style>
