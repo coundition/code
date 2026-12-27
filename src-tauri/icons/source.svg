@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2 8 8">
+  <circle cx="3" cy="2" r="4" fill="#1b1b1d" />
+  <path fill="#f6f3ea" d="M1 1l1 1-1 1-1-1z" />
+  <path fill="#dedbd2" d="M2 0l1 1-1 1-1-1z" />
+  <path fill="#dedbd2" d="M2 2l1 1-1 1-1-1z" />
+  <path fill="#b9b6ad" d="M3 1l1 1-1 1-1-1z" />
+  <path fill="#8f8c84" d="M4 0l1 1-1 1-1-1z" />
+  <path fill="#8f8c84" d="M4 2l1 1-1 1-1-1z" />
+</svg>

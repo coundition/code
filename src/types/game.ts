@@ -1,0 +1,69 @@
+export type Store = 'epic' | 'gog' | 'steam'
+
+export interface Installed {
+  folder: string
+  size: number
+  version: string
+}
+
+export interface Game {
+  id: string
+  store: Store
+  title: string
+  developer: string | null
+  description: string | null
+  cover: string | null
+  hero: string | null
+  needs_launcher: string | null
+  latest_version: string | null
+  installed: Installed | null
+  played: { last: number; seconds: number } | null
+}
+
+export interface Settings {
+  install_folder: string
+  parts_at_once: number
+  fastest_server: boolean
+  proton: string | null
+  overlay: boolean
+  game_mode: boolean
+  minimize_while_playing: boolean
+  start_page: 'all' | 'installed'
+}
+
+export interface PlayTools {
+  protons: string[]
+  overlay: boolean
+  game_mode: boolean
+}
+
+export interface Usage {
+  prefixes: number
+  logs: number
+  library: number
+}
+
+export interface Disk {
+  free: number
+  total: number
+}
+
+export interface InstallSize {
+  download: number
+  disk: number
+}
+
+export type Download =
+  | { state: 'queued' | 'preparing' | 'paused' }
+  | { state: 'downloading'; percent: number; eta_seconds: number; bytes_per_second: number; disk_per_second: number; parts_done: number; parts: number; total: number; server: string | null }
+
+export type DownloadUpdate = { id: string } & (Download | { state: 'done' | 'cancelled' } | { state: 'failed'; error: string })
+
+export type Session = 'starting' | 'preparing' | 'running'
+
+export type SessionUpdate = { id: string } & ({ state: Session } | { state: 'stopped'; error: string | null })
+
+export type SignInUpdate =
+  | { state: 'checking' }
+  | { state: 'connected'; name: string }
+  | { state: 'failed'; error: string }

@@ -1,0 +1,135 @@
+import { computed, ref, watch } from 'vue'
+import { backend, onDownload } from '../lib/backend'
+import type { Download, DownloadUpdate } from '../types/game'
+import { useLibrary } from './useLibrary'
+import { useNotice } from './useNotice'
+
+interface Job {
+  folder: string
+  size: number
+  done: number
+}
+
+export interface Sample {
+  network: number
+  disk: number
+}
+
+export const SAMPLES = 120
+
+const saved: Record<string, Job> = JSON.parse(localStorage.getItem('downloads') ?? '{}')
+const jobs = ref(saved)
+const downloads = ref<Record<string, Download>>(
+  Object.fromEntries(Object.keys(saved).map((id) => [id, { state: 'paused' as const }])),
+)
+const finished = ref<string[]>([])
+const samples = ref<Sample[]>([])
+const leaving = ref<Record<string, 'Pausing' | 'Stopping'>>({})
+let measured = ''
+
+const { say, fail } = useNotice()
+const library = useLibrary()
+
+watch(jobs, (value) => localStorage.setItem('downloads', JSON.stringify(value)), { deep: true })
+
+const activeId = computed(() =>
+  Object.keys(downloads.value).find((id) => ['preparing', 'downloading'].includes(downloads.value[id].state)),
+)
+
+function percentOf(id: string) {
+  const job = jobs.value[id]
+  return job?.size ? Math.min(100, (job.done / job.size) * 100) : 0
+}
+
+function measure(id: string, update: Extract<Download, { state: 'downloading' }>) {
+  const job = jobs.value[id]
+  if (job && update.total) {
+    job.size = Math.max(job.size, update.total)
+    job.done = job.size - update.total + (update.total * update.percent) / 100
+  }
+  const before = measured === id ? samples.value : []
+  samples.value = [...before, { network: update.bytes_per_second, disk: update.disk_per_second }].slice(-SAMPLES)
+  measured = id
+}
+
+function forget(id: string) {
+  delete downloads.value[id]
+  delete jobs.value[id]
+}
+
+async function onUpdate(update: DownloadUpdate) {
+  const { id, state } = update
+  if (state === 'queued' || state === 'preparing' || state === 'downloading') {
+    downloads.value[id] = update
+    if (state === 'downloading') measure(id, update)
+    return
+  }
+  const pausing = leaving.value[id] === 'Pausing'
+  delete leaving.value[id]
+  const title = library.find(id)?.title ?? 'The game'
+  if (state === 'done') {
+    await library.reload()
+    forget(id)
+    finished.value = [id, ...finished.value.filter((other) => other !== id)]
+    say(`${title} is ready to play`)
+    return
+  }
+  if (state === 'failed') fail(`${title}: ${update.error}`)
+  if (state === 'failed' || pausing) {
+    downloads.value[id] = { state: 'paused' }
+    return
+  }
+  forget(id)
+  say(`${title}: download stopped. Install it again to continue where it left off.`)
+}
+
+async function start() {
+  const stop = await onDownload(onUpdate)
+  for (const update of await backend.activeDownloads()) {
+    if (downloads.value[update.id]?.state !== 'downloading') await onUpdate(update)
+  }
+  return stop
+}
+
+async function install(id: string, folder: string) {
+  const before = jobs.value[id]
+  jobs.value[id] = { folder, size: before?.size ?? 0, done: before?.done ?? 0 }
+  try {
+    await backend.install(id, folder)
+  } catch (error) {
+    if (!downloads.value[id]) delete jobs.value[id]
+    fail(error)
+  }
+}
+
+const resume = (id: string) => install(id, jobs.value[id].folder)
+
+function leave(id: string, how: 'Pausing' | 'Stopping') {
+  leaving.value[id] = how
+  backend.cancelInstall(id).catch((error) => {
+    delete leaving.value[id]
+    fail(error)
+  })
+}
+
+const pause = (id: string) => leave(id, 'Pausing')
+
+function cancel(id: string) {
+  if (downloads.value[id]?.state === 'paused') forget(id)
+  else leave(id, 'Stopping')
+}
+
+export const useDownloads = () => ({
+  downloads,
+  leaving,
+  finished,
+  samples,
+  activeId,
+  percentOf,
+  jobs,
+  start,
+  install,
+  pause,
+  resume,
+  cancel,
+})

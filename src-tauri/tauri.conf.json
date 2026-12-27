@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Coundition",
+  "version": "26.1227.1",
+  "identifier": "com.coundition.launcher",
+  "build": {
+    "beforeDevCommand": "pnpm tools && pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm tools && pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Coundition",
+        "width": 1200,
+        "height": 780,
+        "minWidth": 860,
+        "minHeight": 560,
+        "center": true,
+        "decorations": false,
+        "backgroundColor": "#161617"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: https:",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "frame-src": "'none'",
+        "base-uri": "'self'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["rpm", "deb"],
+    "category": "Game",
+    "license": "LicenseRef-PolyForm-Shield-1.0.0 AND GPL-3.0-only",
+    "icon": ["icons/32x32.png", "icons/64x64.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/512x512.png"],
+    "resources": { "tools/legendary": "tools/legendary", "tools/umu-run": "tools/umu-run", "engine/epic_install.py": "tools/epic_install.py", "engine/epic_worker.py": "tools/epic_worker.py", "engine/epic_servers.py": "tools/epic_servers.py", "engine/LICENSE": "licenses/GPL-3.0.txt", "../LICENSE.md": "licenses/LICENSE.md", "../THIRD_PARTY.md": "licenses/THIRD_PARTY.md" },
+    "linux": {
+      "deb": { "depends": ["python3"] },
+      "rpm": { "depends": ["python3"] }
+    }
+  }
+}

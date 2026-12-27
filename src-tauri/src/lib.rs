@@ -1,0 +1,71 @@
+mod commands;
+mod compat;
+mod epic;
+mod fixes;
+mod history;
+mod paths;
+mod runner;
+mod settings;
+mod storage;
+
+use epic::install::Downloads;
+use paths::Paths;
+use runner::Sessions;
+use tauri::{Manager, RunEvent, WindowEvent};
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .manage(Downloads::default())
+        .manage(Sessions::default())
+        .setup(|app| {
+            let data = dirs::data_dir().ok_or("Couldn't find your data folder")?.join("coundition");
+            let tools = app.path().resource_dir()?.join("tools");
+            app.manage(Paths { data, tools });
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::epic_account,
+            commands::epic_sign_in,
+            commands::epic_sign_in_code,
+            commands::epic_open_browser,
+            commands::epic_sign_out,
+            commands::open_game_folder,
+            commands::open_game_log,
+            commands::library_cached,
+            commands::library_refresh,
+            commands::install_size,
+            commands::settings_get,
+            commands::settings_save,
+            commands::play_tools,
+            commands::storage_usage,
+            commands::delete_logs,
+            commands::active_downloads,
+            commands::active_games,
+            commands::open_data_folder,
+            commands::disk_space,
+            commands::install_start,
+            commands::install_cancel,
+            commands::uninstall,
+            commands::game_play,
+            commands::game_stop,
+        ])
+        .build(tauri::generate_context!())
+        .expect("Coundition couldn't start")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<Downloads>().stop_all();
+            }
+        });
+}

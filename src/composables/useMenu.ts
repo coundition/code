@@ -1,0 +1,24 @@
+import { ref } from 'vue'
+
+export interface MenuItem {
+  label: string
+  run: () => void
+  keys?: string
+  disabled?: boolean
+  danger?: boolean
+  checked?: boolean
+}
+
+export type MenuEntry = MenuItem | 'line'
+
+const menu = ref<{ entries: MenuEntry[]; x: number; y: number } | null>(null)
+
+function show(entries: MenuEntry[], x: number, y: number) {
+  menu.value = { entries, x, y }
+}
+
+function close() {
+  menu.value = null
+}
+
+export const useMenu = () => ({ menu, show, close })

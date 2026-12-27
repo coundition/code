@@ -1,0 +1,113 @@
+<script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
+import { Check } from '@lucide/vue'
+import { useMenu, type MenuItem } from '../../composables/useMenu'
+
+const { menu, close } = useMenu()
+const box = ref<HTMLElement>()
+const place = ref({ left: '0px', top: '0px' })
+
+watch(menu, async (value) => {
+  if (!value) return
+  await nextTick()
+  const { offsetWidth: width, offsetHeight: height } = box.value!
+  place.value = {
+    left: `${Math.max(4, Math.min(value.x, innerWidth - width - 4))}px`,
+    top: `${Math.max(4, Math.min(value.y, innerHeight - height - 4))}px`,
+  }
+  box.value!.focus()
+})
+
+function choose(item: MenuItem) {
+  close()
+  item.run()
+}
+
+function step(by: number) {
+  const items = [...box.value!.querySelectorAll<HTMLButtonElement>('button:enabled')]
+  const at = items.indexOf(document.activeElement as HTMLButtonElement)
+  items[at < 0 && by < 0 ? items.length - 1 : (at + by + items.length) % items.length]?.focus()
+}
+</script>
+
+<template>
+  <div v-if="menu" class="cover" @pointerdown.self="close" @contextmenu.self.prevent="close">
+    <div
+      ref="box"
+      class="menu"
+      role="menu"
+      tabindex="-1"
+      :style="place"
+      @keydown.esc="close"
+      @keydown.down.prevent="step(1)"
+      @keydown.up.prevent="step(-1)"
+    >
+      <template v-for="(entry, index) in menu.entries" :key="index">
+        <hr v-if="entry === 'line'" />
+        <button v-else role="menuitem" :aria-current="entry.checked || undefined" :disabled="entry.disabled" :class="{ danger: entry.danger }" @click="choose(entry)">
+          <span>{{ entry.label }}</span>
+          <small v-if="entry.keys">{{ entry.keys }}</small>
+          <Check v-if="entry.checked" :size="14" />
+        </button>
+      </template>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+.menu {
+  position: absolute;
+  min-width: 220px;
+  padding: 5px;
+  border-radius: 7px;
+  outline: 0;
+  background: var(--raised);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  text-align: left;
+}
+
+button:enabled:hover,
+button:focus-visible {
+  outline: 0;
+  background: var(--on);
+}
+
+button:enabled:active {
+  background: var(--press);
+}
+
+button.danger:not(:hover, :focus-visible) {
+  color: var(--bad);
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+small {
+  opacity: 0.7;
+}
+
+hr {
+  margin: 5px 10px;
+  border: 0;
+  border-top: 1px solid #3d3d41;
+}
+</style>

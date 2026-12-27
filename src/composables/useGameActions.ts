@@ -1,0 +1,34 @@
+import { ref } from 'vue'
+import { backend } from '../lib/backend'
+import type { Game } from '../types/game'
+import { useDownloads } from './useDownloads'
+import { useLibrary } from './useLibrary'
+import { useNotice } from './useNotice'
+
+const removing = ref<string | null>(null)
+const { install } = useDownloads()
+const { reload } = useLibrary()
+const { say, fail } = useNotice()
+
+function update(game: Game) {
+  const folder = game.installed?.folder
+  if (folder) install(game.id, folder.slice(0, folder.lastIndexOf('/')))
+}
+
+async function uninstall(game: Game) {
+  removing.value = game.id
+  try {
+    await backend.uninstall(game.id)
+    await reload()
+    say(`${game.title} uninstalled`)
+  } catch (error) {
+    fail(error)
+  } finally {
+    removing.value = null
+  }
+}
+
+const openFolder = (game: Game) => backend.openFolder(game.id).catch(fail)
+const openLog = (game: Game) => backend.openLog(game.id).catch(fail)
+
+export const useGameActions = () => ({ removing, update, uninstall, openFolder, openLog })

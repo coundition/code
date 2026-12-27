@@ -1,0 +1,95 @@
+import { nextTick } from 'vue'
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { useAccount } from '../composables/useAccount'
+import { useDownloads } from '../composables/useDownloads'
+import { useGameActions } from '../composables/useGameActions'
+import { hasUpdate, useLibrary } from '../composables/useLibrary'
+import { useMenu, type MenuEntry } from '../composables/useMenu'
+import { useSessions } from '../composables/useSessions'
+import { waitingFor } from '../composables/useStatus'
+import { useView, type Sort } from '../composables/useView'
+import type { Game } from '../types/game'
+
+const view = useView()
+const actions = useGameActions()
+const account = useAccount()
+const { refresh } = useLibrary()
+const { sessions, stop } = useSessions()
+const { downloads, leaving, pause, resume, cancel } = useDownloads()
+
+const MENU_WIDTH = 220
+
+async function focusSearch() {
+  if (!view.isList.value) view.place.value = 'all'
+  await nextTick()
+  document.querySelector<HTMLInputElement>('#search')?.select()
+}
+
+const quit = () => getCurrentWindow().close()
+
+function gameEntries(game: Game): MenuEntry[] {
+  const session = sessions.value[game.id]
+  const removing = actions.removing.value === game.id
+  if (session) return [{ label: 'Stop', run: () => stop(game.id), disabled: session === 'starting' }]
+  const download = downloads.value[game.id]
+  if (download) {
+    const paused = download.state === 'paused'
+    return [
+      {
+        label: waitingFor(game) ?? (paused ? 'Resume' : 'Pause'),
+        run: () => (paused ? resume(game.id) : pause(game.id)),
+        disabled: !!waitingFor(game),
+      },
+      { label: 'Stop download', run: () => cancel(game.id), disabled: !!leaving.value[game.id] },
+    ]
+  }
+  if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher }]
+  const entries: MenuEntry[] = [{ label: 'Play', run: () => view.activate(game), keys: 'Enter', disabled: removing }]
+  if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing })
+  entries.push(
+    'line',
+    { label: 'Open game folder', run: () => actions.openFolder(game) },
+    { label: 'Open log', run: () => actions.openLog(game) },
+    'line',
+    { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: removing, danger: true },
+  )
+  return entries
+}
+
+export const sortNames: Record<Sort, string> = { name: 'Name', played: 'Last played', size: 'Size on disk' }
+
+export function openChoiceMenu<T>(event: MouseEvent, choices: { value: T; label: string }[], current: T, choose: (value: T) => void) {
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const entries = choices.map(({ value, label }) => ({ label, checked: value === current, run: () => choose(value) }))
+  useMenu().show(entries, box.right - MENU_WIDTH, box.bottom + 6)
+}
+
+export function openSortMenu(event: MouseEvent) {
+  const choices = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label: sortNames[value] }))
+  openChoiceMenu(event, choices, view.sort.value, (value) => (view.sort.value = value))
+}
+
+export function openGameMenu(game: Game, event: MouseEvent) {
+  view.select(game)
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const [x, y] = event.type === 'click' ? [box.right - MENU_WIDTH, box.bottom + 6] : [event.clientX, event.clientY]
+  useMenu().show(gameEntries(game), x, y)
+}
+
+export const shortcuts: { key: string; label: string; run: () => void }[] = [
+  { key: '1', label: 'All games', run: () => (view.place.value = 'all') },
+  { key: '2', label: 'Installed games', run: () => (view.place.value = 'installed') },
+  { key: '3', label: 'Downloads', run: () => (view.place.value = 'downloads') },
+  { key: '4', label: 'Connectors', run: () => (view.place.value = 'connectors') },
+  { key: ',', label: 'Settings', run: () => (view.place.value = 'settings') },
+  { key: 'f', label: 'Search games', run: focusSearch },
+  { key: 'r', label: 'Refresh the library', run: refresh },
+  { key: 'q', label: 'Quit Coundition', run: quit },
+]
+
+export function onShortcut(event: KeyboardEvent) {
+  const run = event.ctrlKey && !event.altKey && !event.shiftKey ? shortcuts.find((shortcut) => shortcut.key === event.key.toLowerCase())?.run : undefined
+  if (!run || (!account.name.value && event.key !== 'q')) return
+  event.preventDefault()
+  run()
+}

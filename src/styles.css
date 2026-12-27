@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  --bg: #161617;
+  --side: #1d1d1f;
+  --raised: #2a2a2d;
+  --line: #2b2b2e;
+  --hover: #ffffff0f;
+  --press: #ffffff08;
+  --on: #ffffff1a;
+  --fg: #ededee;
+  --dim: #a0a0a6;
+  --play: #2c7a4b;
+  --play-hover: #34905a;
+  --play-press: #24663e;
+  --load: #3987e5;
+  --live: #5fc588;
+  --bad: #f08a80;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.45 system-ui, sans-serif;
+  cursor: default;
+  user-select: none;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+}
+
+button:enabled,
+select,
+option,
+label[for],
+tbody tr {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 0;
+}
+
+.keys :focus-visible {
+  outline: 2px solid #8f8f97;
+  outline-offset: -2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: #ffffff2b padding-box;
+}
+
+.btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 5px;
+  background: var(--raised);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #36363a;
+}
+
+.btn:active {
+  background: #232326;
+}
+
+.btn.main {
+  background: #e4e4e6;
+  color: #161617;
+}
+
+.btn.main:hover {
+  background: #fff;
+}
+
+.btn.main:active {
+  background: #c4c4c8;
+}
+
+.btn.play {
+  background: var(--play);
+  color: #fff;
+}
+
+.btn.play:hover {
+  background: var(--play-hover);
+}
+
+.btn.play:active {
+  background: var(--play-press);
+}
+
+.btn.danger {
+  color: var(--bad);
+}
+
+.btn.danger:hover {
+  background: #a8352b;
+  color: #fff;
+}
+
+.btn.danger:active {
+  background: #862a22;
+}
+
+.btn.icon {
+  width: 32px;
+  padding: 0;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  outline: 0;
+  background: var(--raised);
+  user-select: text;
+}
+
+.input::placeholder {
+  color: var(--dim);
+}
+
+.input:hover {
+  background: #313135;
+}
+
+.input:focus {
+  box-shadow: 0 0 0 2px #77777e;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

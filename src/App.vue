@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted } from 'vue'
+import GameDetail from './components/detail/GameDetail.vue'
+import DownloadsPage from './components/downloads/DownloadsPage.vue'
+import ConnectorsPage from './components/connectors/ConnectorsPage.vue'
+import ConnectEpic from './components/epic/ConnectEpic.vue'
+import InfoBar from './components/layout/InfoBar.vue'
+import MenuPopup from './components/layout/MenuPopup.vue'
+import SideBar from './components/layout/SideBar.vue'
+import TopBar from './components/layout/TopBar.vue'
+import WindowControls from './components/layout/WindowControls.vue'
+import GameDialogs from './components/library/GameDialogs.vue'
+import LibraryPage from './components/library/LibraryPage.vue'
+import SettingsPage from './components/settings/SettingsPage.vue'
+import { useAccount } from './composables/useAccount'
+import { useDownloads } from './composables/useDownloads'
+import { useNotice } from './composables/useNotice'
+import { useSessions } from './composables/useSessions'
+import { useSettings } from './composables/useSettings'
+import { useView } from './composables/useView'
+import { onShortcut } from './lib/menus'
+
+const account = useAccount()
+const { name, ready } = account
+const { place, isList, selected } = useView()
+const { fail } = useNotice()
+
+const stops: (() => void)[] = []
+onUnmounted(() => stops.forEach((stop) => stop()))
+
+onMounted(async () => {
+  addEventListener('keydown', onShortcut)
+  try {
+    const { settings, load } = useSettings()
+    await load()
+    place.value = settings.value!.start_page
+    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start()])))
+    await account.start()
+  } catch (error) {
+    fail(error)
+  }
+})
+</script>
+
+<template>
+  <div class="app" @contextmenu.prevent>
+    <template v-if="name">
+      <SideBar />
+      <main>
+        <TopBar />
+        <DownloadsPage v-if="place === 'downloads'" />
+        <ConnectorsPage v-else-if="place === 'connectors'" />
+        <SettingsPage v-else-if="place === 'settings'" />
+        <LibraryPage v-else :key="place" />
+      </main>
+      <GameDetail v-if="selected && isList" :game="selected" />
+    </template>
+    <main v-else>
+      <header class="bare" data-tauri-drag-region><WindowControls /></header>
+      <ConnectEpic v-if="ready" />
+    </main>
+    <InfoBar />
+    <GameDialogs />
+    <MenuPopup />
+  </div>
+</template>
+
+<style scoped>
+.app {
+  display: flex;
+  height: 100%;
+}
+
+.app > main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bare {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  height: 52px;
+  padding: 0 10px;
+}
+</style>
