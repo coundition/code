@@ -4,6 +4,7 @@ import { ArrowDownToLine, HardDrive, LayoutGrid, Plug, RefreshCw, Settings } fro
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useView } from '../../composables/useView'
+import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import DownloadStatus from './DownloadStatus.vue'
@@ -35,7 +36,7 @@ const places = computed(() => [
       <button v-for="store in stores" :key="store.id" :aria-current="place === store.id ? 'page' : undefined" @click="place = store.id">
         <StoreIcon :store="store.id" />
         <span>{{ store.name }}</span>
-        <RefreshCw v-if="refreshing.includes(store.id)" class="spin" :size="12" aria-label="Refreshing" />
+        <LoaderMark v-if="refreshing.includes(store.id)" :size="13" role="img" aria-label="Refreshing" :aria-hidden="false" />
         <small v-else>{{ store.count }}</small>
       </button>
       <button :aria-current="place === 'connectors' ? 'page' : undefined" @click="place = 'connectors'">

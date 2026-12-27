@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { LoaderCircle } from '@lucide/vue'
 import { useAccounts } from '../../composables/useAccounts'
 import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import type { Connectable } from '../../types/game'
+import LoaderMark from '../ui/LoaderMark.vue'
+import LoadingText from '../ui/LoadingText.vue'
 
 const props = defineProps<{ store: Connectable }>()
 const { checking } = useAccounts()
@@ -23,7 +24,7 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
 </script>
 
 <template>
-  <p v-if="checking[store]" class="row"><LoaderCircle class="spin" :size="16" /> Checking your account</p>
+  <p v-if="checking[store]" class="row"><LoaderMark :size="16" /> <LoadingText>Checking your account</LoadingText></p>
 
   <p v-else-if="!online">You're offline. You can sign in once you're back online.</p>
 

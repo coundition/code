@@ -76,7 +76,7 @@ const groups = computed(() =>
     <section class="storage">
       <h2>Storage</h2>
       <DiskMeter />
-      <GameRow v-for="game in bySize" :key="game.id" :game="game" :note="playedNote(game)" @contextmenu.prevent="openGameMenu(game, $event)">
+      <GameRow v-for="game in bySize" :key="game.id" :game="game" :note="playedNote(game)">
         <b>{{ bytes(game.installed!.size) }}</b>
         <button class="btn" @click="openGameMenu(game, $event)">Manage</button>
       </GameRow>

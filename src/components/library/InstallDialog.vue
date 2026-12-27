@@ -8,6 +8,7 @@ import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
 import type { Game } from '../../types/game'
+import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import ToggleSwitch from '../ui/ToggleSwitch.vue'
 
@@ -60,9 +61,9 @@ onMounted(() => {
     <p v-if="problem" class="bad">{{ problem }}</p>
     <dl v-else>
       <dt>Download</dt>
-      <dd>{{ size ? bytes(size.download) : 'Checking' }}</dd>
+      <dd><template v-if="size">{{ bytes(size.download) }}</template><LoadingText v-else>Checking</LoadingText></dd>
       <dt>Needed on disk</dt>
-      <dd>{{ size ? bytes(size.disk) : 'Checking' }}</dd>
+      <dd><template v-if="size">{{ bytes(size.disk) }}</template><LoadingText v-else>Checking</LoadingText></dd>
       <dt>Free in this folder</dt>
       <dd :class="{ bad: tooSmall }">{{ free === null ? 'Unknown' : bytes(free) }}</dd>
     </dl>

@@ -8,6 +8,7 @@ import { useView } from '../../composables/useView'
 import { bytes, playTime } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
 import type { Connectable } from '../../types/game'
+import LoaderMark from '../ui/LoaderMark.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import ConnectorCard from './ConnectorCard.vue'
 
@@ -50,7 +51,9 @@ function disconnect() {
     <footer>
       <button class="btn main" @click="place = store">Show games</button>
       <button class="btn" :disabled="busy || !online" @click="refresh(store)">
-        <RefreshCw :size="13" :class="{ spin: busy }" /> {{ busy ? 'Refreshing' : 'Refresh' }}
+        <LoaderMark v-if="busy" :size="13" />
+        <RefreshCw v-else :size="13" />
+        {{ busy ? 'Refreshing' : 'Refresh' }}
       </button>
       <button class="btn danger" @click="asking = true">Disconnect</button>
     </footer>

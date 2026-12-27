@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
-import { Download, LoaderCircle, Pause, Play, Square } from '@lucide/vue'
+import { Download, Pause, Play, Square } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useGameActions } from '../../composables/useGameActions'
 import { useNetwork } from '../../composables/useNetwork'
@@ -8,6 +8,7 @@ import { useSessions } from '../../composables/useSessions'
 import { waitingFor } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import type { Game } from '../../types/game'
+import LoaderMark from '../ui/LoaderMark.vue'
 
 interface Action {
   label: string
@@ -24,7 +25,7 @@ const { removing } = useGameActions()
 const { activate } = useView()
 const { online } = useNetwork()
 
-const busy = (label: string): Action => ({ label, icon: LoaderCircle })
+const busy = (label: string): Action => ({ label, icon: LoaderMark })
 
 const action = computed<Action>(() => {
   const { game } = props
@@ -53,7 +54,7 @@ const solid = computed(() => action.value.run && action.value.icon !== Download)
     :aria-label="`${action.label} ${game.title}`"
     @click="action.run?.()"
   >
-    <component :is="action.icon" :class="{ spin: !action.run }" :size="action.run ? 13 : 15" :fill="solid ? 'currentColor' : 'none'" />
+    <component :is="action.icon" :size="action.run ? 13 : 15" :fill="solid ? 'currentColor' : 'none'" />
     <template v-if="!bare">{{ action.label }}{{ percent ? ` (${percent}%)` : '' }}</template>
   </button>
 </template>

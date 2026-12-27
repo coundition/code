@@ -3,7 +3,9 @@ import { nextTick, ref } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
-import { openGameMenu } from '../../lib/menus'
+import { openGameMenu, openListMenu } from '../../lib/menus'
+import LoaderMark from '../ui/LoaderMark.vue'
+import LoadingText from '../ui/LoadingText.vue'
 import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
@@ -26,7 +28,7 @@ async function move(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="page">
+  <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="filters.length">
         <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>
@@ -35,7 +37,7 @@ async function move(event: KeyboardEvent) {
       <p v-else-if="search">No game matches "{{ search }}".</p>
       <p v-else-if="games.length && place === 'updates'">Everything is up to date.</p>
       <p v-else-if="games.length">Nothing installed yet. Pick a game from All games.</p>
-      <p v-else-if="refreshing.length">Loading your games. A big library can take a minute the first time.</p>
+      <p v-else-if="refreshing.length" class="loading"><LoaderMark /> <LoadingText>Loading your games. A big library can take a minute the first time.</LoadingText></p>
       <template v-else>
         <p>{{ problem || 'No games yet. If you just got one, refresh.' }}</p>
         <button v-if="online" class="btn" @click="refreshList">{{ problem ? 'Try again' : 'Refresh' }}</button>
@@ -51,7 +53,7 @@ async function move(event: KeyboardEvent) {
         @click="select(game)"
         @dblclick="activate(game)"
         @keydown.enter.prevent="activate(game)"
-        @contextmenu.prevent="openGameMenu(game, $event)"
+        @contextmenu.prevent.stop="openGameMenu(game, $event)"
       />
     </div>
   </div>
@@ -77,6 +79,12 @@ async function move(event: KeyboardEvent) {
 
 .wall.large {
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
 
 .empty {

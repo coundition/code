@@ -38,7 +38,7 @@ function move(event: KeyboardEvent, step: number) {
         @keydown.enter.prevent="activate(game)"
         @keydown.down.prevent="move($event, 1)"
         @keydown.up.prevent="move($event, -1)"
-        @contextmenu.prevent="openGameMenu(game, $event)"
+        @contextmenu.prevent.stop="openGameMenu(game, $event)"
       >
         <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}</span></td>
         <td><span class="cell"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span></td>

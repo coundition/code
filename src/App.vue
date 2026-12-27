@@ -31,6 +31,10 @@ const { connected, ready, start } = useAccounts()
 const { place, isList, selected } = useView()
 const { fail } = useNotice()
 
+function keepInputMenu(event: MouseEvent) {
+  if (!(event.target instanceof HTMLInputElement)) event.preventDefault()
+}
+
 const stops: (() => void)[] = []
 onUnmounted(() => stops.forEach((stop) => stop()))
 
@@ -51,7 +55,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="app" @contextmenu.prevent>
+  <div class="app" @contextmenu="keepInputMenu">
     <template v-if="connected.length">
       <SideBar />
       <main>

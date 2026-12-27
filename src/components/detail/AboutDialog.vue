@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { LoaderCircle, X } from '@lucide/vue'
+import { X } from '@lucide/vue'
 import { useAbout } from '../../composables/useAbout'
 import { useNetwork } from '../../composables/useNetwork'
 import { storeNames } from '../../lib/stores'
 import type { Block, Game } from '../../types/game'
 import Cover from '../library/Cover.vue'
+import LoaderMark from '../ui/LoaderMark.vue'
+import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import GameActions from './GameActions.vue'
@@ -48,7 +50,7 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
     <div class="body">
       <div class="main">
         <GameGallery v-if="info && (info.pictures.length || info.videos.length)" :about="info" :title="game.title" />
-        <p v-if="info === undefined && !problem" class="note"><LoaderCircle class="spin" :size="15" /> Loading</p>
+        <p v-if="info === undefined && !problem" class="note"><LoaderMark /> <LoadingText>Loading</LoadingText></p>
         <p v-if="problem && !online" class="note">You're offline. Pictures and the full description will load once you're back online.</p>
         <div v-else-if="problem" class="note">{{ problem }} <button class="btn" @click="get">Try again</button></div>
         <article v-if="text.length">

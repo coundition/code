@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useView } from '../../composables/useView'
+import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import Cover from '../library/Cover.vue'
 
@@ -8,7 +9,7 @@ const { showGame } = useView()
 </script>
 
 <template>
-  <div class="row">
+  <div class="row" @contextmenu.prevent="openGameMenu(game, $event)">
     <Cover small :game="game" />
     <div>
       <button v-tip.cut="game.title" @click="showGame(game)">{{ game.title }}</button>

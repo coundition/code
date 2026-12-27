@@ -7,8 +7,10 @@ import { useNetwork } from '../../composables/useNetwork'
 import { statusOf } from '../../composables/useStatus'
 import { bytes, date, day, playTime } from '../../lib/format'
 import type { Game } from '../../types/game'
+import LoadingText from '../ui/LoadingText.vue'
 
 const CHECK_DELAY = 400
+const CHECKING = 'Checking'
 
 const props = defineProps<{ game: Game; full?: boolean }>()
 const { about } = useAbout()
@@ -25,7 +27,7 @@ const facts = computed(() => {
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
   if (installable.value && (size.value || idle.value)) {
-    const missing = unknown.value || !online.value ? 'Unknown' : 'Checking'
+    const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
   }
   if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
@@ -57,7 +59,7 @@ watch(
   <dl :class="{ full }">
     <template v-for="[label, value] in facts" :key="label">
       <dt>{{ label }}</dt>
-      <dd v-tip.cut="value">{{ value }}</dd>
+      <dd v-tip.cut="value"><LoadingText v-if="value === CHECKING">{{ value }}</LoadingText><template v-else>{{ value }}</template></dd>
     </template>
   </dl>
 </template>

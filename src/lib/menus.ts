@@ -1,4 +1,5 @@
 import { nextTick } from 'vue'
+import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, Download, FileText, FolderCog, FolderOpen, FunnelX, LayoutGrid, List, Pause, Play, RefreshCw, Search, Square, Trash2, X } from '@lucide/vue'
 import { useAccounts } from '../composables/useAccounts'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
@@ -7,7 +8,7 @@ import { useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
 import { useQuit } from '../composables/useQuit'
 import { useSessions } from '../composables/useSessions'
-import { waitingFor } from '../composables/useStatus'
+import { launcherOf, waitingFor } from '../composables/useStatus'
 import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
 import type { Game } from '../types/game'
 
@@ -28,43 +29,68 @@ async function focusSearch() {
 
 function mainEntries(game: Game): MenuEntry[] {
   const session = sessions.value[game.id]
-  if (session) return [{ label: 'Stop', run: () => stop(game.id), disabled: session === 'starting' }]
+  if (session === 'starting') return [{ label: 'Starting', icon: Play, run: () => {}, disabled: true }]
+  if (session) return [{ label: 'Stop', icon: Square, run: () => stop(game.id) }]
   const download = downloads.value[game.id]
   if (download) {
     const paused = download.state === 'paused'
     return [
       {
         label: waitingFor(game) ?? (paused ? 'Resume' : 'Pause'),
+        icon: paused ? Play : Pause,
         run: () => (paused ? resume(game.id) : pause(game.id)),
         disabled: !!waitingFor(game) || (paused && !online.value),
       },
-      { label: 'Stop download', run: () => cancel(game.id), disabled: !!leaving.value[game.id] },
+      { label: 'Stop download', icon: X, run: () => cancel(game.id), disabled: !!leaving.value[game.id] },
     ]
   }
-  if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher || !online.value }]
-  const removing = actions.removing.value.includes(game.id)
-  const entries: MenuEntry[] = [{ label: 'Play', run: () => view.activate(game), keys: 'Enter', disabled: removing }]
-  if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing || !online.value })
+  const keys = view.isList.value ? 'Enter' : undefined
+  if (!game.installed) {
+    if (game.needs_launcher) return [{ label: `Needs ${launcherOf(game)}`, icon: Download, run: () => {}, disabled: true }]
+    return [{ label: 'Install', icon: Download, run: () => view.activate(game), keys, disabled: !online.value }]
+  }
+  if (actions.removing.value.includes(game.id)) return [{ label: 'Uninstalling', icon: Trash2, run: () => {}, disabled: true }]
+  const entries: MenuEntry[] = [{ label: 'Play', icon: Play, run: () => view.activate(game), keys }]
+  if (hasUpdate(game)) entries.push({ label: 'Update', icon: RefreshCw, run: () => actions.update(game), disabled: !online.value })
   return entries
 }
 
+function placeEntries(game: Game): MenuEntry[] {
+  if (view.place.value === 'downloads') return [{ label: 'Show in library', icon: LayoutGrid, run: () => view.showGame(game) }]
+  if (!downloads.value[game.id]) return []
+  return [{ label: 'Show in Downloads', icon: ArrowDownToLine, run: () => (view.place.value = 'downloads') }]
+}
+
 function gameEntries(game: Game): MenuEntry[] {
-  if (!game.installed) return mainEntries(game)
-  const busy = !!sessions.value[game.id] || !!downloads.value[game.id] || actions.removing.value.includes(game.id)
+  const first = [...mainEntries(game), ...placeEntries(game)]
+  if (!game.installed) return first
+  const { shortcut } = game.installed
+  const removing = actions.removing.value.includes(game.id)
+  const busy = removing || !!sessions.value[game.id] || !!downloads.value[game.id]
   return [
-    ...mainEntries(game),
+    ...first,
     'line',
-    { label: 'Open game folder', run: () => actions.openFolder(game) },
-    { label: 'Open Proton folder', run: () => actions.openPrefix(game) },
-    { label: 'Open log', run: () => actions.openLog(game) },
+    { label: 'Open game folder', icon: FolderOpen, run: () => actions.openFolder(game) },
+    { label: shortcut ? 'Remove shortcut' : 'Add shortcut', icon: shortcut ? BookmarkMinus : BookmarkPlus, run: () => actions.setShortcut(game, !shortcut), disabled: removing },
     'line',
-    {
-      label: game.installed.shortcut ? 'Remove shortcut' : 'Add shortcut',
-      run: () => actions.setShortcut(game, !game.installed?.shortcut),
-      disabled: actions.removing.value.includes(game.id),
-    },
-    { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
+    { label: 'Open Proton folder', icon: FolderCog, run: () => actions.openPrefix(game) },
+    { label: 'Open log', icon: FileText, run: () => actions.openLog(game) },
+    'line',
+    { label: 'Uninstall', icon: Trash2, run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
   ]
+}
+
+export function openListMenu(event: MouseEvent) {
+  const { layout, filters } = view
+  const entries: MenuEntry[] = [
+    { label: 'Refresh', icon: RefreshCw, run: view.refreshList, keys: 'Ctrl+R', disabled: !online.value || view.listRefreshing.value },
+    { label: 'Search games', icon: Search, run: focusSearch, keys: 'Ctrl+F' },
+    'line',
+    { label: 'Covers', icon: LayoutGrid, checked: layout.value === 'covers', run: () => (layout.value = 'covers') },
+    { label: 'List', icon: List, checked: layout.value === 'table', run: () => (layout.value = 'table') },
+  ]
+  if (filters.value.length) entries.push('line', { label: 'Clear filters', icon: FunnelX, run: view.clearFilters })
+  useMenu().show(entries, event.clientX, event.clientY)
 }
 
 export const sortNames: Record<Sort, string> = { name: 'Name', played: 'Last played', size: 'Size on disk' }

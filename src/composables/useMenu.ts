@@ -1,7 +1,8 @@
-import { ref } from 'vue'
+import { ref, type Component } from 'vue'
 
 export interface MenuItem {
   label: string
+  icon?: Component
   run: () => void
   keys?: string
   disabled?: boolean

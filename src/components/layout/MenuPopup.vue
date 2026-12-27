@@ -45,6 +45,7 @@ function step(by: number) {
       <template v-for="(entry, index) in menu.entries" :key="index">
         <hr v-if="entry === 'line'" />
         <button v-else role="menuitem" :aria-current="entry.checked || undefined" :disabled="entry.disabled" :class="{ danger: entry.danger }" @click="choose(entry)">
+          <component :is="entry.icon" v-if="entry.icon" class="icon" :size="15" />
           <span>{{ entry.label }}</span>
           <small v-if="entry.keys">{{ entry.keys }}</small>
           <Check v-if="entry.checked" :size="14" />
@@ -75,7 +76,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 10px;
   width: 100%;
   height: 30px;
   padding: 0 10px;
@@ -101,7 +102,20 @@ button:disabled {
   opacity: 0.45;
 }
 
+span {
+  flex: 1;
+}
+
+svg {
+  flex: none;
+}
+
+button:not(.danger) .icon {
+  color: var(--dim);
+}
+
 small {
+  margin-left: 14px;
   opacity: 0.7;
 }
 

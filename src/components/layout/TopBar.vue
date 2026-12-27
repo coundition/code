@@ -4,6 +4,7 @@ import { RefreshCw, Search, X } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
+import LoaderMark from '../ui/LoaderMark.vue'
 import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
@@ -19,7 +20,8 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
     <button v-if="isList && online" v-tip="`${refreshLabel} (Ctrl+R)`" class="refresh" :aria-label="refreshLabel" :disabled="listRefreshing" @click="refreshList">
-      <RefreshCw :class="{ spin: listRefreshing }" :size="14" />
+      <LoaderMark v-if="listRefreshing" :size="14" />
+      <RefreshCw v-else :size="14" />
     </button>
     <OfflineBadge />
     <label v-if="isList" class="find" for="search">
