@@ -3,7 +3,7 @@ name = "coundition"
 version = "26.1227.1"
 description = "Coundition, one launcher for every game store"
 edition = "2021"
-license-file = "../LICENSE.md"
+license-file = "../LICENSE"
 publish = false
 
 [lib]
