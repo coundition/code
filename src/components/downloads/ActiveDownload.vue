@@ -33,7 +33,7 @@ const stats = computed<[string, string][]>(() => {
     ['Peak', `${bytes(Math.max(...samples.value.map((sample) => sample.network)))}/s`],
     ['Disk write', `${bytes(disk_per_second)}/s`],
   ]
-  if (parts) list.push(['Parts done', `${parts_done.toLocaleString('en')} of ${parts.toLocaleString('en')}`])
+  if (parts) list.push([props.game.store === 'gog' ? 'Files done' : 'Parts done', `${parts_done.toLocaleString('en')} of ${parts.toLocaleString('en')}`])
   return list
 })
 </script>

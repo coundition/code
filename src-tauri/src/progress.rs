@@ -33,6 +33,9 @@ impl Progress {
         if let Some(speed) = line.split_once("+ Download\t- ").and_then(|(_, rest)| mebibytes(rest)) {
             self.bytes_per_second = speed;
         }
+        if let Some((new, changed)) = line.split_once(" New: ").and_then(|(_, rest)| rest.split_once(" Changed: ")) {
+            self.parts = new.parse::<u64>().unwrap_or(0) + changed.trim().parse::<u64>().unwrap_or(0);
+        }
         if let Some(size) = line.split_once("Download size: ").and_then(|(_, rest)| mebibytes(rest)) {
             self.total = size;
         }
@@ -88,11 +91,12 @@ mod tests {
     #[test]
     fn reads_gog_lines() {
         let mut progress = Progress::default();
+        assert!(!progress.read("[V2] INFO: Deleted: 0 New: 15544 Changed: 2"));
         assert!(!progress.read("[PROGRESS] INFO: = Progress: 18.71 26893223/143773539, Running for: 00:00:02, ETA: 00:00:08"));
         assert!(!progress.read("[PROGRESS] INFO: = Downloaded: 28.92 MiB, Written: 25.65 MiB"));
         assert!(!progress.read("[PROGRESS] INFO:  + Download\t- 21.00 MiB/s (raw) / 21.99 MiB/s (decompressed)"));
         assert!(progress.read("[PROGRESS] INFO:  + Disk\t- 22.00 MiB/s (write) / 0.00 MiB/s (read)"));
-        assert_eq!((progress.percent, progress.total, progress.eta_seconds, progress.parts), (18.71, 143773539.0, 8, 0));
+        assert_eq!((progress.percent, progress.total, progress.eta_seconds, progress.parts), (18.71, 143773539.0, 8, 15546));
         assert_eq!((progress.bytes_per_second, progress.disk_per_second), (21.0 * MIB, 22.0 * MIB));
     }
 }

@@ -74,13 +74,13 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     let mut record = String::new();
     let target = target.to_string_lossy();
     let game = [verb, id, "--platform", "windows", "--build", &info.build, "--path", &target, "--with-dlcs", "--max-workers", &parts];
-    let mut result = run(paths, downloads, &game, &mut record, tell).await;
+    let mut result = run(paths, downloads, &game, &folder, &mut record, tell).await;
     if result.is_ok() && !downloads.ended() {
         let libraries = setup::libraries(paths, id);
         if !libraries.is_empty() {
             let (ids, target) = (libraries.join(","), paths.redist());
-            let target = target.to_string_lossy();
-            result = run(paths, downloads, &["redist", "--ids", &ids, "--path", &target, "--max-workers", &parts], &mut record, tell).await;
+            let path = target.to_string_lossy();
+            result = run(paths, downloads, &["redist", "--ids", &ids, "--path", &path, "--max-workers", &parts], &target, &mut record, tell).await;
         }
     }
     let _ = write_file(&paths.log("gog", &format!("{id}-download")), record.as_bytes());
@@ -98,7 +98,11 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     library::save_installed(paths, &records)
 }
 
-async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
+fn files_done(folder: &Path) -> u64 {
+    std::fs::read(folder.join(".gogdl-resume")).map_or(0, |list| list.iter().filter(|byte| **byte == b'\n').count() as u64)
+}
+
+async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
     let mut child = cli::command(paths, args)
         .stdout(Stdio::null())
         .process_group(0)
@@ -115,6 +119,7 @@ async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], record: &mut S
             record.push_str(line.split('?').next().unwrap_or_default());
             record.push('\n');
             if progress.read(&line) {
+                progress.parts_done = files_done(folder).min(progress.parts);
                 tell(Status::Downloading(progress.clone()));
             }
         }
@@ -172,6 +177,8 @@ elif args[0] in ('download', 'update'):
     manifests = os.environ['GOGDL_CONFIG_PATH'] + '/heroic_gogdl/manifests'
     os.makedirs(manifests, exist_ok=True)
     json.dump({'version': 2, 'dependencies': ['MSVC2019'], 'products': []}, open(manifests + '/7', 'w'))
+    open(path + '/.gogdl-resume', 'w').write('a::one\nb::two\n')
+    print('[V2] INFO: Deleted: 0 New: 3 Changed: 1', file=sys.stderr)
     print('[PROGRESS] INFO: = Progress: 50.00 5/10, Running for: 00:00:01, ETA: 00:00:01', file=sys.stderr)
     print('[PROGRESS] INFO:  + Disk\t- 1.00 MiB/s (write) / 0.00 MiB/s (read)', file=sys.stderr)
 "#;
@@ -237,5 +244,16 @@ elif args[0] in ('download', 'update'):
         for bad in ["", "..", "../x", "/etc"] {
             assert!(read_info(&answer(bad)).is_none(), "{bad}");
         }
+    }
+
+    #[tokio::test]
+    async fn counts_the_files_that_are_done() {
+        let (_folder, paths, job) = fake(HELPER);
+        let seen = collect(&paths, &job).await;
+        let counts = seen.iter().find_map(|status| match status {
+            Status::Downloading(progress) => Some((progress.parts_done, progress.parts)),
+            _ => None,
+        });
+        assert_eq!(counts, Some((2, 4)));
     }
 }
