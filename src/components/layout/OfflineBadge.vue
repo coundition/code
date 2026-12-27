@@ -8,7 +8,7 @@ const { online, checking, check } = useNetwork()
 
 <template>
   <div role="status">
-    <button v-if="!online" v-tip="help" :aria-description="help" @click="check">
+    <button v-if="!online" :aria-description="help" @click="check">
       <LoaderCircle v-if="checking" class="spin" :size="13" />
       <WifiOff v-else :size="13" />
       Offline

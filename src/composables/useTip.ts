@@ -13,7 +13,8 @@ let closed = 0
 
 function textOf(el: HTMLElement) {
   const text = texts.get(el)
-  return text === undefined ? el.getAttribute('aria-label') : text
+  if (text !== undefined) return text
+  return el.innerText?.trim() ? null : el.getAttribute('aria-label')
 }
 
 function show(el: HTMLElement) {

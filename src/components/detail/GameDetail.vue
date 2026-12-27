@@ -58,7 +58,7 @@ watch(
     </div>
     <div class="body">
       <div>
-        <h2><button aria-haspopup="dialog" v-tip="'More about this game'" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
+        <h2><button aria-haspopup="dialog" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
         <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
       </div>
       <GameActions :game="game" />
