@@ -38,7 +38,7 @@ async function chooseFolder() {
       >
         <ChoiceGroup :model-value="settings!.parts_at_once" label="Download speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
       </SettingRow>
-      <SettingRow title="Find the fastest server" note="Tries each server for about a second before a big download. When off, the store's first server is used.">
+      <SettingRow title="Find the fastest server" note="For Epic Games. Tries each server for about a second before a big download. When off, Epic's first server is used.">
         <ToggleSwitch :model-value="settings!.fastest_server" label="Find the fastest server" @update:model-value="change({ fastest_server: $event })" />
       </SettingRow>
     </div>

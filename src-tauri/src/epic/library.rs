@@ -1,59 +1,13 @@
 use super::cli;
-use crate::history::{self, Played};
-use crate::paths::{write_file, Paths};
-use serde::{Deserialize, Serialize};
+use crate::library::{self, Game, InstallSize, Installed};
+use crate::paths::Paths;
+use crate::stores::Store;
 use serde_json::Value;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Game {
-    pub id: String,
-    pub store: String,
-    pub title: String,
-    pub developer: Option<String>,
-    pub description: Option<String>,
-    pub cover: Option<String>,
-    pub hero: Option<String>,
-    pub needs_launcher: Option<String>,
-    pub latest_version: Option<String>,
-    pub installed: Option<Installed>,
-    pub played: Option<Played>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Installed {
-    pub folder: String,
-    pub size: u64,
-    pub version: String,
-}
-
-#[derive(Serialize)]
-pub struct InstallSize {
-    pub download: u64,
-    pub disk: u64,
-}
-
-const CACHE: &str = "epic-library.json";
-
-pub fn cached(paths: &Paths) -> Vec<Game> {
-    let mut games: Vec<Game> = std::fs::read(paths.cache(CACHE))
-        .ok()
-        .and_then(|data| serde_json::from_slice(&data).ok())
-        .unwrap_or_default();
-    mark(paths, &mut games);
-    games
-}
-
-pub async fn refresh(paths: &Paths) -> Result<Vec<Game>, String> {
+pub async fn refresh(paths: &Paths) -> Result<(), String> {
     let list: Vec<Value> = cli::json(paths, &["list", "--json"]).await?;
-    let mut games: Vec<Game> = list.iter().filter_map(from_legendary).collect();
-    let data = serde_json::to_vec(&games).map_err(|e| e.to_string())?;
-    write_file(&paths.cache(CACHE), &data)?;
-    mark(paths, &mut games);
-    Ok(games)
-}
-
-pub fn forget(paths: &Paths) {
-    let _ = std::fs::remove_file(paths.cache(CACHE));
+    let games: Vec<Game> = list.iter().filter_map(from_legendary).collect();
+    library::save(paths, Store::Epic, &games)
 }
 
 pub fn installed(paths: &Paths) -> Value {
@@ -76,20 +30,16 @@ pub async fn install_size(paths: &Paths, id: &str) -> Result<InstallSize, String
     }
 }
 
-fn mark(paths: &Paths, games: &mut [Game]) {
-    mark_installed(games, &installed(paths));
-    let history = history::load(paths);
+pub fn mark_installed(games: &mut [Game], installed: &Value) {
     for game in games {
-        game.played = history.get(&game.id).cloned();
-    }
-}
-
-fn mark_installed(games: &mut [Game], installed: &Value) {
-    for game in games {
-        game.installed = installed.get(&game.id).map(|entry| Installed {
-            folder: text(&entry["install_path"]).unwrap_or_default(),
-            size: entry["install_size"].as_u64().unwrap_or(0),
-            version: text(&entry["version"]).unwrap_or_default(),
+        game.installed = installed.get(&game.id).map(|entry| {
+            let version = text(&entry["version"]).unwrap_or_default();
+            Installed {
+                folder: text(&entry["install_path"]).unwrap_or_default(),
+                size: entry["install_size"].as_u64().unwrap_or(0),
+                outdated: game.latest_version.as_ref().is_some_and(|latest| *latest != version),
+                version,
+            }
         });
     }
 }
@@ -98,7 +48,7 @@ fn from_legendary(entry: &Value) -> Option<Game> {
     let metadata = &entry["metadata"];
     Some(Game {
         id: text(&entry["app_name"])?,
-        store: "epic".into(),
+        store: Store::Epic,
         title: text(&entry["app_title"])?.trim().into(),
         developer: text(&metadata["developer"]),
         description: text(&metadata["description"]),
@@ -153,6 +103,7 @@ mod tests {
         assert_eq!(game.cover.as_deref(), Some("https://x/tall.jpg"));
         assert_eq!((&game.hero, &game.description, &game.needs_launcher), (&None, &None, &None));
         assert_eq!(game.latest_version.as_deref(), Some("2.0"));
-        assert_eq!(game.installed.as_ref().unwrap().version, "1.0");
+        let installed = game.installed.as_ref().unwrap();
+        assert_eq!((installed.version.as_str(), installed.outdated), ("1.0", true));
     }
 }

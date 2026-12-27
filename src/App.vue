@@ -3,7 +3,7 @@ import { onMounted, onUnmounted } from 'vue'
 import GameDetail from './components/detail/GameDetail.vue'
 import DownloadsPage from './components/downloads/DownloadsPage.vue'
 import ConnectorsPage from './components/connectors/ConnectorsPage.vue'
-import ConnectEpic from './components/epic/ConnectEpic.vue'
+import WelcomePage from './components/connectors/WelcomePage.vue'
 import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
 import SideBar from './components/layout/SideBar.vue'
@@ -12,7 +12,7 @@ import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
 import LibraryPage from './components/library/LibraryPage.vue'
 import SettingsPage from './components/settings/SettingsPage.vue'
-import { useAccount } from './composables/useAccount'
+import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
 import { useNotice } from './composables/useNotice'
 import { useSessions } from './composables/useSessions'
@@ -20,8 +20,7 @@ import { useSettings } from './composables/useSettings'
 import { useView } from './composables/useView'
 import { onShortcut } from './lib/menus'
 
-const account = useAccount()
-const { name, ready } = account
+const { connected, ready, start } = useAccounts()
 const { place, isList, selected } = useView()
 const { fail } = useNotice()
 
@@ -35,7 +34,7 @@ onMounted(async () => {
     await load()
     place.value = settings.value!.start_page
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start()])))
-    await account.start()
+    await start()
   } catch (error) {
     fail(error)
   }
@@ -44,7 +43,7 @@ onMounted(async () => {
 
 <template>
   <div class="app" @contextmenu.prevent>
-    <template v-if="name">
+    <template v-if="connected.length">
       <SideBar />
       <main>
         <TopBar />
@@ -57,7 +56,7 @@ onMounted(async () => {
     </template>
     <main v-else>
       <header class="bare" data-tauri-drag-region><WindowControls /></header>
-      <ConnectEpic v-if="ready" />
+      <WelcomePage v-if="ready" />
     </main>
     <InfoBar />
     <GameDialogs />

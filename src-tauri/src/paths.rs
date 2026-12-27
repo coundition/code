@@ -11,6 +11,10 @@ impl Paths {
         self.tools.join("legendary")
     }
 
+    pub fn gogdl(&self) -> PathBuf {
+        self.tools.join("gogdl")
+    }
+
     pub fn epic_install(&self) -> PathBuf {
         self.tools.join("epic_install.py")
     }
@@ -25,6 +29,14 @@ impl Paths {
 
     pub fn epic(&self) -> PathBuf {
         self.data.join("epic")
+    }
+
+    pub fn gog(&self) -> PathBuf {
+        self.data.join("gog")
+    }
+
+    pub fn redist(&self) -> PathBuf {
+        self.data.join("redist")
     }
 
     pub fn prefix(&self, store: &str, id: &str) -> PathBuf {

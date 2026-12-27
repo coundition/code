@@ -28,12 +28,13 @@ const art = computed(() => props.game.hero ?? props.game.cover)
 const stats = computed<[string, string][]>(() => {
   if (!progress.value) return []
   const { bytes_per_second, disk_per_second, parts_done, parts } = progress.value
-  return [
+  const list: [string, string][] = [
     ['Download', `${bytes(bytes_per_second)}/s`],
     ['Peak', `${bytes(Math.max(...samples.value.map((sample) => sample.network)))}/s`],
     ['Disk write', `${bytes(disk_per_second)}/s`],
-    ['Parts done', `${parts_done.toLocaleString('en')} of ${parts.toLocaleString('en')}`],
   ]
+  if (parts) list.push(['Parts done', `${parts_done.toLocaleString('en')} of ${parts.toLocaleString('en')}`])
+  return list
 })
 </script>
 
@@ -43,7 +44,7 @@ const stats = computed<[string, string][]>(() => {
       <img v-if="art" :src="sized(art, 480)" alt="" draggable="false" />
       <div class="about">
         <button class="name" @click="showGame(game)">{{ game.title }}</button>
-        <p v-if="!progress">Getting ready. Coundition is looking for the fastest server.</p>
+        <p v-if="!progress">{{ game.store === 'epic' ? 'Getting ready. Coundition is looking for the fastest server.' : 'Getting ready. Coundition is asking GOG for the list of files.' }}</p>
         <p v-else-if="stalled">No data is arriving. Trying another server.</p>
         <p v-else>Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
       </div>

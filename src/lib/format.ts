@@ -13,6 +13,7 @@ export function timeLeft(seconds: number): string {
 }
 
 export function sized(url: string, width: number): string {
+  if (/^https:\/\/[^/]*\.gog(-statics)?\.com\//.test(url)) return url
   return `${url}${url.includes('?') ? '&' : '?'}w=${width}&resize=1`
 }
 

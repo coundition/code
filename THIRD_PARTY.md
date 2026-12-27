@@ -1,8 +1,9 @@
 # Other people's work in Coundition
 
-Two programs ship with the app, unchanged, and run on their own:
+Three programs ship with the app, unchanged, and run on their own:
 
 - legendary 0.20.43, GPL-3.0, [source](https://github.com/Heroic-Games-Launcher/legendary/tree/0.20.43)
+- heroic-gogdl 1.4.1, GPL-3.0, [source](https://github.com/Heroic-Games-Launcher/heroic-gogdl/tree/v1.4.1)
 - umu-launcher 1.4.4, GPL-3.0, [source](https://github.com/Open-Wine-Components/umu-launcher/tree/1.4.4)
 
 Three files of ours load parts of legendary, so they are GPL-3.0-only as well: `epic_install.py`, `epic_servers.py` and `epic_worker.py` in `src-tauri/engine`. Copyright 2026 Coundition contributors. The licence text is in [src-tauri/engine/LICENSE](src-tauri/engine/LICENSE).

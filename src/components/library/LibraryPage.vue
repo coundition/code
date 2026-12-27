@@ -31,7 +31,7 @@ async function move(event: KeyboardEvent) {
       <p v-else-if="games.length">Nothing is installed yet. Pick a game from All games to install it.</p>
       <p v-else-if="refreshing">Getting your games. A large library can take a minute the first time.</p>
       <template v-else>
-        <p>{{ problem ?? 'No games yet. Claim a game on the Epic store, then refresh.' }}</p>
+        <p>{{ problem ?? 'No games yet. Get a game in one of your connected stores, then refresh.' }}</p>
         <button class="btn" @click="refresh">{{ problem ? 'Try again' : 'Refresh' }}</button>
       </template>
     </div>

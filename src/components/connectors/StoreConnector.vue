@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RefreshCw } from '@lucide/vue'
-import { useAccount } from '../../composables/useAccount'
+import { useAccounts } from '../../composables/useAccounts'
 import { hasUpdate, useLibrary } from '../../composables/useLibrary'
 import { useView } from '../../composables/useView'
 import { bytes, playTime } from '../../lib/format'
+import { storeNames } from '../../lib/stores'
+import type { Connectable } from '../../types/game'
 import ModalShell from '../ui/ModalShell.vue'
 import ConnectorCard from './ConnectorCard.vue'
 
-const { name, signOut } = useAccount()
+const props = defineProps<{ store: Connectable }>()
+const { accounts, signOut } = useAccounts()
 const { games, refreshing, refresh } = useLibrary()
 const { place } = useView()
 const asking = ref(false)
 
-const own = computed(() => games.value.filter((game) => game.store === 'epic'))
+const own = computed(() => games.value.filter((game) => game.store === props.store))
 const facts = computed<[string, string][]>(() => {
   const installed = own.value.filter((game) => game.installed)
   const played = own.value.reduce((sum, game) => sum + (game.played?.seconds ?? 0), 0)
@@ -28,12 +31,12 @@ const facts = computed<[string, string][]>(() => {
 
 function disconnect() {
   asking.value = false
-  signOut()
+  signOut(props.store)
 }
 </script>
 
 <template>
-  <ConnectorCard store="epic" :note="`Signed in as ${name}`">
+  <ConnectorCard :store="store" :note="`Signed in as ${accounts[store]}`">
     <template #state><span class="on">Connected</span></template>
     <dl>
       <div v-for="[label, value] in facts" :key="label">
@@ -42,7 +45,7 @@ function disconnect() {
       </div>
     </dl>
     <footer>
-      <button class="btn main" @click="place = 'epic'">Show games</button>
+      <button class="btn main" @click="place = store">Show games</button>
       <button class="btn" :disabled="refreshing" @click="refresh">
         <RefreshCw :size="13" :class="{ spin: refreshing }" /> {{ refreshing ? 'Refreshing' : 'Refresh' }}
       </button>
@@ -50,8 +53,8 @@ function disconnect() {
     </footer>
   </ConnectorCard>
 
-  <ModalShell v-if="asking" title="Disconnect Epic Games?" @close="asking = false">
-    <p>Your Epic games leave the library until you sign in again. Installed games stay on your disk.</p>
+  <ModalShell v-if="asking" :title="`Disconnect ${storeNames[store]}?`" @close="asking = false">
+    <p>Your {{ storeNames[store] }} games leave the library until you sign in again. Installed games stay on your disk.</p>
     <template #footer>
       <button class="btn" @click="asking = false">Cancel</button>
       <button class="btn danger" @click="disconnect">Disconnect</button>

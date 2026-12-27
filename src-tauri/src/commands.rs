@@ -1,12 +1,16 @@
 use crate::compat;
-use crate::epic::install::{self, Cancel, Downloads, Job, Status};
-use crate::epic::{auth, library, play};
+use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
+use crate::library::{self, Game, InstallSize, Refreshed};
 use crate::paths::{check_id, Paths};
 use crate::runner::{self, Session, Sessions};
 use crate::settings::{self, Settings};
+use crate::sign_in;
 use crate::storage;
+use crate::stores::Store;
+use crate::{epic, gog};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -25,18 +29,18 @@ fn tell<T: Serialize + Clone>(app: &AppHandle, event: &str, id: &str, status: T)
 }
 
 #[tauri::command]
-pub fn epic_account(paths: State<Paths>) -> Option<String> {
-    auth::account(&paths)
+pub fn accounts(paths: State<Paths>) -> HashMap<Store, String> {
+    Store::ALL.into_iter().filter_map(|store| Some((store, store.account(&paths)?))).collect()
 }
 
 #[tauri::command]
-pub async fn epic_sign_in(app: AppHandle) -> Answer<()> {
-    auth::open_window(&app)
+pub async fn sign_in(app: AppHandle, store: Store) -> Answer<()> {
+    sign_in::open_window(&app, store)
 }
 
 #[tauri::command]
-pub async fn epic_sign_in_code(app: AppHandle, code: String) {
-    auth::finish(&app, code.trim()).await
+pub async fn sign_in_code(app: AppHandle, store: Store, code: String) {
+    sign_in::finish(&app, store, code.trim()).await
 }
 
 fn xdg_open(target: impl AsRef<std::ffi::OsStr>) -> Answer<()> {
@@ -48,14 +52,14 @@ fn xdg_open(target: impl AsRef<std::ffi::OsStr>) -> Answer<()> {
 }
 
 #[tauri::command]
-pub fn epic_open_browser() -> Answer<()> {
-    xdg_open(auth::SIGN_IN)
+pub fn sign_in_browser(store: Store) -> Answer<()> {
+    xdg_open(sign_in::page(store).address)
 }
 
 #[tauri::command]
 pub fn open_game_folder(paths: State<Paths>, id: String) -> Answer<()> {
-    let installed = library::installed(&paths);
-    let folder = installed[&id]["install_path"].as_str().map(PathBuf::from);
+    let game = library::cached(&paths).into_iter().find(|game| game.id == id);
+    let folder = game.and_then(|game| game.installed).map(|installed| PathBuf::from(installed.folder));
     match folder.filter(|folder| folder.is_dir()) {
         Some(folder) => xdg_open(folder),
         None => Err("The game folder isn't there any more.".into()),
@@ -65,7 +69,7 @@ pub fn open_game_folder(paths: State<Paths>, id: String) -> Answer<()> {
 #[tauri::command]
 pub fn open_game_log(paths: State<Paths>, id: String) -> Answer<()> {
     check_id(&id)?;
-    let log = paths.log("epic", &id);
+    let log = paths.log(Store::of(&paths, &id).id(), &id);
     if !log.is_file() {
         return Err("There is no log yet. Start the game once to create it.".into());
     }
@@ -73,24 +77,30 @@ pub fn open_game_log(paths: State<Paths>, id: String) -> Answer<()> {
 }
 
 #[tauri::command]
-pub async fn epic_sign_out(paths: State<'_, Paths>) -> Answer<()> {
-    auth::sign_out(&paths).await
+pub async fn sign_out(paths: State<'_, Paths>, store: Store) -> Answer<()> {
+    match store {
+        Store::Epic => epic::auth::sign_out(&paths).await,
+        Store::Gog => gog::auth::sign_out(&paths),
+    }
 }
 
 #[tauri::command]
-pub fn library_cached(paths: State<Paths>) -> Vec<library::Game> {
+pub fn library_cached(paths: State<Paths>) -> Vec<Game> {
     library::cached(&paths)
 }
 
 #[tauri::command]
-pub async fn library_refresh(paths: State<'_, Paths>) -> Answer<Vec<library::Game>> {
-    library::refresh(&paths).await
+pub async fn library_refresh(paths: State<'_, Paths>) -> Answer<Refreshed> {
+    Ok(library::refresh(&paths).await)
 }
 
 #[tauri::command]
-pub async fn install_size(paths: State<'_, Paths>, id: String) -> Answer<library::InstallSize> {
+pub async fn install_size(paths: State<'_, Paths>, id: String) -> Answer<InstallSize> {
     check_id(&id)?;
-    library::install_size(&paths, &id).await
+    match Store::of(&paths, &id) {
+        Store::Epic => epic::library::install_size(&paths, &id).await,
+        Store::Gog => gog::install::install_size(&paths, &id).await,
+    }
 }
 
 #[tauri::command]
@@ -151,7 +161,8 @@ pub fn install_start(app: AppHandle, id: String, folder: PathBuf) -> Answer<()> 
     if app.state::<Sessions>().is_active(&id) {
         return Err("Close the game before updating it.".into());
     }
-    let first = app.state::<Downloads>().add(Job { id: id.clone(), folder })?;
+    let store = Store::of(&app.state::<Paths>(), &id);
+    let first = app.state::<Downloads>().add(Job { store, id: id.clone(), folder })?;
     tell(&app, "install://status", &id, Status::Queued);
     if first {
         tauri::async_runtime::spawn(work(app));
@@ -160,9 +171,9 @@ pub fn install_start(app: AppHandle, id: String, folder: PathBuf) -> Answer<()> 
 }
 
 async fn work(app: AppHandle) {
-    let downloads = app.state::<Downloads>();
-    while let Some(job) = downloads.next() {
-        install::run(&app.state::<Paths>(), &downloads, &job, |status| {
+    let list = app.state::<Downloads>();
+    while let Some(job) = list.next() {
+        downloads::run(&app.state::<Paths>(), &list, &job, |status| {
             tell(&app, "install://status", &job.id, status)
         })
         .await;
@@ -177,12 +188,18 @@ pub fn install_cancel(app: AppHandle, id: String) {
 }
 
 #[tauri::command]
-pub async fn uninstall(paths: State<'_, Paths>, sessions: State<'_, Sessions>, id: String) -> Answer<()> {
+pub async fn uninstall(paths: State<'_, Paths>, sessions: State<'_, Sessions>, downloads: State<'_, Downloads>, id: String) -> Answer<()> {
     check_id(&id)?;
+    if downloads.active().iter().any(|(active, _)| *active == id) {
+        return Err("Stop the download before uninstalling the game.".into());
+    }
     if sessions.is_active(&id) {
         return Err("Close the game before uninstalling it.".into());
     }
-    install::uninstall(&paths, &id).await
+    match Store::of(&paths, &id) {
+        Store::Epic => epic::install::uninstall(&paths, &id).await,
+        Store::Gog => gog::install::uninstall(&paths, &id).await,
+    }
 }
 
 #[tauri::command]
@@ -199,7 +216,11 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
             tell(&app, "game://session", &id, session)
         };
         report(Session::Starting);
-        let result = match play::prepare(&paths, &id).await {
+        let launch = match Store::of(&paths, &id) {
+            Store::Epic => epic::play::prepare(&paths, &id).await,
+            Store::Gog => gog::play::prepare(&paths, &id),
+        };
+        let result = match launch {
             Ok(launch) => runner::play(&paths, &sessions, launch, report).await,
             Err(error) => Err(error),
         }

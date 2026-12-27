@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLine, HardDrive, LayoutGrid, Plug, Plus, RefreshCw, Settings } from '@lucide/vue'
+import { ArrowDownToLine, HardDrive, LayoutGrid, Plug, RefreshCw, Settings } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useView } from '../../composables/useView'
@@ -31,7 +31,7 @@ const places = computed(() => [
       </button>
     </nav>
     <nav aria-label="Stores">
-      <h2>Stores <button aria-label="Add a store" @click="place = 'connectors'"><Plus :size="14" /></button></h2>
+      <h2>Stores</h2>
       <button v-for="store in stores" :key="store.id" :aria-current="place === store.id ? 'page' : undefined" @click="place = store.id">
         <StoreIcon :store="store.id" />
         <span>{{ store.name }}</span>
@@ -91,10 +91,7 @@ nav {
 }
 
 h2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px 3px 10px;
+  padding: 0 10px 6px;
   color: var(--dim);
   font-size: 12px;
   font-weight: 500;
@@ -141,13 +138,6 @@ small {
   color: var(--dim);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-}
-
-h2 button {
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
 }
 
 .bottom {

@@ -1,6 +1,7 @@
 use super::cli;
 use crate::paths::Paths;
 use crate::runner::Launch;
+use crate::stores::Store;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -27,11 +28,12 @@ pub async fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
     };
     Ok(Launch {
         id: id.into(),
-        store: "epic",
+        store: Store::Epic,
         umu_store: "egs",
         program: parameters.game_directory.join(parameters.game_executable),
         args: [parameters.game_parameters, parameters.user_parameters, parameters.egl_parameters].concat(),
         folder: parameters.working_directory,
         environment: parameters.environment,
+        setup: None,
     })
 }

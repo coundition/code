@@ -1,15 +1,15 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Usage } from '../types/game'
+import type { Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Refreshed, Usage } from '../types/game'
 
 export const backend = {
-  account: () => invoke<string | null>('epic_account'),
-  signIn: () => invoke<void>('epic_sign_in'),
-  signInWithCode: (code: string) => invoke<void>('epic_sign_in_code', { code }),
-  openBrowser: () => invoke<void>('epic_open_browser'),
-  signOut: () => invoke<void>('epic_sign_out'),
+  accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
+  signIn: (store: Connectable) => invoke<void>('sign_in', { store }),
+  signInWithCode: (store: Connectable, code: string) => invoke<void>('sign_in_code', { store, code }),
+  signInWithBrowser: (store: Connectable) => invoke<void>('sign_in_browser', { store }),
+  signOut: (store: Connectable) => invoke<void>('sign_out', { store }),
   cachedLibrary: () => invoke<Game[]>('library_cached'),
-  refreshLibrary: () => invoke<Game[]>('library_refresh'),
+  refreshLibrary: () => invoke<Refreshed>('library_refresh'),
   installSize: (id: string) => invoke<InstallSize>('install_size', { id }),
   settings: () => invoke<Settings>('settings_get'),
   saveSettings: (settings: Settings) => invoke<void>('settings_save', { settings }),
@@ -30,7 +30,7 @@ export const backend = {
 }
 
 export const onSignIn = (run: (update: SignInUpdate) => void) =>
-  listen<SignInUpdate>('epic://sign-in', (event) => run(event.payload))
+  listen<SignInUpdate>('store://sign-in', (event) => run(event.payload))
 
 export const onDownload = (run: (update: DownloadUpdate) => void) =>
   listen<DownloadUpdate>('install://status', (event) => run(event.payload))

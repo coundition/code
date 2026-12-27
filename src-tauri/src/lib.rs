@@ -1,14 +1,20 @@
 mod commands;
 mod compat;
+mod downloads;
 mod epic;
 mod fixes;
+mod gog;
 mod history;
+mod library;
 mod paths;
+mod progress;
 mod runner;
 mod settings;
+mod sign_in;
 mod storage;
+mod stores;
 
-use epic::install::Downloads;
+use downloads::Downloads;
 use paths::Paths;
 use runner::Sessions;
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -36,11 +42,11 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            commands::epic_account,
-            commands::epic_sign_in,
-            commands::epic_sign_in_code,
-            commands::epic_open_browser,
-            commands::epic_sign_out,
+            commands::accounts,
+            commands::sign_in,
+            commands::sign_in_code,
+            commands::sign_in_browser,
+            commands::sign_out,
             commands::open_game_folder,
             commands::open_game_log,
             commands::library_cached,

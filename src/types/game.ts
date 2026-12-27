@@ -1,9 +1,12 @@
 export type Store = 'epic' | 'gog' | 'steam'
 
+export type Connectable = Exclude<Store, 'steam'>
+
 export interface Installed {
   folder: string
   size: number
   version: string
+  outdated: boolean
 }
 
 export interface Game {
@@ -15,7 +18,6 @@ export interface Game {
   cover: string | null
   hero: string | null
   needs_launcher: string | null
-  latest_version: string | null
   installed: Installed | null
   played: { last: number; seconds: number } | null
 }
@@ -48,6 +50,11 @@ export interface Disk {
   total: number
 }
 
+export interface Refreshed {
+  games: Game[]
+  problems: string[]
+}
+
 export interface InstallSize {
   download: number
   disk: number
@@ -63,7 +70,8 @@ export type Session = 'starting' | 'preparing' | 'running'
 
 export type SessionUpdate = { id: string } & ({ state: Session } | { state: 'stopped'; error: string | null })
 
-export type SignInUpdate =
+export type SignInUpdate = { store: Connectable } & (
   | { state: 'checking' }
   | { state: 'connected'; name: string }
   | { state: 'failed'; error: string }
+)

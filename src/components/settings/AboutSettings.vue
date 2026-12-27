@@ -8,6 +8,7 @@ import SettingRow from './SettingRow.vue'
 const version = ref('')
 const uses: Record<string, string> = {
   legendary: 'Signs in to Epic Games, downloads games, and starts them.',
+  gogdl: 'Signs in to GOG and downloads games.',
   'umu-run': 'Runs Windows games with Proton outside Steam.',
 }
 

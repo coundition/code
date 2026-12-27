@@ -17,13 +17,16 @@ const MIB: f64 = 1024.0 * 1024.0;
 impl Progress {
     pub fn read(&mut self, line: &str) -> bool {
         if let Some((_, rest)) = line.split_once("= Progress: ") {
-            let Some(percent) = rest.split_once('%').and_then(|(n, _)| n.parse().ok()) else {
+            let Some(percent) = rest.split(['%', ' ']).next().and_then(|n| n.parse().ok()) else {
                 return false;
             };
             self.percent = percent;
             if let Some((done, all)) = rest.split_once('(').and_then(|(_, t)| t.split_once(')')).and_then(|(t, _)| t.split_once('/')) {
                 self.parts_done = done.parse().unwrap_or(0);
                 self.parts = all.parse().unwrap_or(0);
+            }
+            if let Some(total) = rest.split([' ', ',']).nth(1).and_then(|t| t.split_once('/')).filter(|(done, _)| !done.starts_with('(')) {
+                self.total = total.1.parse().unwrap_or(0.0);
             }
             self.eta_seconds = rest.split_once("ETA: ").and_then(|(_, t)| seconds(t.trim())).unwrap_or(0);
         }
@@ -80,5 +83,16 @@ mod tests {
                 server: Some("cdn.example.com".into()),
             }
         );
+    }
+
+    #[test]
+    fn reads_gog_lines() {
+        let mut progress = Progress::default();
+        assert!(!progress.read("[PROGRESS] INFO: = Progress: 18.71 26893223/143773539, Running for: 00:00:02, ETA: 00:00:08"));
+        assert!(!progress.read("[PROGRESS] INFO: = Downloaded: 28.92 MiB, Written: 25.65 MiB"));
+        assert!(!progress.read("[PROGRESS] INFO:  + Download\t- 21.00 MiB/s (raw) / 21.99 MiB/s (decompressed)"));
+        assert!(progress.read("[PROGRESS] INFO:  + Disk\t- 22.00 MiB/s (write) / 0.00 MiB/s (read)"));
+        assert_eq!((progress.percent, progress.total, progress.eta_seconds, progress.parts), (18.71, 143773539.0, 8, 0));
+        assert_eq!((progress.bytes_per_second, progress.disk_per_second), (21.0 * MIB, 22.0 * MIB));
     }
 }

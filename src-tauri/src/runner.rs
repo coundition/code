@@ -1,15 +1,16 @@
 use crate::compat;
 use crate::fixes;
-use crate::paths::Paths;
-use crate::settings;
+use crate::paths::{write_file, Paths};
+use crate::settings::{self, Settings};
+use crate::stores::Store;
 use nix::sys::signal::{killpg, Signal};
 use nix::unistd::Pid;
 use serde::Serialize;
 use std::collections::HashMap;
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -18,12 +19,25 @@ use tokio::process::Command;
 
 pub struct Launch {
     pub id: String,
-    pub store: &'static str,
+    pub store: Store,
     pub umu_store: &'static str,
     pub program: PathBuf,
     pub args: Vec<String>,
     pub folder: PathBuf,
     pub environment: HashMap<String, String>,
+    pub setup: Option<Setup>,
+}
+
+pub struct Setup {
+    pub steps: Vec<Step>,
+    pub record: PathBuf,
+    pub state: String,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Step {
+    pub program: PathBuf,
+    pub args: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -95,10 +109,11 @@ impl Sessions {
 }
 
 const QUICK_EXIT: Duration = Duration::from_secs(15);
+const STEP_LIMIT: Duration = Duration::from_secs(300);
 
 pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl Fn(Session)) -> Result<Duration, String> {
-    let prefix = paths.prefix(launch.store, &launch.id);
-    let log_path = paths.log(launch.store, &launch.id);
+    let prefix = paths.prefix(launch.store.id(), &launch.id);
+    let log_path = paths.log(launch.store.id(), &launch.id);
     for folder in [prefix.as_path(), log_path.parent().unwrap_or(&paths.data)] {
         std::fs::create_dir_all(folder).map_err(|e| format!("Couldn't create {}: {e}", folder.display()))?;
     }
@@ -111,27 +126,21 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
         .map_err(|e| format!("Couldn't write {}: {e}", log_path.display()))?;
 
     let options = settings::load(paths);
-    let mut command = Command::new("python3");
-    if let Some(proton) = options.proton.filter(|name| compat::has_proton(name)) {
-        command.env("PROTONPATH", proton);
+    let fix = fixes::umu_id(paths, launch.umu_store, &launch.id).await;
+    if let Some(setup) = &launch.setup {
+        tell(Session::Preparing);
+        for step in &setup.steps {
+            let command = proton(paths, &options, &launch, &fix, &step.program, &step.args);
+            set_up(sessions, &launch.id, command, &log).await?;
+            if sessions.is_stopping(&launch.id) {
+                return Ok(Duration::ZERO);
+            }
+        }
+        write_file(&setup.record, setup.state.as_bytes())?;
     }
-    if options.overlay {
-        command.env("MANGOHUD", "1");
-    }
-    let mut child = command
-        .arg(paths.umu())
-        .arg(&launch.program)
-        .args(&launch.args)
-        .current_dir(&launch.folder)
-        .envs(&launch.environment)
-        .env("WINEPREFIX", &prefix)
-        .env("GAMEID", fixes::umu_id(paths, launch.umu_store, &launch.id).await)
-        .env("STORE", launch.umu_store)
-        .env("PYTHONUNBUFFERED", "1")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
+    let mut child = proton(paths, &options, &launch, &fix, &launch.program, &launch.args)
+        .envs(options.overlay.then_some(("MANGOHUD", "1")))
         .stderr(Stdio::piped())
-        .process_group(0)
         .spawn()
         .map_err(|e| format!("Couldn't start Proton: {e}"))?;
     if let Some(id) = child.id() {
@@ -160,6 +169,41 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
         return Err(format!("The game closed right after starting. Details are in {}", log_path.display()));
     }
     Ok(time)
+}
+
+fn proton(paths: &Paths, options: &Settings, launch: &Launch, fix: &str, program: &Path, args: &[String]) -> Command {
+    let mut command = Command::new("python3");
+    if let Some(proton) = options.proton.as_ref().filter(|name| compat::has_proton(name)) {
+        command.env("PROTONPATH", proton);
+    }
+    command
+        .arg(paths.umu())
+        .arg(program)
+        .args(args)
+        .current_dir(&launch.folder)
+        .envs(&launch.environment)
+        .env("WINEPREFIX", paths.prefix(launch.store.id(), &launch.id))
+        .env("GAMEID", fix)
+        .env("STORE", launch.umu_store)
+        .env("PYTHONUNBUFFERED", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .process_group(0);
+    command
+}
+
+async fn set_up(sessions: &Sessions, id: &str, mut command: Command, log: &File) -> Result<(), String> {
+    let output = log.try_clone().map_err(|e| e.to_string())?;
+    let mut child = command.stderr(output).spawn().map_err(|e| format!("Couldn't start Proton: {e}"))?;
+    let Some(process) = child.id().map(|process| Pid::from_raw(process as i32)) else {
+        return Ok(());
+    };
+    sessions.started(id, process);
+    if tokio::time::timeout(STEP_LIMIT, child.wait()).await.is_err() {
+        let _ = killpg(process, Signal::SIGTERM);
+        let _ = child.wait().await;
+    }
+    Ok(())
 }
 
 fn is_launch(line: &str, program: &str) -> bool {

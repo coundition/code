@@ -1,6 +1,6 @@
 import { nextTick } from 'vue'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { useAccount } from '../composables/useAccount'
+import { useAccounts } from '../composables/useAccounts'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
 import { hasUpdate, useLibrary } from '../composables/useLibrary'
@@ -12,7 +12,7 @@ import type { Game } from '../types/game'
 
 const view = useView()
 const actions = useGameActions()
-const account = useAccount()
+const { connected } = useAccounts()
 const { refresh } = useLibrary()
 const { sessions, stop } = useSessions()
 const { downloads, leaving, pause, resume, cancel } = useDownloads()
@@ -89,7 +89,7 @@ export const shortcuts: { key: string; label: string; run: () => void }[] = [
 
 export function onShortcut(event: KeyboardEvent) {
   const run = event.ctrlKey && !event.altKey && !event.shiftKey ? shortcuts.find((shortcut) => shortcut.key === event.key.toLowerCase())?.run : undefined
-  if (!run || (!account.name.value && event.key !== 'q')) return
+  if (!run || (!connected.value.length && event.key !== 'q')) return
   event.preventDefault()
   run()
 }

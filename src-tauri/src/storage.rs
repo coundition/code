@@ -11,9 +11,9 @@ pub struct Usage {
 
 pub fn usage(paths: &Paths) -> Usage {
     Usage {
-        prefixes: size(&paths.data.join("prefixes")),
+        prefixes: size(&paths.data.join("prefixes")) + size(&paths.redist()),
         logs: size(&paths.logs()),
-        library: size(&paths.epic()) + size(&paths.data.join("cache")),
+        library: size(&paths.epic()) + size(&paths.gog()) + size(&paths.data.join("cache")),
     }
 }
 

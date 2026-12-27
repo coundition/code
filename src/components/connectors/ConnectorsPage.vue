@@ -1,20 +1,29 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { connectable, useAccounts } from '../../composables/useAccounts'
 import ConnectorCard from './ConnectorCard.vue'
-import EpicConnector from './EpicConnector.vue'
+import SignIn from './SignIn.vue'
+import StoreConnector from './StoreConnector.vue'
 
-const later = ['gog', 'steam'] as const
+const { connected } = useAccounts()
+const open = computed(() => connectable.filter((store) => !connected.value.includes(store)))
 </script>
 
 <template>
   <div class="page">
     <section>
       <h2>Connected</h2>
-      <EpicConnector />
+      <div class="stores wide">
+        <StoreConnector v-for="store in connected" :key="store" :store="store" />
+      </div>
     </section>
     <section>
       <h2>Add a store</h2>
       <div class="stores">
-        <ConnectorCard v-for="store in later" :key="store" :store="store" note="In development. You can't connect it yet.">
+        <ConnectorCard v-for="store in open" :key="store" :store="store" note="Not connected">
+          <SignIn :store="store" />
+        </ConnectorCard>
+        <ConnectorCard store="steam" note="In development. You can't connect it yet.">
           <template #state><button class="btn" disabled>Connect</button></template>
         </ConnectorCard>
       </div>
@@ -41,5 +50,9 @@ h2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 12px;
+}
+
+.wide {
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
 }
 </style>
