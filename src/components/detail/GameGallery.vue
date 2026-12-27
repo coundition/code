@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Play } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Play } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
@@ -43,6 +43,10 @@ function step(by: number) {
     </div>
     <div v-else-if="picture" class="large">
       <img :key="picture.large" :src="picture.large" :alt="`${title}, picture ${at + 1} of ${about.pictures.length}`" draggable="false" />
+      <template v-if="about.pictures.length > 1">
+        <button class="turn" aria-label="Previous picture" @click="step(-1)"><ChevronLeft :size="20" /></button>
+        <button class="turn next" aria-label="Next picture" @click="step(1)"><ChevronRight :size="20" /></button>
+      </template>
     </div>
     <div class="small">
       <button
@@ -78,6 +82,7 @@ function step(by: number) {
 }
 
 .large {
+  position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: 6px;
@@ -93,6 +98,32 @@ img {
 
 .large img {
   object-fit: contain;
+}
+
+.turn {
+  position: absolute;
+  top: calc(50% - 18px);
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #161617b3;
+}
+
+.turn:hover {
+  background: #36363a;
+}
+
+.turn:active {
+  background: #232326;
+}
+
+.next {
+  right: 10px;
+  left: auto;
 }
 
 .small {
