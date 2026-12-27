@@ -3,7 +3,9 @@ import { nextTick, ref } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
-import { openGameMenu, openListMenu } from '../../lib/menus'
+import { openListMenu } from '../../lib/listMenus'
+import { openGameMenu } from '../../lib/menus'
+import BaseButton from '../ui/BaseButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import GameCard from './GameCard.vue'
@@ -32,7 +34,7 @@ async function move(event: KeyboardEvent) {
     <div v-if="!shown.length" class="empty">
       <template v-if="filters.length">
         <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>
-        <button class="btn" @click="clearFilters">Clear filters</button>
+        <BaseButton @click="clearFilters">Clear filters</BaseButton>
       </template>
       <p v-else-if="search">No game matches "{{ search }}".</p>
       <p v-else-if="games.length && place === 'updates'">Everything is up to date.</p>
@@ -40,7 +42,7 @@ async function move(event: KeyboardEvent) {
       <p v-else-if="refreshing.length" class="loading"><LoaderMark /> <LoadingText>Loading your games. A big library can take a minute the first time.</LoadingText></p>
       <template v-else>
         <p>{{ problem || 'No games yet. If you just got one, refresh.' }}</p>
-        <button v-if="online" class="btn" @click="refreshList">{{ problem ? 'Try again' : 'Refresh' }}</button>
+        <BaseButton v-if="online" @click="refreshList">{{ problem ? 'Try again' : 'Refresh' }}</BaseButton>
       </template>
     </div>
     <GameTable v-else-if="layout === 'table'" />

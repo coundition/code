@@ -6,6 +6,7 @@ import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
 import type { Usage } from '../../types/game'
 import DiskMeter from '../downloads/DiskMeter.vue'
+import BaseButton from '../ui/BaseButton.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import SettingRow from '../ui/SettingRow.vue'
 
@@ -40,8 +41,8 @@ onMounted(measure)
     <span class="size"><template v-if="usage">{{ bytes(usage[size]) }}</template><LoadingText v-else>Checking</LoadingText></span>
   </SettingRow>
   <div class="actions">
-    <button class="btn" @click="backend.openDataFolder().catch(fail)">Open data folder</button>
-    <button class="btn" :disabled="!usage?.logs" @click="deleteLogs">Delete logs</button>
+    <BaseButton @click="backend.openDataFolder().catch(fail)">Open data folder</BaseButton>
+    <BaseButton :disabled="!usage?.logs" @click="deleteLogs">Delete logs</BaseButton>
   </div>
 </template>
 

@@ -13,10 +13,18 @@ export interface MenuItem {
 
 export type MenuEntry = MenuItem | 'line'
 
+const WIDTH = 220
+const GAP = 6
+
 const menu = ref<{ entries: MenuEntry[]; x: number; y: number } | null>(null)
 
 function show(entries: MenuEntry[], x: number, y: number) {
   menu.value = { entries, x, y }
+}
+
+export function under(event: MouseEvent): [number, number] {
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  return [box.right - WIDTH, box.bottom + GAP]
 }
 
 function close() {

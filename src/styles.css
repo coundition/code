@@ -24,6 +24,12 @@
   --bad: #f08a80;
   --danger: #a8352b;
   --danger-press: #862a22;
+  --error: #6d231e;
+  --track: #4a4841;
+  --track-hover: #59564e;
+  --white: #ffffff;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --shadow-small: 0 6px 20px rgba(0, 0, 0, 0.4);
   --small: 3px;
   --round: 5px;
   --large: 8px;
@@ -103,77 +109,6 @@ tbody tr {
   border: 3px solid transparent;
   border-radius: 10px;
   background: #f6f3ea2b padding-box;
-}
-
-.btn {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 13px;
-  border-radius: var(--round);
-  background: var(--raised);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.btn:hover {
-  background: var(--raised-hover);
-}
-
-.btn:active {
-  background: var(--raised-press);
-}
-
-.btn.main {
-  background: var(--light);
-  color: var(--bg);
-}
-
-.btn.main:hover {
-  background: var(--light-hover);
-}
-
-.btn.main:active {
-  background: var(--light-press);
-}
-
-.btn.play {
-  background: var(--play);
-  color: #fff;
-}
-
-.btn.play:hover {
-  background: var(--play-hover);
-}
-
-.btn.play:active {
-  background: var(--play-press);
-}
-
-.btn.danger {
-  color: var(--bad);
-}
-
-.btn.danger:hover {
-  background: var(--danger);
-  color: #fff;
-}
-
-.btn.danger:active {
-  background: var(--danger-press);
-}
-
-.btn.icon {
-  width: 32px;
-  padding: 0;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  pointer-events: none;
 }
 
 .input {

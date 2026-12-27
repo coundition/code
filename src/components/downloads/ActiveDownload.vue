@@ -7,6 +7,7 @@ import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
+import TextButton from '../ui/TextButton.vue'
 import SpeedChart from './SpeedChart.vue'
 
 const props = defineProps<{ game: Game }>()
@@ -44,7 +45,7 @@ const stats = computed<[string, string][]>(() => {
     <header>
       <img v-if="art" :src="sized(art, 480)" alt="" draggable="false" />
       <div class="about">
-        <button v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</button>
+        <TextButton v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</TextButton>
         <p v-if="stalled && progress">No data coming in. Still trying.</p>
         <p v-else-if="progress">Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
       </div>
@@ -99,22 +100,6 @@ img {
   min-width: 0;
 }
 
-.name {
-  display: block;
-  overflow: hidden;
-  max-width: 100%;
-  padding: 0;
-  font-size: 17px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.name:hover {
-  text-decoration: underline;
-}
-
-.name:active,
 p,
 .numbers span,
 dt {
@@ -172,5 +157,10 @@ dd {
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
 }
 </style>

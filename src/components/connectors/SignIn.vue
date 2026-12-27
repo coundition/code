@@ -5,6 +5,7 @@ import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import type { Connectable } from '../../types/game'
+import BaseButton from '../ui/BaseButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LoadingText from '../ui/LoadingText.vue'
 
@@ -46,14 +47,14 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
       autocomplete="off"
     />
     <div class="row">
-      <button class="btn main" :disabled="!code">Connect</button>
-      <button type="button" class="btn" @click="byCode = false">Back</button>
+      <BaseButton type="submit" look="main" :disabled="!code">Connect</BaseButton>
+      <BaseButton @click="byCode = false">Back</BaseButton>
     </div>
   </form>
 
   <div v-else class="row">
-    <button class="btn" @click="backend.signIn(store).catch(fail)">Sign in</button>
-    <button class="btn" @click="useBrowser">Use my browser</button>
+    <BaseButton @click="backend.signIn(store).catch(fail)">Sign in</BaseButton>
+    <BaseButton @click="useBrowser">Use my browser</BaseButton>
   </div>
 </template>
 

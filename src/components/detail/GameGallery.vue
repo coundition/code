@@ -6,6 +6,9 @@ import { useNotice } from '../../composables/useNotice'
 import { videoPicture } from '../../composables/usePictures'
 import { backend } from '../../lib/backend'
 import type { About } from '../../types/game'
+import BaseButton from '../ui/BaseButton.vue'
+import IconButton from '../ui/IconButton.vue'
+import PressArea from '../ui/PressArea.vue'
 
 const props = defineProps<{ about: About; title: string }>()
 const { fail } = useNotice()
@@ -45,13 +48,14 @@ function step(by: number) {
     <div v-else-if="picture" class="large" :style="{ backgroundImage: `url('${picture.small}')` }">
       <img :key="picture.large" :src="picture.large" :alt="`${title}, picture ${at + 1} of ${about.pictures.length}`" draggable="false" />
       <template v-if="about.pictures.length > 1">
-        <button v-tip class="turn" aria-label="Previous picture" @click="step(-1)"><ChevronLeft :size="20" /></button>
-        <button v-tip class="turn next" aria-label="Next picture" @click="step(1)"><ChevronRight :size="20" /></button>
+        <IconButton class="turn" look="cover" label="Previous picture" :icon="ChevronLeft" :size="20" @click="step(-1)" />
+        <IconButton class="turn next" look="cover" label="Next picture" :icon="ChevronRight" :size="20" @click="step(1)" />
       </template>
     </div>
     <div class="small">
-      <button
+      <PressArea
         v-for="item in about.videos"
+        class="thumb"
         :key="item.id"
         :aria-label="`Play ${item.name ?? 'the trailer'}`"
         v-tip="item.name ?? 'Trailer'"
@@ -62,18 +66,19 @@ function step(by: number) {
       >
         <img :src="videoPicture(item.id)" alt="" draggable="false" />
         <span><Play :size="16" fill="currentColor" /></span>
-      </button>
-      <button
+      </PressArea>
+      <PressArea
         v-for="(item, index) in about.pictures"
+        class="thumb"
         :key="item.small"
         :aria-label="`Show picture ${index + 1}`"
         :aria-current="(!video && index === at) || undefined"
         @click="show(index)"
       >
         <img :src="item.small" alt="" draggable="false" />
-      </button>
+      </PressArea>
     </div>
-    <button v-if="video" class="btn" @click="backend.openVideo(video.id).catch(fail)">Open on YouTube</button>
+    <BaseButton v-if="video" class="open" @click="backend.openVideo(video.id).catch(fail)">Open on YouTube</BaseButton>
   </div>
 </template>
 
@@ -106,21 +111,6 @@ img {
   position: absolute;
   top: calc(50% - 18px);
   left: 10px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-}
-
-.turn:hover {
-  background: var(--raised-hover);
-}
-
-.turn:active {
-  background: var(--raised-press);
 }
 
 .next {
@@ -141,7 +131,7 @@ iframe {
   border: 0;
 }
 
-.small button {
+.thumb {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -150,26 +140,21 @@ iframe {
   background: var(--raised);
 }
 
-.small button img {
+.thumb img {
   opacity: 0.6;
 }
 
-.small button:enabled:hover img,
-.small button[aria-current] img {
+.thumb:enabled:hover img,
+.thumb[aria-current] img {
   opacity: 1;
 }
 
-.small button:enabled:active img {
+.thumb:enabled:active img {
   opacity: 0.45;
 }
 
-button[aria-current] {
+.thumb[aria-current] {
   box-shadow: 0 0 0 2px var(--fg);
-}
-
-
-.btn {
-  justify-self: start;
 }
 
 span {
@@ -177,5 +162,9 @@ span {
   inset: 0;
   display: grid;
   place-items: center;
+}
+
+.open {
+  justify-self: start;
 }
 </style>

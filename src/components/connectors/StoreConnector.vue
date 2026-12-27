@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useAccounts } from '../../composables/useAccounts'
 import { storeNames } from '../../lib/stores'
 import type { Connectable } from '../../types/game'
+import BaseButton from '../ui/BaseButton.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import StoreRow from './StoreRow.vue'
 
@@ -18,12 +19,12 @@ function disconnect() {
 
 <template>
   <StoreRow :store="store" :note="`Signed in as ${accounts[store]}`">
-    <button class="btn" :aria-label="`Disconnect ${storeNames[store]}`" @click="asking = true">Disconnect</button>
+    <BaseButton :aria-label="`Disconnect ${storeNames[store]}`" @click="asking = true">Disconnect</BaseButton>
     <ModalShell v-if="asking" :title="`Disconnect ${storeNames[store]}?`" @close="asking = false">
       <p>Your {{ storeNames[store] }} games will disappear from the library until you sign in again. Installed games stay on your disk.</p>
       <template #footer>
-        <button class="btn" @click="asking = false">Cancel</button>
-        <button class="btn danger" @click="disconnect">Disconnect</button>
+        <BaseButton @click="asking = false">Cancel</BaseButton>
+        <BaseButton look="danger" @click="disconnect">Disconnect</BaseButton>
       </template>
     </ModalShell>
   </StoreRow>

@@ -7,6 +7,7 @@ import { statusOf } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
+import PressArea from '../ui/PressArea.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import Cover from './Cover.vue'
 
@@ -28,7 +29,7 @@ const status = computed(() => {
 </script>
 
 <template>
-  <button :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}`" :aria-pressed="selected">
+  <PressArea class="card" :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}`" :aria-pressed="selected">
     <Cover :game="game" />
     <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
     <span class="line">
@@ -36,30 +37,10 @@ const status = computed(() => {
       <span v-if="!downloads[game.id] || downloads[game.id].state === 'downloading'" class="maker">{{ game.developer }}</span>
       <span v-if="status" class="status" :class="{ live: game.installed }">{{ status }}</span>
     </span>
-  </button>
+  </PressArea>
 </template>
 
 <style scoped>
-button {
-  display: block;
-  min-width: 0;
-  padding: 8px;
-  border-radius: var(--large);
-  text-align: left;
-}
-
-button:hover {
-  background: var(--hover);
-}
-
-button:active {
-  background: var(--press);
-}
-
-button[aria-pressed='true'] {
-  background: var(--on);
-}
-
 .title {
   display: block;
   overflow: hidden;
@@ -98,5 +79,12 @@ button[aria-pressed='true'] {
 
 .live {
   color: var(--live);
+}
+
+.card {
+  display: block;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--large);
 }
 </style>

@@ -4,6 +4,7 @@ import { RefreshCw, Search, X } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
+import IconButton from '../ui/IconButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
@@ -19,15 +20,20 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
 <template>
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
-    <button v-if="isList && online" v-tip="`${refreshLabel} (Ctrl+R)`" class="refresh" :aria-label="refreshLabel" :disabled="listRefreshing" @click="refreshList">
-      <LoaderMark v-if="listRefreshing" :size="14" />
-      <RefreshCw v-else :size="14" />
-    </button>
+    <IconButton
+      v-if="isList && online"
+      :label="refreshLabel"
+      :tip="`${refreshLabel} (Ctrl+R)`"
+      :icon="listRefreshing ? LoaderMark : RefreshCw"
+      :size="14"
+      :disabled="listRefreshing"
+      @click="refreshList"
+    />
     <OfflineBadge />
     <label v-if="isList" class="find" for="search">
       <Search :size="14" />
       <input id="search" v-model="search" placeholder="Search" aria-label="Search games" @keydown.esc="search = ''" />
-      <button v-if="search" v-tip aria-label="Clear search" @click="search = ''"><X :size="13" /></button>
+      <IconButton v-if="search" class="clear" small label="Clear search" :icon="X" :size="13" @click="search = ''" />
     </label>
     <ListTools v-if="isList" />
     <WindowControls v-if="!selected || !isList" />
@@ -96,43 +102,8 @@ input::placeholder {
   color: inherit;
 }
 
-.find button {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-right: -4px;
-  padding: 0;
-  border-radius: var(--small);
-}
-
-.find button:hover {
-  background: var(--on);
-  color: var(--fg);
-}
-
-.find button:active {
-  background: var(--press);
-}
-
-.refresh {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: var(--round);
-  color: var(--dim);
-}
-
-.refresh:enabled:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-
-.refresh:enabled:active {
-  background: var(--press);
+.clear {
+  margin-right: -6px;
 }
 
 @container (max-width: 460px) {

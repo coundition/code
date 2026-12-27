@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { getVersion } from '@tauri-apps/api/app'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
+import BaseButton from '../ui/BaseButton.vue'
 import LogoMark from '../ui/LogoMark.vue'
 
 const { say, fail } = useNotice()
@@ -33,9 +34,9 @@ onMounted(async () => {
   <div class="app"><LogoMark /> Coundition {{ version }}</div>
   <p>{{ system }}</p>
   <div class="actions">
-    <button class="btn" @click="openPage(true)">Report a problem</button>
-    <button class="btn" :disabled="!system" @click="copy">Copy system details</button>
-    <button class="btn" @click="openPage(false)">View on GitHub</button>
+    <BaseButton @click="openPage(true)">Report a problem</BaseButton>
+    <BaseButton :disabled="!system" @click="copy">Copy system details</BaseButton>
+    <BaseButton @click="openPage(false)">View on GitHub</BaseButton>
   </div>
 </template>
 

@@ -8,12 +8,14 @@ import { useSessions } from '../../composables/useSessions'
 import { waitingFor } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import type { Game } from '../../types/game'
+import BaseButton from '../ui/BaseButton.vue'
+import IconButton from '../ui/IconButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 
 interface Action {
   label: string
   icon: Component
-  look?: string
+  look?: 'main' | 'play'
   run?: () => void
   download?: boolean
 }
@@ -42,21 +44,26 @@ const action = computed<Action>(() => {
   return { label: 'Install', icon: Download, look: 'main', download: true, run: () => activate(game) }
 })
 const percent = computed(() => (props.progress && action.value.label === 'Pause' ? Math.floor(percentOf(props.game.id)) : 0))
-const solid = computed(() => action.value.run && action.value.icon !== Download)
+const solid = computed(() => !!action.value.run && action.value.icon !== Download)
+const disabled = computed(() => !action.value.run || (action.value.download && !online.value))
 </script>
 
 <template>
-  <button
-    v-tip="bare && `${action.label} ${game.title}`"
-    :class="[!bare && 'btn', !bare && action.look, { fill: percent }]"
+  <IconButton v-if="bare" small :label="`${action.label} ${game.title}`" :icon="action.icon" :size="action.run ? 13 : 15" :solid="solid" :disabled="disabled" @click="action.run?.()" />
+  <BaseButton
+    v-else
+    :look="action.look"
+    :icon="action.icon"
+    :icon-size="action.run ? 13 : 15"
+    :solid="solid"
+    :class="{ fill: percent }"
     :style="{ '--done': `${percent}%` }"
-    :disabled="!action.run || (action.download && !online)"
+    :disabled="disabled"
     :aria-label="`${action.label} ${game.title}`"
     @click="action.run?.()"
   >
-    <component :is="action.icon" :size="action.run ? 13 : 15" :fill="solid ? 'currentColor' : 'none'" />
-    <template v-if="!bare">{{ action.label }}{{ percent ? ` (${percent}%)` : '' }}</template>
-  </button>
+    {{ action.label }}{{ percent ? ` (${percent}%)` : '' }}
+  </BaseButton>
 </template>
 
 <style scoped>

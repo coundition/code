@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useNotice } from '../../composables/useNotice'
 import { useSettings } from '../../composables/useSettings'
+import BaseButton from '../ui/BaseButton.vue'
 import AboutSettings from './AboutSettings.vue'
 import DownloadSettings from './DownloadSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
@@ -28,7 +29,7 @@ onMounted(() => load().catch(fail))
 
 <template>
   <nav aria-label="Settings">
-    <button v-for="{ label } in groups" :key="label" :aria-current="open === label ? 'page' : undefined" @click="open = label">{{ label }}</button>
+    <BaseButton v-for="{ label } in groups" :key="label" class="tab" look="quiet" :aria-current="open === label ? 'page' : undefined" @click="open = label">{{ label }}</BaseButton>
   </nav>
   <div v-if="settings" :key="open" class="page">
     <div><component :is="page" /></div>
@@ -43,27 +44,6 @@ nav {
   padding: 4px 20px 0 9px;
 }
 
-button {
-  height: 32px;
-  padding: 0 11px;
-  border-radius: var(--round);
-  color: var(--dim);
-}
-
-button:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-
-button:active {
-  background: var(--press);
-}
-
-[aria-current] {
-  background: var(--on) !important;
-  color: var(--fg);
-}
-
 .page {
   flex: 1;
   min-height: 0;
@@ -75,5 +55,9 @@ button:active {
   display: grid;
   gap: 24px;
   max-width: 640px;
+}
+
+.tab {
+  padding: 0 11px;
 }
 </style>

@@ -9,6 +9,7 @@ import { bytes, day } from '../../lib/format'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
+import BaseButton from '../ui/BaseButton.vue'
 import ActiveDownload from './ActiveDownload.vue'
 import DiskMeter from './DiskMeter.vue'
 import GameRow from './GameRow.vue'
@@ -56,7 +57,7 @@ const idle = computed(() => !active.value && !groups.value.length)
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
       <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
         <p>Nothing is downloading.</p>
-        <button class="btn" @click="place = 'all'">Browse games</button>
+        <BaseButton @click="place = 'all'">Browse games</BaseButton>
       </div>
 
       <section v-for="group in groups" :key="group.title">
@@ -115,19 +116,18 @@ h2 {
   margin-bottom: 6px;
 }
 
-.none .btn {
-  color: var(--fg);
-}
-
 .none {
   display: grid;
   justify-items: start;
   gap: 12px;
-  color: var(--dim);
 }
 
 b {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.none p {
+  color: var(--dim);
 }
 </style>

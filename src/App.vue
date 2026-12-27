@@ -25,7 +25,7 @@ import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
 import { useTray } from './composables/useTray'
 import { useView } from './composables/useView'
-import { onShortcut } from './lib/menus'
+import { onShortcut } from './lib/shortcuts'
 
 const { connected, ready, start } = useAccounts()
 const { place, isList, selected } = useView()

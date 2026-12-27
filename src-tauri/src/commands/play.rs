@@ -1,0 +1,59 @@
+use super::{tell, updates, Answer, Update};
+use crate::background;
+use crate::epic;
+use crate::gog;
+use crate::history;
+use crate::launch::Wanted;
+use crate::paths::{check_id, Paths};
+use crate::runner::{self, Session, Sessions};
+use crate::stores::Store;
+use std::time::Duration;
+use tauri::{AppHandle, Manager, State};
+
+#[tauri::command]
+pub fn active_games(sessions: State<Sessions>) -> Vec<Update<Session>> {
+    updates(sessions.active())
+}
+
+#[tauri::command]
+pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
+    check_id(&id)?;
+    app.state::<Sessions>().begin(&id)?;
+    tauri::async_runtime::spawn(async move {
+        let (paths, sessions) = (app.state::<Paths>(), app.state::<Sessions>());
+        let report = |session: Session| {
+            if session == Session::Running {
+                let _ = history::add(&paths, &id, Duration::ZERO);
+            }
+            sessions.set(&id, session.clone());
+            tell(&app, "game://session", &id, session)
+        };
+        report(Session::Starting);
+        let launch = match Store::of(&paths, &id) {
+            Store::Epic => epic::play::prepare(&paths, &id).await,
+            Store::Gog => gog::play::prepare(&paths, &id),
+        };
+        let result = match launch {
+            Ok(launch) => runner::play(&paths, &sessions, launch, report).await,
+            Err(error) => Err(error),
+        }
+        .and_then(|time| if time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
+        sessions.end(&id);
+        if result.is_err() {
+            background::show(&app);
+        }
+        report(Session::Stopped { error: result.err() });
+        background::game_ended(&app);
+    });
+    Ok(())
+}
+
+#[tauri::command]
+pub fn game_stop(sessions: State<Sessions>, id: String) -> Answer<()> {
+    sessions.stop(&id)
+}
+
+#[tauri::command]
+pub fn wanted_game(wanted: State<Wanted>) -> Option<String> {
+    wanted.take()
+}

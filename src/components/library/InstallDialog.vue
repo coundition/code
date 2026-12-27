@@ -8,6 +8,7 @@ import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
 import type { Game } from '../../types/game'
+import BaseButton from '../ui/BaseButton.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import SwitchRow from '../ui/SwitchRow.vue'
@@ -55,7 +56,7 @@ onMounted(() => {
         <small>Folder</small>
         <span>{{ folder }}</span>
       </div>
-      <button class="btn" @click="choose">Change</button>
+      <BaseButton @click="choose">Change</BaseButton>
     </div>
 
     <p v-if="problem" class="bad">{{ problem }}</p>
@@ -73,8 +74,8 @@ onMounted(() => {
     <p v-if="!online" class="bad">You're offline. You can install this game once you're back online.</p>
 
     <template #footer>
-      <button class="btn" @click="emit('close')">Cancel</button>
-      <button class="btn main" :disabled="!folder || tooSmall || !online" @click="start">Install</button>
+      <BaseButton @click="emit('close')">Cancel</BaseButton>
+      <BaseButton look="main" :disabled="!folder || tooSmall || !online" @click="start">Install</BaseButton>
     </template>
   </ModalShell>
 </template>

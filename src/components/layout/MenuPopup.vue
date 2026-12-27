@@ -2,6 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { Check } from '@lucide/vue'
 import { useMenu, type MenuItem } from '../../composables/useMenu'
+import PressArea from '../ui/PressArea.vue'
 
 const { menu, close } = useMenu()
 const box = ref<HTMLElement>()
@@ -44,12 +45,12 @@ function step(by: number) {
     >
       <template v-for="(entry, index) in menu.entries" :key="index">
         <hr v-if="entry === 'line'" />
-        <button v-else role="menuitem" :aria-current="entry.checked || undefined" :disabled="entry.disabled" :class="{ danger: entry.danger }" @click="choose(entry)">
+        <PressArea v-else class="entry" role="menuitem" :aria-current="entry.checked || undefined" :disabled="entry.disabled" :class="{ danger: entry.danger }" @click="choose(entry)">
           <component :is="entry.icon" v-if="entry.icon" class="icon" :size="15" />
           <span>{{ entry.label }}</span>
           <small v-if="entry.keys">{{ entry.keys }}</small>
           <Check v-if="entry.checked" :size="14" />
-        </button>
+        </PressArea>
       </template>
     </div>
   </div>
@@ -69,10 +70,10 @@ function step(by: number) {
   border-radius: var(--large);
   outline: 0;
   background: var(--raised);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
 }
 
-button {
+.entry {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -84,21 +85,21 @@ button {
   text-align: left;
 }
 
-button:enabled:hover,
-button:focus-visible {
+.entry:enabled:hover,
+.entry:focus-visible {
   outline: 0;
   background: var(--on);
 }
 
-button:enabled:active {
+.entry:enabled:active {
   background: var(--press);
 }
 
-button.danger:not(:hover, :focus-visible) {
+.entry.danger:not(:hover, :focus-visible) {
   color: var(--bad);
 }
 
-button:disabled {
+.entry:disabled {
   opacity: 0.45;
 }
 
@@ -110,7 +111,7 @@ svg {
   flex: none;
 }
 
-button:not(.danger) .icon {
+.entry:not(.danger) .icon {
   color: var(--dim);
 }
 

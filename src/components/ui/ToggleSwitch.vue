@@ -14,11 +14,11 @@ button {
   height: 22px;
   padding: 3px;
   border-radius: 11px;
-  background: #4a4841;
+  background: var(--track);
 }
 
 button:hover {
-  background: #59564e;
+  background: var(--track-hover);
 }
 
 button:active {
@@ -47,7 +47,7 @@ i {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--white);
   transition: transform 120ms;
 }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSettings } from '../../composables/useSettings'
 import { useView, type Sort } from '../../composables/useView'
-import { sortNames } from '../../lib/menus'
+import { sortNames } from '../../lib/listMenus'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SelectButton from '../ui/SelectButton.vue'
 import SwitchRow from '../ui/SwitchRow.vue'

@@ -132,7 +132,7 @@ p {
   padding: 7px 10px;
   border-radius: var(--round);
   background: var(--raised);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-small);
   white-space: nowrap;
   pointer-events: none;
 }

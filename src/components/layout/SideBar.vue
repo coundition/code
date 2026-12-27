@@ -8,6 +8,7 @@ import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import DownloadStatus from './DownloadStatus.vue'
+import SideItem from './SideItem.vue'
 
 const { downloads } = useDownloads()
 const { games, installed, updates, refreshing } = useLibrary()
@@ -15,9 +16,9 @@ const { place, stores } = useView()
 
 const places = computed(() => [
   { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: games.value.length },
-  { id: 'installed' as const, label: 'Installed', icon: HardDrive, count: installed.value.length || '' },
-  { id: 'updates' as const, label: 'Updates', icon: CircleArrowUp, count: updates.value.length || '' },
-  { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: Object.keys(downloads.value).length || '' },
+  { id: 'installed' as const, label: 'Installed', icon: HardDrive, count: installed.value.length },
+  { id: 'updates' as const, label: 'Updates', icon: CircleArrowUp, count: updates.value.length },
+  { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: Object.keys(downloads.value).length },
 ])
 </script>
 
@@ -25,31 +26,19 @@ const places = computed(() => [
   <aside>
     <div class="brand" data-tauri-drag-region><LogoMark /> <strong>Coundition</strong></div>
     <nav aria-label="Library">
-      <button v-for="item in places" :key="item.id" :aria-current="place === item.id ? 'page' : undefined" @click="place = item.id">
-        <component :is="item.icon" :size="15" />
-        <span>{{ item.label }}</span>
-        <small>{{ item.count }}</small>
-      </button>
+      <SideItem v-for="item in places" :key="item.id" :label="item.label" :icon="item.icon" :count="item.count" :current="place === item.id" @click="place = item.id" />
     </nav>
     <nav aria-label="Stores">
       <h2>Stores</h2>
-      <button v-for="store in stores" :key="store.id" :aria-current="place === store.id ? 'page' : undefined" @click="place = store.id">
-        <StoreIcon :store="store.id" />
-        <span>{{ store.name }}</span>
-        <LoaderMark v-if="refreshing.includes(store.id)" :size="13" role="img" aria-label="Refreshing" :aria-hidden="false" />
-        <small v-else>{{ store.count }}</small>
-      </button>
-      <button :aria-current="place === 'connectors' ? 'page' : undefined" @click="place = 'connectors'">
-        <Plug :size="15" />
-        <span>Connectors</span>
-      </button>
+      <SideItem v-for="store in stores" :key="store.id" :label="store.name" :count="store.count" :current="place === store.id" @click="place = store.id">
+        <template #icon><StoreIcon :store="store.id" /></template>
+        <template v-if="refreshing.includes(store.id)" #end><LoaderMark :size="13" role="img" aria-label="Refreshing" :aria-hidden="false" /></template>
+      </SideItem>
+      <SideItem label="Connectors" :icon="Plug" :current="place === 'connectors'" @click="place = 'connectors'" />
     </nav>
     <div class="bottom">
       <DownloadStatus />
-      <button :aria-current="place === 'settings' ? 'page' : undefined" @click="place = 'settings'">
-        <Settings :size="15" />
-        <span>Settings</span>
-      </button>
+      <SideItem label="Settings" :icon="Settings" :current="place === 'settings'" @click="place = 'settings'" />
     </div>
   </aside>
 </template>
@@ -96,49 +85,6 @@ h2 {
   color: var(--dim);
   font-size: 12px;
   font-weight: 500;
-}
-
-button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--round);
-  text-align: left;
-}
-
-button:hover {
-  background: var(--hover);
-}
-
-button:active {
-  background: var(--press);
-}
-
-[aria-current] {
-  background: var(--on) !important;
-}
-
-svg {
-  flex: none;
-  color: var(--dim);
-}
-
-.brand svg,
-[aria-current] svg {
-  color: var(--fg);
-}
-
-span {
-  flex: 1;
-  min-width: 0;
-}
-
-small {
-  color: var(--dim);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 
 .bottom {

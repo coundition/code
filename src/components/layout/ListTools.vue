@@ -1,22 +1,41 @@
 <script setup lang="ts">
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Funnel, LayoutGrid, List, Proportions } from '@lucide/vue'
 import { useView } from '../../composables/useView'
-import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, sortNames } from '../../lib/menus'
+import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, sortNames } from '../../lib/listMenus'
+import BaseButton from '../ui/BaseButton.vue'
+import IconButton from '../ui/IconButton.vue'
 
 const { filters, sort, reversed, layout } = useView()
 </script>
 
 <template>
   <div class="tools">
-    <button v-tip aria-haspopup="menu" :aria-label="filters.length ? `Filter, ${filters.length} on` : 'Filter'" :class="{ on: filters.length }" @click="openFilterMenu">
-      <Funnel :size="14" /> <span>Filter</span> <small v-if="filters.length">{{ filters.length }}</small>
-    </button>
-    <button v-tip aria-haspopup="menu" :aria-label="`Sort by: ${sortNames[sort]}, ${directionNames[sort][reversed ? 1 : 0]}`" @click="openSortMenu">
-      <component :is="reversed ? ArrowUpNarrowWide : ArrowDownWideNarrow" :size="15" /> <span>{{ sortNames[sort] }}</span>
-    </button>
-    <button v-if="layout === 'covers'" v-tip class="icon" aria-haspopup="menu" aria-label="Cover size" @click="openCoverMenu"><Proportions :size="15" /></button>
-    <button v-tip class="icon" aria-label="Covers" :aria-pressed="layout === 'covers'" @click="layout = 'covers'"><LayoutGrid :size="15" /></button>
-    <button v-tip class="icon" aria-label="List" :aria-pressed="layout === 'table'" @click="layout = 'table'"><List :size="16" /></button>
+    <BaseButton
+      v-tip
+      look="quiet"
+      class="tool"
+      :icon="Funnel"
+      aria-haspopup="menu"
+      :aria-label="filters.length ? `Filter, ${filters.length} on` : 'Filter'"
+      :aria-current="!!filters.length || undefined"
+      @click="openFilterMenu"
+    >
+      <span>Filter</span> <small v-if="filters.length">{{ filters.length }}</small>
+    </BaseButton>
+    <BaseButton
+      v-tip
+      look="quiet"
+      class="tool"
+      :icon="reversed ? ArrowUpNarrowWide : ArrowDownWideNarrow"
+      aria-haspopup="menu"
+      :aria-label="`Sort by: ${sortNames[sort]}, ${directionNames[sort][reversed ? 1 : 0]}`"
+      @click="openSortMenu"
+    >
+      <span>{{ sortNames[sort] }}</span>
+    </BaseButton>
+    <IconButton v-if="layout === 'covers'" label="Cover size" :icon="Proportions" :size="15" aria-haspopup="menu" @click="openCoverMenu" />
+    <IconButton label="Covers" :icon="LayoutGrid" :size="15" :aria-pressed="layout === 'covers'" @click="layout = 'covers'" />
+    <IconButton label="List" :icon="List" :aria-pressed="layout === 'table'" @click="layout = 'table'" />
   </div>
 </template>
 
@@ -27,53 +46,20 @@ const { filters, sort, reversed, layout } = useView()
   gap: 2px;
 }
 
-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 32px;
+.tool {
   padding: 0 10px;
-  border-radius: var(--round);
-  white-space: nowrap;
 }
 
-.icon {
-  width: 32px;
-  padding: 0;
-}
-
-svg {
-  flex: none;
-  color: var(--dim);
-}
-
-small {
-  color: var(--dim);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-button:hover {
-  background: var(--hover);
-}
-
-button:active {
-  background: var(--press);
-}
-
-.on,
-[aria-pressed='true'] {
-  background: var(--on);
-}
-
-.on svg,
-[aria-pressed='true'] svg {
+span {
   color: var(--fg);
 }
 
+small {
+  font-size: 12px;
+}
+
 @container (max-width: 620px) {
-  button {
+  .tool {
     width: 32px;
     padding: 0;
   }

@@ -3,6 +3,7 @@ import { useView } from '../../composables/useView'
 import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import Cover from '../library/Cover.vue'
+import TextButton from '../ui/TextButton.vue'
 
 defineProps<{ game: Game; note: string }>()
 const { showGame } = useView()
@@ -12,7 +13,7 @@ const { showGame } = useView()
   <div class="row" @contextmenu.prevent="openGameMenu(game, $event)">
     <Cover small :game="game" />
     <div>
-      <button v-tip.cut="game.title" @click="showGame(game)">{{ game.title }}</button>
+      <TextButton class="title" v-tip.cut="game.title" @click="showGame(game)">{{ game.title }}</TextButton>
       <p>{{ note }}</p>
     </div>
     <slot />
@@ -30,21 +31,6 @@ const { showGame } = useView()
   margin-left: 6px;
 }
 
-.row > div > button {
-  display: block;
-  overflow: hidden;
-  max-width: 100%;
-  padding: 0;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.row > div > button:hover {
-  text-decoration: underline;
-}
-
-.row > div > button:active,
 p {
   color: var(--dim);
 }
@@ -54,5 +40,9 @@ p {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-weight: 500;
 }
 </style>

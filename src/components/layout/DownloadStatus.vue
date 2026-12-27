@@ -7,6 +7,7 @@ import { useView } from '../../composables/useView'
 import { bytes } from '../../lib/format'
 import GameButton from '../game/GameButton.vue'
 import Cover from '../library/Cover.vue'
+import PressArea from '../ui/PressArea.vue'
 
 const { downloads, waiting: offline, activeId, percentOf } = useDownloads()
 const { find } = useLibrary()
@@ -26,13 +27,13 @@ const line = computed(() => {
 
 <template>
   <div v-if="game && download && place !== 'downloads'" class="status">
-    <button class="open" :aria-label="`Show downloads, ${game.title}`" @click="place = 'downloads'">
+    <PressArea class="open" :aria-label="`Show downloads, ${game.title}`" @click="place = 'downloads'">
       <Cover small :game="game" />
       <span class="text">
         <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
         <span class="line"><span>{{ line }}</span><span v-if="percentOf(game.id)">{{ Math.floor(percentOf(game.id)) }}%</span></span>
       </span>
-    </button>
+    </PressArea>
     <GameButton bare class="toggle" :game="game" />
     <span :key="game.id" class="bar"><i :class="{ paused }" :style="{ width: `${percentOf(game.id)}%` }" /></span>
   </div>
@@ -47,19 +48,6 @@ const line = computed(() => {
   padding: 4px 6px 7px 4px;
   border-radius: var(--round);
   background: var(--raised);
-}
-
-button {
-  padding: 0;
-  border-radius: var(--small);
-}
-
-button:enabled:hover {
-  background: var(--hover);
-}
-
-button:enabled:active {
-  background: var(--press);
 }
 
 .open {
@@ -98,15 +86,6 @@ button:enabled:active {
   font-variant-numeric: tabular-nums;
 }
 
-.toggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  margin-left: 2px;
-}
-
 .bar {
   position: absolute;
   right: 0;
@@ -124,5 +103,9 @@ i {
 
 .paused {
   background: var(--dim);
+}
+
+.toggle {
+  margin-left: 2px;
 }
 </style>

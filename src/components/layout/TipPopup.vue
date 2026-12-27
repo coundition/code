@@ -38,7 +38,7 @@ watch(tip, async (value) => {
   border: 0;
   border-radius: var(--round);
   background: var(--over);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-small);
   color: var(--fg);
   font-size: 12px;
   overflow-wrap: anywhere;

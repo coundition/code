@@ -6,6 +6,8 @@ import { useNetwork } from '../../composables/useNetwork'
 import { storeNames } from '../../lib/stores'
 import type { Block, Game } from '../../types/game'
 import Cover from '../library/Cover.vue'
+import BaseButton from '../ui/BaseButton.vue'
+import IconButton from '../ui/IconButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
@@ -44,7 +46,7 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
           <h2>{{ game.title }}</h2>
           <span><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
         </div>
-        <button v-tip aria-label="Close" @click="emit('close')"><X :size="16" /></button>
+        <IconButton class="close" label="Close" :icon="X" @click="emit('close')" />
       </header>
     </template>
     <div class="body">
@@ -52,7 +54,7 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
         <GameGallery v-if="info && (info.pictures.length || info.videos.length)" :about="info" :title="game.title" />
         <p v-if="info === undefined && !problem" class="note"><LoaderMark /> <LoadingText>Loading</LoadingText></p>
         <p v-if="problem && !online" class="note">You're offline. Pictures and the full description will load once you're back online.</p>
-        <div v-else-if="problem" class="note">{{ problem }} <button class="btn" @click="get">Try again</button></div>
+        <div v-else-if="problem" class="note">{{ problem }} <BaseButton @click="get">Try again</BaseButton></div>
         <article v-if="text.length">
           <component :is="block.kind === 'heading' ? 'h3' : 'p'" v-for="(block, index) in text" :key="index" :class="block.kind">{{ block.text }}</component>
         </article>
@@ -98,25 +100,8 @@ header .cover {
   margin: 0;
 }
 
-header > button {
-  display: grid;
-  flex: none;
-  place-items: center;
+.close {
   align-self: flex-start;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: var(--round);
-  color: var(--dim);
-}
-
-header > button:hover {
-  background: var(--on);
-  color: var(--fg);
-}
-
-header > button:active {
-  background: var(--press);
 }
 
 .body {

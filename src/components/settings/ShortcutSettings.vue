@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shortcuts } from '../../lib/menus'
+import { shortcuts } from '../../lib/shortcuts'
 
 const keys = [
   ...shortcuts.map(({ key, label }) => ({ keys: `Ctrl+${key.toUpperCase()}`, label })),

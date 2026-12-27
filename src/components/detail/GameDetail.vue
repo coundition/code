@@ -9,7 +9,9 @@ import { sized } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
 import WindowControls from '../layout/WindowControls.vue'
+import IconButton from '../ui/IconButton.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
+import TextButton from '../ui/TextButton.vue'
 import GameActions from './GameActions.vue'
 import GameFacts from './GameFacts.vue'
 
@@ -50,7 +52,7 @@ watch(
 <template>
   <aside :aria-label="game.title">
     <header data-tauri-drag-region>
-      <button v-tip aria-label="Close details" @click="select(null)"><PanelRightClose :size="16" /></button>
+      <IconButton label="Close details" :icon="PanelRightClose" @click="select(null)" />
       <WindowControls />
     </header>
     <div class="art">
@@ -58,7 +60,7 @@ watch(
     </div>
     <div class="body">
       <div>
-        <h2><button aria-haspopup="dialog" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
+        <h2><TextButton class="title" aria-haspopup="dialog" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></TextButton></h2>
         <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
       </div>
       <GameActions :game="game" />
@@ -88,25 +90,6 @@ header {
   background: var(--side);
 }
 
-header > button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: var(--round);
-  color: var(--dim);
-}
-
-header > button:hover {
-  background: var(--on);
-  color: var(--fg);
-}
-
-header > button:active {
-  background: var(--press);
-}
-
 .art {
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -122,30 +105,20 @@ img {
   object-fit: cover;
 }
 
-h2 button {
+.title {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0;
-  font-weight: inherit;
-  text-align: left;
+  white-space: normal;
 }
 
-h2 svg {
+.title svg {
   flex: none;
   color: var(--dim);
 }
 
-h2 button:hover svg {
+.title:hover svg {
   color: var(--fg);
-}
-
-h2 button:hover {
-  text-decoration: underline;
-}
-
-h2 button:active {
-  color: var(--dim);
 }
 
 .store {
