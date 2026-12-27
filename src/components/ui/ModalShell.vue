@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 
-defineProps<{ title: string }>()
+defineProps<{ title: string; wide?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const box = ref<HTMLDialogElement>()
 
@@ -10,10 +10,10 @@ onUnmounted(() => box.value?.close())
 </script>
 
 <template>
-  <dialog ref="box" :aria-label="title" @cancel.prevent="emit('close')">
-    <h2>{{ title }}</h2>
+  <dialog ref="box" :class="{ wide }" :aria-label="title" @cancel.prevent="emit('close')" @pointerdown.self="wide && emit('close')">
+    <slot name="header"><h2>{{ title }}</h2></slot>
     <slot />
-    <footer><slot name="footer" /></footer>
+    <footer v-if="$slots.footer"><slot name="footer" /></footer>
   </dialog>
 </template>
 
@@ -31,6 +31,18 @@ dialog {
 dialog[open] {
   display: grid;
   gap: 16px;
+}
+
+.wide {
+  width: min(1040px, 100vw - 64px);
+  max-width: none;
+  max-height: min(780px, 100vh - 48px);
+  padding: 0;
+}
+
+.wide[open] {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
 }
 
 dialog::backdrop {

@@ -11,7 +11,7 @@ import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
 
-const props = defineProps<{ game: Game }>()
+const props = defineProps<{ game: Game; plain?: boolean }>()
 const { downloads } = useDownloads()
 const { sessions } = useSessions()
 const { update } = useGameActions()
@@ -26,7 +26,7 @@ const download = computed(() => downloads.value[props.game.id])
     <GameButton v-else class="big" progress :game="game" />
     <CancelDownload v-if="download" :game="game" />
     <button v-else-if="hasUpdate(game) && !session" class="btn" @click="update(game)"><RefreshCw :size="14" /> Update</button>
-    <button v-if="game.installed" class="btn icon" aria-label="More actions" aria-haspopup="menu" @click="openGameMenu(game, $event)"><Ellipsis :size="16" /></button>
+    <button v-if="game.installed && !plain" class="btn icon" aria-label="More actions" aria-haspopup="menu" @click="openGameMenu(game, $event)"><Ellipsis :size="16" /></button>
     <span v-if="session === 'preparing'" class="note">Setting up Proton. The first start can take a few minutes.</span>
   </div>
 </template>

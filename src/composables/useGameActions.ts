@@ -29,6 +29,7 @@ async function uninstall(game: Game) {
 }
 
 const openFolder = (game: Game) => backend.openFolder(game.id).catch(fail)
+const openPrefix = (game: Game) => backend.openPrefix(game.id).catch(fail)
 const openLog = (game: Game) => backend.openLog(game.id).catch(fail)
 
-export const useGameActions = () => ({ removing, update, uninstall, openFolder, openLog })
+export const useGameActions = () => ({ removing, update, uninstall, openFolder, openPrefix, openLog })

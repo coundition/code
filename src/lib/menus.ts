@@ -56,6 +56,7 @@ function gameEntries(game: Game): MenuEntry[] {
     ...mainEntries(game),
     'line',
     { label: 'Open game folder', run: () => actions.openFolder(game) },
+    { label: 'Open Proton folder', run: () => actions.openPrefix(game) },
     { label: 'Open log', run: () => actions.openLog(game) },
     'line',
     { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },

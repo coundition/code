@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useAbout } from '../../composables/useAbout'
+import { useDownloads } from '../../composables/useDownloads'
+import { useInstallSizes } from '../../composables/useInstallSizes'
+import { statusOf } from '../../composables/useStatus'
+import { bytes, date, day, playTime } from '../../lib/format'
+import type { Game } from '../../types/game'
+
+const CHECK_DELAY = 400
+
+const props = defineProps<{ game: Game; full?: boolean }>()
+const { about } = useAbout()
+const { downloads } = useDownloads()
+const { sizes, check } = useInstallSizes()
+const unknown = ref(false)
+const size = computed(() => sizes.value[props.game.id])
+const installable = computed(() => !props.game.installed && !props.game.needs_launcher)
+const idle = computed(() => installable.value && !downloads.value[props.game.id])
+
+const facts = computed(() => {
+  const { installed, played, developer } = props.game
+  const info = about.value[props.game.id]
+  const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
+  if (installable.value && (size.value || idle.value)) {
+    const missing = unknown.value ? 'Unknown' : 'Checking'
+    list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
+  }
+  if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
+  if (installed) list.push(['Size', bytes(installed.size)], ['Version', installed.version])
+  list.push(['Genres', info?.genres.join(', ')])
+  if (props.full) list.push(['Modes', info?.modes.join(', ')])
+  list.push(['Released', info?.released && date(info.released)], ['Developer', developer ?? info?.developers.join(', ')])
+  if (props.full) list.push(['Publisher', info?.publishers.join(', ')])
+  return list.filter((fact): fact is [string, string] => !!fact[1])
+})
+
+watch(
+  [() => props.game.id, idle],
+  ([id, wanted], _, onCleanup) => {
+    unknown.value = false
+    if (!wanted) return
+    let current = true
+    const timer = setTimeout(() => check(id).catch(() => (unknown.value ||= current)), CHECK_DELAY)
+    onCleanup(() => {
+      current = false
+      clearTimeout(timer)
+    })
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <dl :class="{ full }">
+    <template v-for="[label, value] in facts" :key="label">
+      <dt>{{ label }}</dt>
+      <dd :title="full ? undefined : value">{{ value }}</dd>
+    </template>
+  </dl>
+</template>
+
+<style scoped>
+dl {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 6px 12px;
+  margin: 2px 0;
+}
+
+dt {
+  color: var(--dim);
+}
+
+dd {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.full dd {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+</style>

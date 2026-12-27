@@ -60,6 +60,23 @@ export interface InstallSize {
   disk: number
 }
 
+export interface Block {
+  kind: 'heading' | 'text' | 'item'
+  text: string
+}
+
+export interface About {
+  summary: string | null
+  details: Block[]
+  genres: string[]
+  modes: string[]
+  developers: string[]
+  publishers: string[]
+  released: string | null
+  pictures: { small: string; large: string }[]
+  videos: { id: string; name: string | null }[]
+}
+
 export type Download =
   | { state: 'queued' | 'preparing' | 'paused' }
   | { state: 'downloading'; percent: number; eta_seconds: number; bytes_per_second: number; disk_per_second: number; parts_done: number; parts: number; total: number; server: string | null }

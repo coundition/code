@@ -1,54 +1,34 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { PanelRightClose } from '@lucide/vue'
-import { useDownloads } from '../../composables/useDownloads'
-import { useInstallSizes } from '../../composables/useInstallSizes'
-import { statusOf } from '../../composables/useStatus'
+import { useAbout } from '../../composables/useAbout'
 import { useView } from '../../composables/useView'
-import { bytes, day, playTime, sized } from '../../lib/format'
+import { sized } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
 import WindowControls from '../layout/WindowControls.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import GameActions from './GameActions.vue'
+import GameFacts from './GameFacts.vue'
+
+const LOAD_DELAY = 250
 
 const props = defineProps<{ game: Game }>()
-const { select } = useView()
-const { downloads } = useDownloads()
-const { sizes, check } = useInstallSizes()
-const CHECK_DELAY = 400
+const { select, dialog } = useView()
+const { about, load } = useAbout()
 const broken = ref(false)
-const unknown = ref(false)
-const size = computed(() => sizes.value[props.game.id])
-const installable = computed(() => !props.game.installed && !props.game.needs_launcher)
-const idle = computed(() => installable.value && !downloads.value[props.game.id])
 const art = computed(() => (broken.value ? null : (props.game.hero ?? props.game.cover)))
-const about = computed(() => (props.game.description === props.game.title ? null : props.game.description))
-const facts = computed(() => {
-  const { installed, played, developer } = props.game
-  const list: [string, string][] = [['Status', statusOf(props.game)]]
-  if (installable.value && (size.value || idle.value)) {
-    const missing = unknown.value ? 'Unknown' : 'Checking'
-    list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
-  }
-  if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
-  if (installed) list.push(['Size', bytes(installed.size)], ['Version', installed.version])
-  if (developer) list.push(['Developer', developer])
-  return list
+const summary = computed(() => {
+  const text = about.value[props.game.id]?.summary ?? props.game.description
+  return text === props.game.title ? null : text
 })
 
-watch(() => props.game.id, () => (broken.value = false))
 watch(
-  [() => props.game.id, idle],
-  ([id, wanted], _, onCleanup) => {
-    unknown.value = false
-    if (!wanted) return
-    let current = true
-    const timer = setTimeout(() => check(id).catch(() => (unknown.value ||= current)), CHECK_DELAY)
-    onCleanup(() => {
-      current = false
-      clearTimeout(timer)
-    })
+  () => props.game.id,
+  (id, _, onCleanup) => {
+    broken.value = false
+    const timer = setTimeout(() => load(id).catch(() => {}), LOAD_DELAY)
+    onCleanup(() => clearTimeout(timer))
   },
   { immediate: true },
 )
@@ -60,22 +40,20 @@ watch(
       <button aria-label="Close details" @click="select(null)"><PanelRightClose :size="16" /></button>
       <WindowControls />
     </header>
-    <div class="art">
+    <button class="art" :aria-label="`More about ${game.title}`" @click="dialog = 'about'">
       <img v-if="art" :key="art" :src="sized(art, 640)" alt="" draggable="false" @error="broken = true" />
-    </div>
+    </button>
     <div class="body">
       <div>
-        <h2>{{ game.title }}</h2>
+        <h2><button @click="dialog = 'about'">{{ game.title }}</button></h2>
         <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
       </div>
       <GameActions :game="game" />
-      <dl>
-        <template v-for="[label, value] in facts" :key="label">
-          <dt>{{ label }}</dt>
-          <dd :title="value">{{ value }}</dd>
-        </template>
-      </dl>
-      <p v-if="about">{{ about }}</p>
+      <GameFacts :game="game" />
+      <div class="more">
+        <p v-if="summary">{{ summary }}</p>
+        <button class="btn" @click="dialog = 'about'">More about this game</button>
+      </div>
     </div>
   </aside>
 </template>
@@ -120,9 +98,12 @@ header > button:active {
 }
 
 .art {
+  display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
+  width: calc(100% - 32px);
   margin: 0 16px;
+  padding: 0;
   border-radius: 6px;
   background: var(--raised);
 }
@@ -132,6 +113,28 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.art:hover img {
+  opacity: 0.85;
+}
+
+.art:active img {
+  opacity: 0.7;
+}
+
+h2 button {
+  padding: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+h2 button:hover {
+  text-decoration: underline;
+}
+
+h2 button:active {
+  color: var(--dim);
 }
 
 .store {
@@ -148,31 +151,21 @@ img {
   padding: 16px;
 }
 
-dl {
+.more {
   display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 6px 12px;
-  margin: 2px 0;
-}
-
-dt,
-p {
-  color: var(--dim);
-}
-
-dd {
-  overflow: hidden;
-  margin: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-p {
-  overflow-wrap: anywhere;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
+}
+
+p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--dim);
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
 }
 
 @media (max-width: 1000px) {

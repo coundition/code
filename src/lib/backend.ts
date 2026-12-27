@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Refreshed, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, SessionUpdate, Settings, SignInUpdate, PlayTools, Refreshed, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -11,6 +11,7 @@ export const backend = {
   cachedLibrary: () => invoke<Game[]>('library_cached'),
   refreshLibrary: () => invoke<Refreshed>('library_refresh'),
   installSize: (id: string) => invoke<InstallSize>('install_size', { id }),
+  about: (id: string) => invoke<About | null>('game_about', { id }),
   settings: () => invoke<Settings>('settings_get'),
   saveSettings: (settings: Settings) => invoke<void>('settings_save', { settings }),
   playTools: () => invoke<PlayTools>('play_tools'),
@@ -26,6 +27,8 @@ export const backend = {
   play: (id: string) => invoke<void>('game_play', { id }),
   openFolder: (id: string) => invoke<void>('open_game_folder', { id }),
   openLog: (id: string) => invoke<void>('open_game_log', { id }),
+  openPrefix: (id: string) => invoke<void>('open_game_prefix', { id }),
+  openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
 }
 

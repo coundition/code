@@ -18,7 +18,7 @@ const layout = ref<Layout>(localStorage.getItem('layout') === 'table' ? 'table' 
 const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
-const dialog = ref<'install' | 'uninstall' | null>(null)
+const dialog = ref<'install' | 'uninstall' | 'about' | null>(null)
 
 watch(layout, (value) => localStorage.setItem('layout', value))
 watch(sort, (value) => localStorage.setItem('sort', value))

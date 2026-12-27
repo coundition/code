@@ -1,4 +1,5 @@
 use super::{auth, cli};
+use crate::html::decode;
 use crate::library::{self, Game, Installed};
 use crate::paths::{write_file, Paths};
 use crate::stores::Store;
@@ -183,10 +184,7 @@ fn plain(html: &str) -> String {
             _ => {}
         }
     }
-    for (code, sign) in [("&nbsp;", " "), ("&quot;", "\""), ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
-        text = text.replace(code, sign);
-    }
-    let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let words = decode(&text).split_whitespace().collect::<Vec<_>>().join(" ");
     let Some((end, _)) = words.char_indices().nth(ABOUT_LENGTH) else {
         return words;
     };

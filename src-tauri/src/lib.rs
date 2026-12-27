@@ -1,3 +1,4 @@
+mod about;
 mod commands;
 mod compat;
 mod downloads;
@@ -5,6 +6,7 @@ mod epic;
 mod fixes;
 mod gog;
 mod history;
+mod html;
 mod library;
 mod paths;
 mod progress;
@@ -49,6 +51,9 @@ pub fn run() {
             commands::sign_out,
             commands::open_game_folder,
             commands::open_game_log,
+            commands::open_game_prefix,
+            commands::open_video,
+            commands::game_about,
             commands::library_cached,
             commands::library_refresh,
             commands::install_size,

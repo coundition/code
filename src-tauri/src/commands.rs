@@ -1,3 +1,4 @@
+use crate::about::{self, About};
 use crate::compat;
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
@@ -74,6 +75,33 @@ pub fn open_game_log(paths: State<Paths>, id: String) -> Answer<()> {
         return Err("There is no log yet. Start the game once to create it.".into());
     }
     xdg_open(log)
+}
+
+#[tauri::command]
+pub fn open_game_prefix(paths: State<Paths>, id: String) -> Answer<()> {
+    check_id(&id)?;
+    let prefix = paths.prefix(Store::of(&paths, &id).id(), &id);
+    if !prefix.is_dir() {
+        return Err("There is no Proton folder yet. Start the game once to create it.".into());
+    }
+    xdg_open(prefix)
+}
+
+#[tauri::command]
+pub fn open_video(id: String) -> Answer<()> {
+    if !about::is_video(&id) {
+        return Err("This video can't be opened.".into());
+    }
+    xdg_open(format!("https://www.youtube.com/watch?v={id}"))
+}
+
+#[tauri::command]
+pub async fn game_about(paths: State<'_, Paths>, id: String) -> Answer<Option<About>> {
+    check_id(&id)?;
+    match library::cached(&paths).into_iter().find(|game| game.id == id) {
+        Some(game) => about::load(&paths, &game).await,
+        None => Ok(None),
+    }
 }
 
 #[tauri::command]
