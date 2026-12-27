@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { PanelRightClose } from '@lucide/vue'
+import { ChevronRight, PanelRightClose } from '@lucide/vue'
 import { useAbout } from '../../composables/useAbout'
+import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
 import { sized } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
@@ -16,6 +17,7 @@ const LOAD_DELAY = 250
 const props = defineProps<{ game: Game }>()
 const { select, dialog } = useView()
 const { about, load } = useAbout()
+const { online } = useNetwork()
 const broken = ref(false)
 const art = computed(() => (broken.value ? null : (props.game.hero ?? props.game.cover)))
 const summary = computed(() => {
@@ -24,8 +26,8 @@ const summary = computed(() => {
 })
 
 watch(
-  () => props.game.id,
-  (id, _, onCleanup) => {
+  [() => props.game.id, online] as const,
+  ([id], _, onCleanup) => {
     broken.value = false
     const timer = setTimeout(() => load(id).catch(() => {}), LOAD_DELAY)
     onCleanup(() => clearTimeout(timer))
@@ -40,20 +42,17 @@ watch(
       <button aria-label="Close details" @click="select(null)"><PanelRightClose :size="16" /></button>
       <WindowControls />
     </header>
-    <button class="art" :aria-label="`More about ${game.title}`" @click="dialog = 'about'">
+    <div class="art">
       <img v-if="art" :key="art" :src="sized(art, 640)" alt="" draggable="false" @error="broken = true" />
-    </button>
+    </div>
     <div class="body">
       <div>
-        <h2><button @click="dialog = 'about'">{{ game.title }}</button></h2>
+        <h2><button aria-haspopup="dialog" title="More about this game" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></button></h2>
         <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
       </div>
       <GameActions :game="game" />
       <GameFacts :game="game" />
-      <div class="more">
-        <p v-if="summary">{{ summary }}</p>
-        <button class="btn" @click="dialog = 'about'">More about this game</button>
-      </div>
+      <p v-if="summary">{{ summary }}</p>
     </div>
   </aside>
 </template>
@@ -98,12 +97,9 @@ header > button:active {
 }
 
 .art {
-  display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  width: calc(100% - 32px);
   margin: 0 16px;
-  padding: 0;
   border-radius: 6px;
   background: var(--raised);
 }
@@ -115,18 +111,22 @@ img {
   object-fit: cover;
 }
 
-.art:hover img {
-  opacity: 0.85;
-}
-
-.art:active img {
-  opacity: 0.7;
-}
-
 h2 button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   padding: 0;
   font-weight: inherit;
   text-align: left;
+}
+
+h2 svg {
+  flex: none;
+  color: var(--dim);
+}
+
+h2 button:hover svg {
+  color: var(--fg);
 }
 
 h2 button:hover {
@@ -149,13 +149,6 @@ h2 button:active {
   display: grid;
   gap: 14px;
   padding: 16px;
-}
-
-.more {
-  display: grid;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
 }
 
 p {

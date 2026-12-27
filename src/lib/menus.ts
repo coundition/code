@@ -5,6 +5,7 @@ import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
 import { hasUpdate, useLibrary } from '../composables/useLibrary'
 import { useMenu, type MenuEntry } from '../composables/useMenu'
+import { useNetwork } from '../composables/useNetwork'
 import { useSessions } from '../composables/useSessions'
 import { waitingFor } from '../composables/useStatus'
 import { useView, type Sort } from '../composables/useView'
@@ -14,6 +15,7 @@ const view = useView()
 const actions = useGameActions()
 const { connected } = useAccounts()
 const { refresh } = useLibrary()
+const { online } = useNetwork()
 const { sessions, stop } = useSessions()
 const { downloads, leaving, pause, resume, cancel } = useDownloads()
 
@@ -37,15 +39,15 @@ function mainEntries(game: Game): MenuEntry[] {
       {
         label: waitingFor(game) ?? (paused ? 'Resume' : 'Pause'),
         run: () => (paused ? resume(game.id) : pause(game.id)),
-        disabled: !!waitingFor(game),
+        disabled: !!waitingFor(game) || (paused && !online.value),
       },
       { label: 'Stop download', run: () => cancel(game.id), disabled: !!leaving.value[game.id] },
     ]
   }
-  if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher }]
+  if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher || !online.value }]
   const removing = actions.removing.value === game.id
   const entries: MenuEntry[] = [{ label: 'Play', run: () => view.activate(game), keys: 'Enter', disabled: removing }]
-  if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing })
+  if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing || !online.value })
   return entries
 }
 

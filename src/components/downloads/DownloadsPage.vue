@@ -15,7 +15,7 @@ import ActiveDownload from './ActiveDownload.vue'
 import DiskMeter from './DiskMeter.vue'
 import GameRow from './GameRow.vue'
 
-const { downloads, finished, jobs, activeId, percentOf } = useDownloads()
+const { downloads, waiting, finished, jobs, activeId, percentOf } = useDownloads()
 const { find, installed } = useLibrary()
 const { place } = useView()
 const { sessions } = useSessions()
@@ -24,7 +24,8 @@ const gamesOf = (ids: string[]) => ids.map(find).filter((game): game is Game => 
 const inState = (state: string) => gamesOf(Object.keys(downloads.value).filter((id) => downloads.value[id].state === state))
 const active = computed(() => find(activeId.value ?? ''))
 const queued = computed(() => inState('queued'))
-const paused = computed(() => inState('paused'))
+const paused = computed(() => inState('paused').filter((game) => !waiting.value.includes(game.id)))
+const offline = computed(() => gamesOf(waiting.value))
 const done = computed(() => gamesOf(finished.value).filter((game) => game.installed))
 const bySize = computed(() => [...installed.value].sort((a, b) => b.installed!.size - a.installed!.size))
 
@@ -43,6 +44,7 @@ function playedNote(game: Game) {
 const groups = computed(() =>
   [
     { title: 'Up next', games: queued.value, note: (_: Game, index: number) => (index ? `Number ${index + 1} in line` : 'Starts after the current download') },
+    { title: 'Waiting for internet', games: offline.value, note: progressNote },
     { title: 'Paused', games: paused.value, note: progressNote },
     { title: 'Finished', games: done.value, note: doneNote },
   ].filter((group) => group.games.length),
@@ -53,7 +55,7 @@ const groups = computed(() =>
   <div class="page">
     <div class="column">
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
-      <div v-else-if="!queued.length && !paused.length" class="none">
+      <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
         <ArrowDownToLine :size="20" />
         <div>
           <h2>Nothing is downloading</h2>

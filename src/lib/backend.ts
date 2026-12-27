@@ -28,6 +28,8 @@ export const backend = {
   openFolder: (id: string) => invoke<void>('open_game_folder', { id }),
   openLog: (id: string) => invoke<void>('open_game_log', { id }),
   openPrefix: (id: string) => invoke<void>('open_game_prefix', { id }),
+  videoPage: (id: string) => invoke<string>('video_page', { id }),
+  isOnline: () => invoke<boolean>('is_online'),
   openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
 }

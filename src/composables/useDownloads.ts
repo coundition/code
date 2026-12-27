@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { backend, onDownload } from '../lib/backend'
 import type { Download, DownloadUpdate } from '../types/game'
 import { useLibrary } from './useLibrary'
+import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 
 interface Job {
@@ -25,10 +26,12 @@ const downloads = ref<Record<string, Download>>(
 const finished = ref<string[]>([])
 const samples = ref<Sample[]>([])
 const leaving = ref<Record<string, 'Pausing' | 'Stopping'>>({})
+const waiting = ref<string[]>([])
 let measured = ''
 
 const { say, fail } = useNotice()
 const library = useLibrary()
+const { online, check, checkSometimes } = useNetwork()
 
 watch(jobs, (value) => localStorage.setItem('downloads', JSON.stringify(value)), { deep: true })
 
@@ -50,11 +53,37 @@ function measure(id: string, update: Extract<Download, { state: 'downloading' }>
   const before = measured === id ? samples.value : []
   samples.value = [...before, { network: update.bytes_per_second, disk: update.disk_per_second }].slice(-SAMPLES)
   measured = id
+  if (!update.bytes_per_second) checkSometimes()
 }
 
+function waitForNetwork() {
+  const active = activeId.value
+  const queued = Object.keys(downloads.value).filter((id) => downloads.value[id].state === 'queued')
+  const stopped = [...(active ? [active] : []), ...queued].filter((id) => !leaving.value[id])
+  waiting.value.push(...stopped.filter((id) => !waiting.value.includes(id)))
+  for (const id of [...stopped].reverse()) pause(id)
+}
+
+async function goOn() {
+  for (const id of [...waiting.value]) {
+    if (!online.value) return
+    if (leaving.value[id] || downloads.value[id]?.state !== 'paused') continue
+    waiting.value = waiting.value.filter((other) => other !== id)
+    await resume(id)
+  }
+}
+
+watch(online, (value) => (value ? goOn() : waitForNetwork()))
+
 function forget(id: string) {
+  waiting.value = waiting.value.filter((other) => other !== id)
   delete downloads.value[id]
   delete jobs.value[id]
+}
+
+async function explain(id: string, text: string) {
+  if (await check()) fail(text)
+  else if (!waiting.value.includes(id)) waiting.value.push(id)
 }
 
 async function onUpdate(update: DownloadUpdate) {
@@ -74,9 +103,10 @@ async function onUpdate(update: DownloadUpdate) {
     say(`${title} is ready to play`)
     return
   }
-  if (state === 'failed') fail(`${title}: ${update.error}`)
   if (state === 'failed' || pausing) {
     downloads.value[id] = { state: 'paused' }
+    if (state === 'failed') await explain(id, `${title}: ${update.error}`)
+    await goOn()
     return
   }
   forget(id)
@@ -122,6 +152,7 @@ function cancel(id: string) {
 export const useDownloads = () => ({
   downloads,
   leaving,
+  waiting,
   finished,
   samples,
   activeId,

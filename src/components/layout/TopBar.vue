@@ -4,6 +4,7 @@ import { ArrowDownUp, LayoutGrid, List, Search, X } from '@lucide/vue'
 import { useView } from '../../composables/useView'
 import { openSortMenu, sortNames } from '../../lib/menus'
 import { storeNames } from '../../lib/stores'
+import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
 const { place, isList, search, sort, layout, selected, shown } = useView()
@@ -14,6 +15,7 @@ const title = computed(() => titles[place.value])
 <template>
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
+    <OfflineBadge />
     <label v-if="isList" class="find" for="search">
       <Search :size="14" />
       <input id="search" v-model="search" placeholder="Search" aria-label="Search games" @keydown.esc="search = ''" />

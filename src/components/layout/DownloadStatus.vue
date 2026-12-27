@@ -8,7 +8,7 @@ import { bytes } from '../../lib/format'
 import GameButton from '../game/GameButton.vue'
 import Cover from '../library/Cover.vue'
 
-const { downloads, activeId, percentOf } = useDownloads()
+const { downloads, waiting: offline, activeId, percentOf } = useDownloads()
 const { find } = useLibrary()
 const { place } = useView()
 
@@ -18,6 +18,7 @@ const paused = computed(() => download.value?.state === 'paused')
 const waiting = computed(() => (game.value ? waitingFor(game.value) : null))
 const line = computed(() => {
   if (!game.value) return ''
+  if (offline.value.includes(game.value.id)) return 'No internet'
   if (waiting.value || download.value?.state !== 'downloading') return statusOf(game.value)
   return `${bytes(download.value.bytes_per_second)}/s`
 })

@@ -8,6 +8,7 @@ mod gog;
 mod history;
 mod html;
 mod library;
+mod network;
 mod paths;
 mod progress;
 mod runner;
@@ -15,11 +16,13 @@ mod settings;
 mod sign_in;
 mod storage;
 mod stores;
+mod videos;
 
 use downloads::Downloads;
 use paths::Paths;
 use runner::Sessions;
 use tauri::{Manager, RunEvent, WindowEvent};
+use videos::Videos;
 
 pub fn run() {
     tauri::Builder::default()
@@ -32,6 +35,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Downloads::default())
         .manage(Sessions::default())
+        .manage(Videos::default())
         .setup(|app| {
             let data = dirs::data_dir().ok_or("Couldn't find your data folder")?.join("coundition");
             let tools = app.path().resource_dir()?.join("tools");
@@ -53,6 +57,8 @@ pub fn run() {
             commands::open_game_log,
             commands::open_game_prefix,
             commands::open_video,
+            commands::video_page,
+            commands::is_online,
             commands::game_about,
             commands::library_cached,
             commands::library_refresh,

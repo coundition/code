@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { LoaderCircle, X } from '@lucide/vue'
 import { useAbout } from '../../composables/useAbout'
+import { useNetwork } from '../../composables/useNetwork'
 import { storeNames } from '../../lib/stores'
 import type { Block, Game } from '../../types/game'
 import Cover from '../library/Cover.vue'
@@ -14,6 +15,7 @@ import GameGallery from './GameGallery.vue'
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
 const { about, load } = useAbout()
+const { online } = useNetwork()
 const problem = ref<string | null>(null)
 const info = computed(() => about.value[props.game.id])
 
@@ -29,7 +31,7 @@ function get() {
   load(props.game.id).catch((error) => (problem.value = String(error)))
 }
 
-onMounted(get)
+watch(online, () => info.value === undefined && get(), { immediate: true })
 </script>
 
 <template>
@@ -48,7 +50,8 @@ onMounted(get)
       <div class="main">
         <GameGallery v-if="info && (info.pictures.length || info.videos.length)" :about="info" :title="game.title" />
         <p v-if="info === undefined && !problem" class="note"><LoaderCircle class="spin" :size="15" /> Getting the details</p>
-        <div v-if="problem" class="note">{{ problem }} <button class="btn" @click="get">Try again</button></div>
+        <p v-if="problem && !online" class="note">You're offline. The pictures and the full description load when the connection is back.</p>
+        <div v-else-if="problem" class="note">{{ problem }} <button class="btn" @click="get">Try again</button></div>
         <article v-if="text.length">
           <component :is="block.kind === 'heading' ? 'h3' : 'p'" v-for="(block, index) in text" :key="index" :class="block.kind">{{ block.text }}</component>
         </article>

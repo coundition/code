@@ -1,47 +1,73 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Play } from '@lucide/vue'
+import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import type { About } from '../../types/game'
 
 const props = defineProps<{ about: About; title: string }>()
 const { fail } = useNotice()
+const { online } = useNetwork()
 const at = ref(0)
+const video = ref<{ id: string; page: string } | null>(null)
 const picture = computed(() => props.about.pictures[at.value])
+
+async function watchVideo(id: string) {
+  try {
+    video.value = { id, page: await backend.videoPage(id) }
+  } catch (error) {
+    fail(error)
+  }
+}
+
+function show(index: number) {
+  video.value = null
+  at.value = index
+}
+
+watch(online, (value) => {
+  if (!value) video.value = null
+})
 
 function step(by: number) {
   const count = props.about.pictures.length
-  if (count) at.value = (at.value + by + count) % count
+  if (count) show((at.value + by + count) % count)
 }
 </script>
 
 <template>
   <div class="gallery" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-    <div v-if="picture" class="large">
+    <div v-if="video" class="large">
+      <iframe :key="video.id" :src="video.page" :title="`${title}, video`" allow="autoplay; encrypted-media; fullscreen" allowfullscreen />
+    </div>
+    <div v-else-if="picture" class="large">
       <img :key="picture.large" :src="picture.large" :alt="`${title}, picture ${at + 1} of ${about.pictures.length}`" draggable="false" />
     </div>
     <div class="small">
       <button
-        v-for="video in about.videos"
-        :key="video.id"
-        :aria-label="`Watch ${video.name ?? 'the trailer'} in your browser`"
-        :title="`${video.name ?? 'Trailer'} (opens in your browser)`"
-        @click="backend.openVideo(video.id).catch(fail)"
+        v-for="item in about.videos"
+        :key="item.id"
+        :aria-label="`Play ${item.name ?? 'the trailer'}`"
+        :title="online ? (item.name ?? 'Trailer') : 'Videos need an internet connection'"
+        :aria-current="item.id === video?.id || undefined"
+        :disabled="!online"
+        @click="watchVideo(item.id)"
       >
-        <img :src="`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`" alt="" loading="lazy" draggable="false" />
+        <img :src="`https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`" alt="" loading="lazy" draggable="false" />
         <span><Play :size="16" fill="currentColor" /></span>
       </button>
       <button
         v-for="(item, index) in about.pictures"
         :key="item.small"
         :aria-label="`Show picture ${index + 1}`"
-        :aria-current="index === at || undefined"
-        @click="at = index"
+        :aria-current="(!video && index === at) || undefined"
+        @click="show(index)"
       >
         <img :src="item.small" alt="" loading="lazy" draggable="false" />
       </button>
     </div>
+    <button v-if="video" class="btn" @click="backend.openVideo(video.id).catch(fail)">Open on YouTube</button>
   </div>
 </template>
 
@@ -75,7 +101,14 @@ img {
   gap: 6px;
 }
 
-button {
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.small button {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
@@ -84,21 +117,26 @@ button {
   background: var(--raised);
 }
 
-button img {
+.small button img {
   opacity: 0.6;
 }
 
-button:hover img,
-button[aria-current] img {
+.small button:enabled:hover img,
+.small button[aria-current] img {
   opacity: 1;
 }
 
-button:active img {
+.small button:enabled:active img {
   opacity: 0.45;
 }
 
 button[aria-current] {
   box-shadow: 0 0 0 2px var(--fg);
+}
+
+
+.btn {
+  justify-self: start;
 }
 
 span {

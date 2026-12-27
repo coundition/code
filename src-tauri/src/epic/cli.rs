@@ -43,17 +43,17 @@ pub async fn json<T: serde::de::DeserializeOwned>(paths: &Paths, args: &[&str]) 
 }
 
 pub fn explain(log: &str) -> Option<String> {
-    if ["No saved credentials", "InvalidCredentialsError", "Login failed", "Log in failed"]
-        .iter()
-        .any(|text| log.contains(text))
-    {
-        return Some("Your Epic sign-in has expired. Connect your account again.".into());
-    }
     if ["ConnectionError", "ConnectTimeout", "ReadTimeout", "NameResolutionError"]
         .iter()
         .any(|text| log.contains(text))
     {
         return Some("Couldn't reach Epic. Check your connection and try again.".into());
+    }
+    if ["No saved credentials", "InvalidCredentialsError", "Login failed", "Log in failed"]
+        .iter()
+        .any(|text| log.contains(text))
+    {
+        return Some("Your Epic sign-in has expired. Connect your account again.".into());
     }
     log.lines().rev().find_map(problem_in)
 }
@@ -78,5 +78,7 @@ mod tests {
             "Could not find \"x\""
         );
         assert!(explain("[cli] INFO: fine").is_none());
+        let offline = "[Core] ERROR: HTTP request for login failed: ConnectionError(MaxRetryError('x'))\n[cli] ERROR: Login failed, cannot continue!";
+        assert!(explain(offline).unwrap().starts_with("Couldn't reach Epic"));
     }
 }

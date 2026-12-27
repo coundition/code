@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import { useLibrary } from '../../composables/useLibrary'
+import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
 import { openGameMenu } from '../../lib/menus'
 import GameCard from './GameCard.vue'
@@ -8,6 +9,7 @@ import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem, refresh } = useLibrary()
 const { place, search, shown, layout, selected, select, activate } = useView()
+const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
 async function move(event: KeyboardEvent) {
@@ -32,7 +34,7 @@ async function move(event: KeyboardEvent) {
       <p v-else-if="refreshing">Getting your games. A large library can take a minute the first time.</p>
       <template v-else>
         <p>{{ problem ?? 'No games yet. Get a game in one of your connected stores, then refresh.' }}</p>
-        <button class="btn" @click="refresh">{{ problem ? 'Try again' : 'Refresh' }}</button>
+        <button v-if="online" class="btn" @click="refresh">{{ problem ? 'Try again' : 'Refresh' }}</button>
       </template>
     </div>
     <GameTable v-else-if="layout === 'table'" />

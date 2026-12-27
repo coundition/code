@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useDownloads } from '../../composables/useDownloads'
 import { useInstallSizes } from '../../composables/useInstallSizes'
+import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
@@ -15,6 +16,7 @@ const emit = defineEmits<{ close: [] }>()
 const { install } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { fail } = useNotice()
+const { online } = useNetwork()
 const folder = ref('')
 const free = ref<number | null>(null)
 const size = computed(() => sizes.value[props.game.id])
@@ -63,9 +65,11 @@ onMounted(() => {
     </dl>
     <p v-if="tooSmall" class="bad">There isn't enough space here. Free some up or choose another folder.</p>
 
+    <p v-if="!online" class="bad">You're offline. You can install this game when the connection is back.</p>
+
     <template #footer>
       <button class="btn" @click="emit('close')">Cancel</button>
-      <button class="btn main" :disabled="!folder || tooSmall" @click="start">Install</button>
+      <button class="btn main" :disabled="!folder || tooSmall || !online" @click="start">Install</button>
     </template>
   </ModalShell>
 </template>

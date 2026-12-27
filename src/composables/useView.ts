@@ -3,6 +3,8 @@ import type { Game, Store } from '../types/game'
 import { storeNames } from '../lib/stores'
 import { useDownloads } from './useDownloads'
 import { useLibrary } from './useLibrary'
+import { useNetwork } from './useNetwork'
+import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
 
 export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | 'settings' | Store
@@ -10,7 +12,9 @@ export type Sort = 'name' | 'played' | 'size'
 export type Layout = 'covers' | 'table'
 
 const { games, installed, updates, find } = useLibrary()
-const { downloads, resume } = useDownloads()
+const { downloads, waiting, resume } = useDownloads()
+const { online } = useNetwork()
+const { say } = useNotice()
 const { sessions, play } = useSessions()
 
 const place = ref<Place>('all')
@@ -63,8 +67,10 @@ function showGame(game: Game) {
 
 function activate(game: Game) {
   select(game)
-  if (downloads.value[game.id]?.state === 'paused') return resume(game.id)
-  if (sessions.value[game.id] || downloads.value[game.id]) return
+  const paused = downloads.value[game.id]?.state === 'paused' && !waiting.value.includes(game.id)
+  if (sessions.value[game.id] || (downloads.value[game.id] && !paused)) return
+  if (!online.value && (paused || !(game.installed || game.needs_launcher))) return say("You're offline. Try again when the connection is back.")
+  if (paused) return resume(game.id)
   if (game.installed) play(game.id)
   else if (!game.needs_launcher) dialog.value = 'install'
 }

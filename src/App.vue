@@ -6,6 +6,7 @@ import ConnectorsPage from './components/connectors/ConnectorsPage.vue'
 import WelcomePage from './components/connectors/WelcomePage.vue'
 import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
+import OfflineBadge from './components/layout/OfflineBadge.vue'
 import SideBar from './components/layout/SideBar.vue'
 import TopBar from './components/layout/TopBar.vue'
 import WindowControls from './components/layout/WindowControls.vue'
@@ -14,6 +15,7 @@ import LibraryPage from './components/library/LibraryPage.vue'
 import SettingsPage from './components/settings/SettingsPage.vue'
 import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
+import { useNetwork } from './composables/useNetwork'
 import { useNotice } from './composables/useNotice'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
@@ -29,6 +31,7 @@ onUnmounted(() => stops.forEach((stop) => stop()))
 
 onMounted(async () => {
   addEventListener('keydown', onShortcut)
+  useNetwork().start()
   try {
     const { settings, load } = useSettings()
     await load()
@@ -55,7 +58,7 @@ onMounted(async () => {
       <GameDetail v-if="selected && isList" :game="selected" />
     </template>
     <main v-else>
-      <header class="bare" data-tauri-drag-region><WindowControls /></header>
+      <header class="bare" data-tauri-drag-region><OfflineBadge /><WindowControls /></header>
       <WelcomePage v-if="ready" />
     </main>
     <InfoBar />
@@ -82,6 +85,7 @@ onMounted(async () => {
   flex: none;
   align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   height: 52px;
   padding: 0 10px;
 }

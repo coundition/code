@@ -11,7 +11,7 @@ import StoreIcon from '../ui/StoreIcon.vue'
 import Cover from './Cover.vue'
 
 const props = defineProps<{ game: Game; selected: boolean }>()
-const { downloads, leaving, percentOf } = useDownloads()
+const { downloads, leaving, waiting, percentOf } = useDownloads()
 const { sessions } = useSessions()
 const { stores, place } = useView()
 
@@ -20,6 +20,7 @@ const mixed = computed(() => stores.value.length > 1 && place.value !== props.ga
 const status = computed(() => {
   const download = downloads.value[props.game.id]
   if (download?.state === 'downloading' && !leaving.value[props.game.id]) return `${Math.floor(percentOf(props.game.id))}%`
+  if (waiting.value.includes(props.game.id)) return 'Waiting'
   if (download || sessions.value[props.game.id]) return statusOf(props.game)
   if (hasUpdate(props.game)) return 'Update'
   return props.game.installed ? 'Installed' : null

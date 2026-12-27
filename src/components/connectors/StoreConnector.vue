@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RefreshCw } from '@lucide/vue'
 import { useAccounts } from '../../composables/useAccounts'
+import { useNetwork } from '../../composables/useNetwork'
 import { hasUpdate, useLibrary } from '../../composables/useLibrary'
 import { useView } from '../../composables/useView'
 import { bytes, playTime } from '../../lib/format'
@@ -14,6 +15,7 @@ const props = defineProps<{ store: Connectable }>()
 const { accounts, signOut } = useAccounts()
 const { games, refreshing, refresh } = useLibrary()
 const { place } = useView()
+const { online } = useNetwork()
 const asking = ref(false)
 
 const own = computed(() => games.value.filter((game) => game.store === props.store))
@@ -46,7 +48,7 @@ function disconnect() {
     </dl>
     <footer>
       <button class="btn main" @click="place = store">Show games</button>
-      <button class="btn" :disabled="refreshing" @click="refresh">
+      <button class="btn" :disabled="refreshing || !online" @click="refresh">
         <RefreshCw :size="13" :class="{ spin: refreshing }" /> {{ refreshing ? 'Refreshing' : 'Refresh' }}
       </button>
       <button class="btn danger" @click="asking = true">Disconnect</button>

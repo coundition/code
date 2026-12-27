@@ -3,6 +3,7 @@ import { computed, type Component } from 'vue'
 import { Download, LoaderCircle, Pause, Play, Square } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useGameActions } from '../../composables/useGameActions'
+import { useNetwork } from '../../composables/useNetwork'
 import { useSessions } from '../../composables/useSessions'
 import { waitingFor } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
@@ -13,6 +14,7 @@ interface Action {
   icon: Component
   look?: string
   run?: () => void
+  download?: boolean
 }
 
 const props = defineProps<{ game: Game; bare?: boolean; progress?: boolean }>()
@@ -20,6 +22,7 @@ const { downloads, percentOf, pause, resume } = useDownloads()
 const { sessions, stop } = useSessions()
 const { removing } = useGameActions()
 const { activate } = useView()
+const { online } = useNetwork()
 
 const busy = (label: string): Action => ({ label, icon: LoaderCircle })
 
@@ -31,11 +34,11 @@ const action = computed<Action>(() => {
   if (session === 'starting') return busy('Starting')
   if (session) return { label: 'Stop', icon: Square, run: () => stop(game.id) }
   if (waiting) return busy(waiting)
-  if (download?.state === 'paused') return { label: 'Resume', icon: Play, look: 'main', run: () => resume(game.id) }
+  if (download?.state === 'paused') return { label: 'Resume', icon: Play, look: 'main', download: true, run: () => resume(game.id) }
   if (download) return { label: 'Pause', icon: Pause, run: () => pause(game.id) }
   if (removing.value === game.id) return busy('Uninstalling')
   if (game.installed) return { label: 'Play', icon: Play, look: 'play', run: () => activate(game) }
-  return { label: 'Install', icon: Download, look: 'main', run: () => activate(game) }
+  return { label: 'Install', icon: Download, look: 'main', download: true, run: () => activate(game) }
 })
 const percent = computed(() => (props.progress && action.value.label === 'Pause' ? Math.floor(percentOf(props.game.id)) : 0))
 const solid = computed(() => action.value.run && action.value.icon !== Download)
@@ -45,7 +48,7 @@ const solid = computed(() => action.value.run && action.value.icon !== Download)
   <button
     :class="[!bare && 'btn', !bare && action.look, { fill: percent }]"
     :style="{ '--done': `${percent}%` }"
-    :disabled="!action.run"
+    :disabled="!action.run || (action.download && !online)"
     :aria-label="`${action.label} ${game.title}`"
     @click="action.run?.()"
   >

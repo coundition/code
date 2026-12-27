@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useAbout } from '../../composables/useAbout'
 import { useDownloads } from '../../composables/useDownloads'
 import { useInstallSizes } from '../../composables/useInstallSizes'
+import { useNetwork } from '../../composables/useNetwork'
 import { statusOf } from '../../composables/useStatus'
 import { bytes, date, day, playTime } from '../../lib/format'
 import type { Game } from '../../types/game'
@@ -13,6 +14,7 @@ const props = defineProps<{ game: Game; full?: boolean }>()
 const { about } = useAbout()
 const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
+const { online } = useNetwork()
 const unknown = ref(false)
 const size = computed(() => sizes.value[props.game.id])
 const installable = computed(() => !props.game.installed && !props.game.needs_launcher)
@@ -23,7 +25,7 @@ const facts = computed(() => {
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
   if (installable.value && (size.value || idle.value)) {
-    const missing = unknown.value ? 'Unknown' : 'Checking'
+    const missing = unknown.value || !online.value ? 'Unknown' : 'Checking'
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
   }
   if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
@@ -36,7 +38,7 @@ const facts = computed(() => {
 })
 
 watch(
-  [() => props.game.id, idle],
+  [() => props.game.id, () => idle.value && online.value],
   ([id, wanted], _, onCleanup) => {
     unknown.value = false
     if (!wanted) return

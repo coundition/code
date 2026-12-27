@@ -3,7 +3,7 @@ import { useDownloads } from './useDownloads'
 import { hasUpdate } from './useLibrary'
 import { useSessions } from './useSessions'
 
-const { downloads, leaving, percentOf } = useDownloads()
+const { downloads, leaving, waiting, percentOf } = useDownloads()
 const { sessions } = useSessions()
 
 export function statusOf(game: Game): string {
@@ -12,6 +12,7 @@ export function statusOf(game: Game): string {
   if (session) return session === 'running' ? 'Running' : 'Starting'
   if (leaving.value[game.id]) return leaving.value[game.id]
   if (download?.state === 'downloading') return `Downloading ${Math.floor(percentOf(game.id))}%`
+  if (waiting.value.includes(game.id)) return 'Waiting for internet'
   if (download?.state === 'paused') return 'Paused'
   if (download) return download.state === 'queued' ? 'Waiting' : 'Getting ready'
   if (hasUpdate(game)) return 'Update available'
@@ -21,7 +22,7 @@ export function statusOf(game: Game): string {
 
 export function waitingFor(game: Game): string | null {
   const state = downloads.value[game.id]?.state
-  return leaving.value[game.id] || state === 'queued' || state === 'preparing' ? statusOf(game) : null
+  return leaving.value[game.id] || waiting.value.includes(game.id) || state === 'queued' || state === 'preparing' ? statusOf(game) : null
 }
 
 export const launcherOf = (game: Game) => game.needs_launcher?.replace(/^The /, 'the ')

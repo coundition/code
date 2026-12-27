@@ -9,7 +9,8 @@ use crate::settings::{self, Settings};
 use crate::sign_in;
 use crate::storage;
 use crate::stores::Store;
-use crate::{epic, gog};
+use crate::videos::Videos;
+use crate::{epic, gog, network};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -93,6 +94,16 @@ pub fn open_video(id: String) -> Answer<()> {
         return Err("This video can't be opened.".into());
     }
     xdg_open(format!("https://www.youtube.com/watch?v={id}"))
+}
+
+#[tauri::command]
+pub async fn video_page(videos: State<'_, Videos>, id: String) -> Answer<String> {
+    videos.page(&id).await
+}
+
+#[tauri::command]
+pub async fn is_online() -> bool {
+    network::is_online().await
 }
 
 #[tauri::command]

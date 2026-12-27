@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { LoaderCircle } from '@lucide/vue'
 import { useAccounts } from '../../composables/useAccounts'
+import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import type { Connectable } from '../../types/game'
@@ -9,6 +10,7 @@ import type { Connectable } from '../../types/game'
 const props = defineProps<{ store: Connectable }>()
 const { checking } = useAccounts()
 const { fail } = useNotice()
+const { online } = useNetwork()
 const byCode = ref(false)
 const code = ref('')
 
@@ -22,6 +24,8 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
 
 <template>
   <p v-if="checking[store]" class="row"><LoaderCircle class="spin" :size="16" /> Checking your account</p>
+
+  <p v-else-if="!online">You're offline. You can sign in when the connection is back.</p>
 
   <form v-else-if="byCode" @submit.prevent="submit">
     <label :for="`code-${store}`">
