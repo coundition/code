@@ -16,7 +16,7 @@ export type CoverSize = 'small' | 'medium' | 'large'
 export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, refreshing, refresh, find } = useLibrary()
-const { showUnplayable, cannotRun, visible } = useSupport()
+const { cannotRun, visible } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
 const { removing } = useGameActions()
 const { online } = useNetwork()
@@ -29,6 +29,7 @@ const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
 const reversed = ref(localStorage.getItem('reversed') === 'true')
 const coverSize = ref((localStorage.getItem('cover-size') as CoverSize | null) ?? 'medium')
 const filters = ref<Filter[]>([])
+const showUnplayable = ref(false)
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
 const dialog = ref<'install' | 'uninstall' | 'about' | null>(null)
@@ -37,7 +38,10 @@ watch(layout, (value) => localStorage.setItem('layout', value))
 watch(sort, (value) => localStorage.setItem('sort', value))
 watch(reversed, (value) => localStorage.setItem('reversed', String(value)))
 watch(coverSize, (value) => localStorage.setItem('cover-size', value))
-watch(place, clearFilters)
+watch(place, () => {
+  clearFilters()
+  showUnplayable.value = false
+})
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
   if (value && !isList.value) place.value = 'all'
@@ -67,6 +71,11 @@ const list = computed(() => {
 
 const opposite: Partial<Record<Filter, Filter>> = { installed: 'missing', missing: 'installed' }
 
+function open(next: Place) {
+  place.value = next
+  showUnplayable.value = false
+}
+
 function toggleFilter(filter: Filter) {
   filters.value = filters.value.includes(filter)
     ? filters.value.filter((other) => other !== filter)
@@ -87,11 +96,15 @@ function passes(game: Game) {
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
 
 const unplayable = computed(() => list.value.filter(cannotRun))
+watch(unplayable, (found) => {
+  if (!found.length) showUnplayable.value = false
+})
+
 const matches = (game: Game) => passes(game) && game.title.toLowerCase().includes(search.value.trim().toLowerCase())
 const hidesMatches = computed(() => !showUnplayable.value && unplayable.value.some(matches))
 
 const shown = computed(() => {
-  const found = list.value.filter((game) => (showUnplayable.value || !cannotRun(game)) && matches(game))
+  const found = list.value.filter((game) => cannotRun(game) === showUnplayable.value && matches(game))
   const way = reversed.value ? -1 : 1
   return found.sort((a, b) => {
     const byTitle = a.title.localeCompare(b.title)
@@ -110,7 +123,7 @@ function select(game: Game | null) {
 
 function showGame(game: Game) {
   select(game)
-  if (cannotRun(game)) showUnplayable.value = true
+  showUnplayable.value = false
   clearFilters()
   search.value = ''
   place.value = 'all'
@@ -128,6 +141,7 @@ function activate(game: Game) {
 
 export const useView = () => ({
   place,
+  open,
   isList,
   layout,
   coverSize,

@@ -16,7 +16,7 @@ const { filters, sort, reversed, layout, unplayable, showUnplayable } = useView(
       look="quiet"
       class="tool long"
       :icon="showUnplayable ? Eye : EyeOff"
-      :aria-label="`${showUnplayable ? 'Hide' : 'Show'} unsupported games, ${unplayable.length}`"
+      :aria-label="showUnplayable ? 'Back to your games' : `Show unsupported games, ${unplayable.length}`"
       :aria-current="showUnplayable || undefined"
       @click="showUnplayable = !showUnplayable"
     >

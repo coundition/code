@@ -10,7 +10,7 @@ import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, isList, search, listRefreshing, refreshList, selected, shown } = useView()
+const { place, isList, search, listRefreshing, refreshList, selected, shown, showUnplayable } = useView()
 const { online } = useNetwork()
 const titles = { all: 'All games', installed: 'Installed', updates: 'Updates', downloads: 'Downloads', connectors: 'Connectors', settings: 'Settings', ...storeNames }
 const title = computed(() => titles[place.value])
@@ -19,7 +19,7 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
 
 <template>
   <header data-tauri-drag-region>
-    <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
+    <h1>{{ showUnplayable ? 'Unsupported' : title }} <small v-if="isList">{{ shown.length }}</small></h1>
     <IconButton
       v-if="isList && online"
       :label="refreshLabel"

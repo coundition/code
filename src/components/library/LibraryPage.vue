@@ -34,7 +34,7 @@ async function move(event: KeyboardEvent) {
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
         <p>{{ search ? `The games that match "${search}" aren't supported.` : "These games aren't supported." }}</p>
-        <BaseButton @click="showUnplayable = true">Show anyway</BaseButton>
+        <BaseButton @click="showUnplayable = true">Show them</BaseButton>
       </template>
       <template v-else-if="filters.length">
         <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>

@@ -14,7 +14,7 @@ import SideItem from './SideItem.vue'
 const { downloads } = useDownloads()
 const { installed, updates, refreshing } = useLibrary()
 const { visible } = useSupport()
-const { place, stores } = useView()
+const { place, open, stores } = useView()
 
 const places = computed(() => [
   { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: visible.value.length },
@@ -28,11 +28,11 @@ const places = computed(() => [
   <aside>
     <div class="brand" data-tauri-drag-region><LogoMark /> <strong>Coundition</strong></div>
     <nav aria-label="Library">
-      <SideItem v-for="item in places" :key="item.id" :label="item.label" :icon="item.icon" :count="item.count" :current="place === item.id" @click="place = item.id" />
+      <SideItem v-for="item in places" :key="item.id" :label="item.label" :icon="item.icon" :count="item.count" :current="place === item.id" @click="open(item.id)" />
     </nav>
     <nav aria-label="Stores">
       <h2>Stores</h2>
-      <SideItem v-for="store in stores" :key="store.id" :label="store.name" :count="store.count" :current="place === store.id" @click="place = store.id">
+      <SideItem v-for="store in stores" :key="store.id" :label="store.name" :count="store.count" :current="place === store.id" @click="open(store.id)">
         <template #icon><StoreIcon :store="store.id" /></template>
         <template v-if="refreshing.includes(store.id)" #end><LoaderMark :size="13" role="img" aria-label="Refreshing" :aria-hidden="false" /></template>
       </SideItem>
