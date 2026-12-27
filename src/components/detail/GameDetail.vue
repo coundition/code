@@ -94,7 +94,7 @@ header > button {
   width: 32px;
   height: 32px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--dim);
 }
 
@@ -111,7 +111,7 @@ header > button:active {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   margin: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--round);
   background: var(--raised);
 }
 
@@ -151,14 +151,14 @@ h2 button:active {
 .store {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 4px;
   color: var(--dim);
 }
 
 .body {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 16px;
 }
 

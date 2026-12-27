@@ -50,6 +50,9 @@ p {
 }
 
 p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 </style>

@@ -21,11 +21,11 @@ onMounted(() => backend.playTools().then((found) => (tools.value = found)).catch
 </script>
 
 <template>
-  <SettingRow title="Proton" note="Runs Windows games on Linux. Automatic uses the latest UMU-Proton.">
+  <SettingRow title="Proton" note="Automatic uses the latest UMU-Proton.">
     <SelectButton :model-value="settings!.proton" label="Proton version" :choices="protons" @update:model-value="change({ proton: $event })" />
   </SettingRow>
   <template v-if="tools">
-    <SwitchRow title="Performance overlay" :note="tools.overlay ? 'FPS, temperatures, and load on top of the game.' : 'Install MangoHud to see FPS, temperatures, and load while you play.'" :model-value="settings!.overlay" :disabled="!tools.overlay" @update:model-value="change({ overlay: $event })" />
+    <SwitchRow title="Performance overlay" :note="tools.overlay ? undefined : 'Install MangoHud to see FPS, temperatures, and load while you play.'" :model-value="settings!.overlay" :disabled="!tools.overlay" @update:model-value="change({ overlay: $event })" />
     <SwitchRow title="GameMode" :note="tools.game_mode ? 'Your system puts the game first while it runs.' : 'Install GameMode to put the game first while it runs.'" :model-value="settings!.game_mode" :disabled="!tools.game_mode" @update:model-value="change({ game_mode: $event })" />
   </template>
   <p>Changes apply the next time you start a game.</p>

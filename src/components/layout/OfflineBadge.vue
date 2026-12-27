@@ -25,7 +25,7 @@ div {
 button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 26px;
   padding: 0 10px;
   border-radius: 13px;
@@ -35,10 +35,10 @@ button {
 }
 
 button:hover {
-  background: #36363a;
+  background: var(--raised-hover);
 }
 
 button:active {
-  background: #232326;
+  background: var(--raised-press);
 }
 </style>

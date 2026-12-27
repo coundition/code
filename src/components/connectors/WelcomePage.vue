@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { connectable } from '../../lib/stores'
 import LogoMark from '../ui/LogoMark.vue'
-import ConnectorCard from './ConnectorCard.vue'
 import SignIn from './SignIn.vue'
+import StoreRow from './StoreRow.vue'
 </script>
 
 <template>
@@ -10,10 +10,10 @@ import SignIn from './SignIn.vue'
     <div class="box">
       <LogoMark />
       <h1>Connect a store</h1>
-      <p>Sign in and your games show up here. You can add the other store later.</p>
-      <ConnectorCard v-for="store in connectable" :key="store" :store="store" note="Not connected">
+      <p>Sign in and your games show up here.</p>
+      <StoreRow v-for="store in connectable" :key="store" :store="store">
         <SignIn :store="store" />
-      </ConnectorCard>
+      </StoreRow>
     </div>
   </main>
 </template>
@@ -30,8 +30,8 @@ main {
 
 .box {
   display: grid;
-  gap: 14px;
-  width: 380px;
+  gap: 16px;
+  width: 420px;
 }
 
 .box > svg {
@@ -41,7 +41,6 @@ main {
 
 h1 {
   margin-bottom: -8px;
-  font-size: 17px;
 }
 
 p {

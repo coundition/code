@@ -26,9 +26,9 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
 <template>
   <p v-if="checking[store]" class="row"><LoaderMark :size="16" /> <LoadingText>Checking your account</LoadingText></p>
 
-  <p v-else-if="!online">You're offline. You can sign in once you're back online.</p>
+  <p v-else-if="!online" class="under">You're offline. You can sign in once you're back online.</p>
 
-  <form v-else-if="byCode" @submit.prevent="submit">
+  <form v-else-if="byCode" class="under" @submit.prevent="submit">
     <label :for="`code-${store}`">
       <template v-if="store === 'epic'">
         Sign in on the page that opened in your browser. You'll see a short text at the end. Copy the value after
@@ -52,15 +52,19 @@ const submit = () => backend.signInWithCode(props.store, code.value.replace(/^"|
   </form>
 
   <div v-else class="row">
-    <button class="btn main" @click="backend.signIn(store).catch(fail)">Sign in</button>
+    <button class="btn" @click="backend.signIn(store).catch(fail)">Sign in</button>
     <button class="btn" @click="useBrowser">Use my browser</button>
   </div>
 </template>
 
 <style scoped>
+.under {
+  flex-basis: 100%;
+}
+
 form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 p,

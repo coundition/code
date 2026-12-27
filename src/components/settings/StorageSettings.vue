@@ -13,10 +13,10 @@ const { say, fail } = useNotice()
 const { settings } = useSettings()
 const usage = ref<Usage | null>(null)
 
-const kinds: { title: string; size: keyof Usage; note: string }[] = [
+const kinds: { title: string; size: keyof Usage; note?: string }[] = [
   { title: 'Proton data', size: 'prefixes', note: 'Windows files your games need, sometimes with your saves.' },
-  { title: 'Library data', size: 'library', note: 'Your game list, sign-ins, and install records.' },
-  { title: 'Logs', size: 'logs', note: 'Handy when a game or a download fails.' },
+  { title: 'Library data', size: 'library' },
+  { title: 'Logs', size: 'logs' },
 ]
 
 const measure = () => backend.storageUsage().then((found) => (usage.value = found)).catch(fail)

@@ -25,7 +25,7 @@ const line = computed(() => {
 </script>
 
 <template>
-  <div v-if="game && download" class="status">
+  <div v-if="game && download && place !== 'downloads'" class="status">
     <button class="open" :aria-label="`Show downloads, ${game.title}`" @click="place = 'downloads'">
       <Cover small :game="game" />
       <span class="text">
@@ -45,13 +45,13 @@ const line = computed(() => {
   align-items: center;
   overflow: hidden;
   padding: 4px 6px 7px 4px;
-  border-radius: 6px;
+  border-radius: var(--round);
   background: var(--raised);
 }
 
 button {
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--small);
 }
 
 button:enabled:hover {
@@ -66,7 +66,7 @@ button:enabled:active {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
   padding: 4px;
   text-align: left;

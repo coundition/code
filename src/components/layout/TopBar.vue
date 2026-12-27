@@ -68,7 +68,7 @@ h1 {
   min-width: 80px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 5px;
+  border-radius: var(--round);
   background: var(--side);
   color: var(--dim);
   cursor: text !important;
@@ -79,7 +79,7 @@ h1 {
 }
 
 .find:focus-within {
-  box-shadow: 0 0 0 2px #77777e;
+  box-shadow: 0 0 0 2px var(--faint);
 }
 
 input {
@@ -103,7 +103,7 @@ input::placeholder {
   height: 20px;
   margin-right: -4px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--small);
 }
 
 .find button:hover {
@@ -122,7 +122,7 @@ input::placeholder {
   width: 32px;
   height: 32px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--dim);
 }
 

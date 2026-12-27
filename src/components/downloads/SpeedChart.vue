@@ -37,10 +37,7 @@ function hover(event: PointerEvent) {
     <div class="plot" @pointermove="hover" @pointerleave="hovered = null">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download speed over time">
         <path class="grid" d="M0 0H100M0 50H100M0 100H100" />
-        <template v-if="samples.length > 1">
-          <polygon :points="`${x(0)},100 ${line} 100,100`" />
-          <polyline :points="line" />
-        </template>
+        <polyline v-if="samples.length > 1" :points="line" />
       </svg>
       <template v-if="point && hovered !== null">
         <i class="cross" :style="{ left: `${x(hovered)}%` }" />
@@ -60,7 +57,7 @@ function hover(event: PointerEvent) {
 figure {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 12px;
+  gap: 8px 12px;
   margin: 0;
   color: var(--dim);
   font-size: 12px;
@@ -101,11 +98,6 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
-polygon {
-  fill: var(--load);
-  opacity: 0.16;
-}
-
 polyline {
   fill: none;
   stroke: var(--load);
@@ -138,7 +130,7 @@ p {
   display: grid;
   margin-left: 10px;
   padding: 7px 10px;
-  border-radius: 5px;
+  border-radius: var(--round);
   background: var(--raised);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   white-space: nowrap;

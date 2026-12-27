@@ -14,27 +14,27 @@ button {
   height: 22px;
   padding: 3px;
   border-radius: 11px;
-  background: #46464b;
+  background: #4a4841;
 }
 
 button:hover {
-  background: #55555b;
+  background: #59564e;
 }
 
 button:active {
-  background: #3b3b3f;
+  background: var(--over);
 }
 
 button[aria-checked='true'] {
-  background: #e4e4e6;
+  background: var(--light);
 }
 
 button[aria-checked='true']:hover {
-  background: #fff;
+  background: var(--light-hover);
 }
 
 button[aria-checked='true']:active {
-  background: #c4c4c8;
+  background: var(--light-press);
 }
 
 button:disabled {

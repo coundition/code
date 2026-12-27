@@ -31,10 +31,10 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 5px;
+  border-radius: var(--round);
   white-space: nowrap;
 }
 

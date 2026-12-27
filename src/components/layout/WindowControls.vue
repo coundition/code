@@ -25,7 +25,7 @@ button {
   width: 32px;
   height: 32px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--dim);
 }
 
@@ -39,11 +39,11 @@ button:active {
 }
 
 .close:hover {
-  background: #b83a30;
+  background: var(--danger);
   color: #fff;
 }
 
 .close:active {
-  background: #8f2d25;
+  background: var(--danger-press);
 }
 </style>

@@ -1,20 +1,32 @@
 :root {
   color-scheme: dark;
-  --bg: #161617;
-  --side: #1d1d1f;
-  --raised: #2a2a2d;
-  --line: #2b2b2e;
-  --hover: #ffffff0f;
-  --press: #ffffff08;
-  --on: #ffffff1a;
-  --fg: #ededee;
-  --dim: #a0a0a6;
+  --bg: #171614;
+  --side: #1e1d1a;
+  --raised: #2b2a26;
+  --raised-hover: #38362f;
+  --raised-press: #242320;
+  --line: #2d2b27;
+  --over: #3c3a34;
+  --faint: #7f7b72;
+  --hover: #f6f3ea0f;
+  --press: #f6f3ea08;
+  --on: #f6f3ea1a;
+  --fg: #efede6;
+  --dim: #a6a299;
+  --light: #e6e3da;
+  --light-hover: #f6f3ea;
+  --light-press: #c7c4bb;
   --play: #2c7a4b;
   --play-hover: #34905a;
   --play-press: #24663e;
   --load: #3987e5;
   --live: #5fc588;
   --bad: #f08a80;
+  --danger: #a8352b;
+  --danger-press: #862a22;
+  --small: 3px;
+  --round: 5px;
+  --large: 8px;
 }
 
 * {
@@ -49,6 +61,10 @@ h2 {
   font-weight: 600;
 }
 
+h1 {
+  font-size: 17px;
+}
+
 button,
 input,
 select {
@@ -74,7 +90,7 @@ tbody tr {
 }
 
 .keys :focus-visible {
-  outline: 2px solid #8f8f97;
+  outline: 2px solid var(--faint);
   outline-offset: -2px;
 }
 
@@ -86,7 +102,7 @@ tbody tr {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 10px;
-  background: #ffffff2b padding-box;
+  background: #f6f3ea2b padding-box;
 }
 
 .btn {
@@ -94,34 +110,34 @@ tbody tr {
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   height: 32px;
   padding: 0 13px;
-  border-radius: 5px;
+  border-radius: var(--round);
   background: var(--raised);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .btn:hover {
-  background: #36363a;
+  background: var(--raised-hover);
 }
 
 .btn:active {
-  background: #232326;
+  background: var(--raised-press);
 }
 
 .btn.main {
-  background: #e4e4e6;
-  color: #161617;
+  background: var(--light);
+  color: var(--bg);
 }
 
 .btn.main:hover {
-  background: #fff;
+  background: var(--light-hover);
 }
 
 .btn.main:active {
-  background: #c4c4c8;
+  background: var(--light-press);
 }
 
 .btn.play {
@@ -142,12 +158,12 @@ tbody tr {
 }
 
 .btn.danger:hover {
-  background: #a8352b;
+  background: var(--danger);
   color: #fff;
 }
 
 .btn.danger:active {
-  background: #862a22;
+  background: var(--danger-press);
 }
 
 .btn.icon {
@@ -165,7 +181,7 @@ tbody tr {
   height: 32px;
   padding: 0 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--round);
   outline: 0;
   background: var(--raised);
   user-select: text;
@@ -176,11 +192,11 @@ tbody tr {
 }
 
 .input:hover {
-  background: #313135;
+  background: var(--raised-hover);
 }
 
 .input:focus {
-  box-shadow: 0 0 0 2px #77777e;
+  box-shadow: 0 0 0 2px var(--faint);
 }
 
 .row {

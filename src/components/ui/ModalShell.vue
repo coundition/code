@@ -22,7 +22,7 @@ dialog {
   width: 420px;
   padding: 20px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--large);
   background: var(--side);
   color: var(--fg);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);

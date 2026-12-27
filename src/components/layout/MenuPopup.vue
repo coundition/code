@@ -66,7 +66,7 @@ function step(by: number) {
   position: absolute;
   min-width: 220px;
   padding: 5px;
-  border-radius: 7px;
+  border-radius: var(--large);
   outline: 0;
   background: var(--raised);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
@@ -76,11 +76,11 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   height: 30px;
   padding: 0 10px;
-  border-radius: 4px;
+  border-radius: var(--small);
   text-align: left;
 }
 
@@ -122,6 +122,6 @@ small {
 hr {
   margin: 5px 10px;
   border: 0;
-  border-top: 1px solid #3d3d41;
+  border-top: 1px solid var(--over);
 }
 </style>

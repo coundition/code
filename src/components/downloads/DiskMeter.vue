@@ -46,7 +46,7 @@ watch(
   gap: 2px;
   overflow: hidden;
   height: 8px;
-  border-radius: 3px;
+  border-radius: var(--small);
   background: var(--raised);
 }
 
@@ -55,7 +55,7 @@ watch(
 }
 
 .other {
-  background: #66666d;
+  background: var(--faint);
 }
 
 p {
@@ -72,7 +72,7 @@ b {
   width: 8px;
   height: 8px;
   margin-right: 4px;
-  border-radius: 2px;
+  border-radius: var(--small);
 }
 
 .free {

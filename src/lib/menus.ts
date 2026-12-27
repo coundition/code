@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, Download, FileText, FolderCog, FolderOpen, FunnelX, LayoutGrid, List, Pause, Play, RefreshCw, Search, Square, Trash2, X } from '@lucide/vue'
+import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, CircleArrowUp, Download, FileText, FolderCog, FolderOpen, FunnelX, LayoutGrid, List, Pause, Play, RefreshCw, Search, Square, Trash2, X } from '@lucide/vue'
 import { useAccounts } from '../composables/useAccounts'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
@@ -51,7 +51,7 @@ function mainEntries(game: Game): MenuEntry[] {
   }
   if (actions.removing.value.includes(game.id)) return [{ label: 'Uninstalling', icon: Trash2, run: () => {}, disabled: true }]
   const entries: MenuEntry[] = [{ label: 'Play', icon: Play, run: () => view.activate(game), keys }]
-  if (hasUpdate(game)) entries.push({ label: 'Update', icon: RefreshCw, run: () => actions.update(game), disabled: !online.value })
+  if (hasUpdate(game)) entries.push({ label: 'Update', icon: CircleArrowUp, run: () => actions.update(game), disabled: !online.value })
   return entries
 }
 

@@ -68,7 +68,7 @@ watch(
 dl {
   display: grid;
   grid-template-columns: 84px 1fr;
-  gap: 6px 12px;
+  gap: 8px 12px;
   margin: 2px 0;
 }
 

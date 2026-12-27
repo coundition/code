@@ -49,7 +49,7 @@ onMounted(async () => {
 }
 
 .app {
-  gap: 10px;
+  gap: 8px;
   min-height: 32px;
 }
 

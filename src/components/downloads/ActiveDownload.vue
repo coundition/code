@@ -27,17 +27,6 @@ const stalled = computed(() => {
 })
 const job = computed(() => jobs.value[props.game.id])
 const art = computed(() => props.game.hero ?? props.game.cover)
-const stats = computed<[string, string][]>(() => {
-  if (!progress.value) return []
-  const { bytes_per_second, disk_per_second, parts_done, parts } = progress.value
-  const list: [string, string][] = [
-    ['Download', `${bytes(bytes_per_second)}/s`],
-    ['Peak', `${bytes(Math.max(...samples.value.map((sample) => sample.network)))}/s`],
-    ['Disk write', `${bytes(disk_per_second)}/s`],
-  ]
-  if (parts) list.push([props.game.store === 'gog' ? 'Files done' : 'Parts done', `${parts_done.toLocaleString('en')} of ${parts.toLocaleString('en')}`])
-  return list
-})
 </script>
 
 <template>
@@ -57,19 +46,11 @@ const stats = computed<[string, string][]>(() => {
     <div class="numbers">
       <strong>{{ Math.floor(percentOf(game.id)) }}%</strong>
       <span v-if="job?.size">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
-      <span v-if="progress && !stalled" class="left">{{ timeLeft(progress.eta_seconds) }}</span>
+      <span v-if="progress && !stalled" class="left">{{ bytes(progress.bytes_per_second) }}/s, {{ timeLeft(progress.eta_seconds) }}</span>
     </div>
     <div class="bar"><i :style="{ width: `${percentOf(game.id)}%` }" /></div>
 
-    <template v-if="progress">
-      <SpeedChart :samples="samples" />
-      <dl>
-        <div v-for="[label, value] in stats" :key="label">
-          <dt>{{ label }}</dt>
-          <dd>{{ value }}</dd>
-        </div>
-      </dl>
-    </template>
+    <SpeedChart v-if="progress" :samples="samples" />
   </article>
 </template>
 
@@ -78,7 +59,7 @@ article {
   display: grid;
   gap: 16px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--large);
   background: var(--side);
 }
 
@@ -92,7 +73,7 @@ img {
   width: 128px;
   aspect-ratio: 16 / 9;
   margin-right: 8px;
-  border-radius: 5px;
+  border-radius: var(--round);
   object-fit: cover;
 }
 
@@ -118,8 +99,7 @@ img {
 
 .name:active,
 p,
-.numbers span,
-dt {
+.numbers span {
   color: var(--dim);
 }
 
@@ -132,9 +112,8 @@ dt {
 }
 
 .numbers strong {
-  font-size: 26px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.1;
 }
 
 .left {
@@ -145,35 +124,14 @@ dt {
   overflow: hidden;
   height: 6px;
   margin-bottom: 8px;
-  border-radius: 3px;
+  border-radius: var(--small);
   background: var(--raised);
 }
 
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--small);
   background: var(--load);
-}
-
-dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-dt {
-  font-size: 12px;
-}
-
-dd {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 </style>

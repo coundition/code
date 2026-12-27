@@ -36,8 +36,8 @@ watch(tip, async (value) => {
   margin: 0;
   padding: 5px 9px;
   border: 0;
-  border-radius: 5px;
-  background: #3a3a3e;
+  border-radius: var(--round);
+  background: var(--over);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   color: var(--fg);
   font-size: 12px;

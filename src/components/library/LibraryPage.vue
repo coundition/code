@@ -84,7 +84,7 @@ async function move(event: KeyboardEvent) {
 .loading {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .empty {

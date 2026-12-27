@@ -26,9 +26,9 @@ const { notice, dismiss } = useNotice()
 .note {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 6px 6px 6px 14px;
-  border-radius: 7px;
+  border-radius: var(--large);
   background: var(--raised);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
 }

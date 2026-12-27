@@ -29,14 +29,14 @@ const missing = computed(() => (downloads.value[props.game.id] && !props.small ?
   display: block;
   overflow: hidden;
   aspect-ratio: 3 / 4;
-  border-radius: 4px;
+  border-radius: var(--small);
   background: var(--raised);
 }
 
 .small {
   flex: none;
   width: 33px;
-  border-radius: 3px;
+  border-radius: var(--small);
 }
 
 img {
@@ -59,7 +59,7 @@ img {
 .missing {
   position: absolute;
   inset: 0 0 auto;
-  background: #161617a6;
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
   backdrop-filter: grayscale(1);
 }
 </style>

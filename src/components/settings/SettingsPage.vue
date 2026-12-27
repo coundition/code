@@ -46,7 +46,7 @@ nav {
 button {
   height: 32px;
   padding: 0 11px;
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--dim);
 }
 
@@ -73,7 +73,7 @@ button:active {
 
 .page > div {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   max-width: 640px;
 }
 </style>

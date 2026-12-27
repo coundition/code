@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLine } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
-import { useView } from '../../composables/useView'
 import { bytes, day } from '../../lib/format'
-import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
@@ -17,7 +14,6 @@ import GameRow from './GameRow.vue'
 
 const { downloads, waiting, finished, jobs, activeId, percentOf } = useDownloads()
 const { find, installed } = useLibrary()
-const { place } = useView()
 const { sessions } = useSessions()
 
 const gamesOf = (ids: string[]) => ids.map(find).filter((game): game is Game => !!game)
@@ -55,14 +51,7 @@ const groups = computed(() =>
   <div class="page">
     <div class="column">
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
-      <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
-        <ArrowDownToLine :size="20" />
-        <div>
-          <h2>Nothing is downloading</h2>
-          <p>Install a game and you can follow it here.</p>
-        </div>
-        <button class="btn" @click="place = 'all'">Browse games</button>
-      </div>
+      <p v-else-if="!queued.length && !paused.length && !offline.length" class="none">Nothing is downloading.</p>
 
       <section v-for="group in groups" :key="group.title">
         <h2>{{ group.title }}</h2>
@@ -78,7 +67,6 @@ const groups = computed(() =>
       <DiskMeter />
       <GameRow v-for="game in bySize" :key="game.id" :game="game" :note="playedNote(game)">
         <b>{{ bytes(game.installed!.size) }}</b>
-        <button class="btn" @click="openGameMenu(game, $event)">Manage</button>
       </GameRow>
     </section>
   </div>
@@ -90,7 +78,7 @@ const groups = computed(() =>
   flex: 1;
   align-content: start;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+  gap: 24px;
   min-height: 0;
   overflow-y: scroll;
   padding: 4px 10px 28px 20px;
@@ -99,20 +87,20 @@ const groups = computed(() =>
 .column {
   display: grid;
   align-content: start;
-  gap: 28px;
+  gap: 24px;
   min-width: 0;
 }
 
 @media (min-width: 1300px) {
   .page {
     grid-template-columns: minmax(0, 1fr) 400px;
-    gap: 20px;
+    gap: 24px;
   }
 
   .storage {
     align-self: start;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: var(--large);
     background: var(--side);
   }
 }
@@ -122,29 +110,10 @@ h2 {
 }
 
 .none {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 8px;
-  background: var(--side);
-}
-
-.none h2 {
-  margin: 0;
-}
-
-.none div {
-  flex: 1;
-}
-
-.none p,
-.none svg {
   color: var(--dim);
 }
 
 b {
-  margin-right: 8px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }

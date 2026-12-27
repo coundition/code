@@ -87,7 +87,7 @@ function step(by: number) {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border-radius: var(--round);
   background: var(--bg) center / contain no-repeat;
 }
 
@@ -112,15 +112,15 @@ img {
   height: 36px;
   padding: 0;
   border-radius: 50%;
-  background: #161617b3;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 
 .turn:hover {
-  background: #36363a;
+  background: var(--raised-hover);
 }
 
 .turn:active {
-  background: #232326;
+  background: var(--raised-press);
 }
 
 .next {
@@ -131,7 +131,7 @@ img {
 .small {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 
 iframe {
@@ -146,7 +146,7 @@ iframe {
   overflow: hidden;
   aspect-ratio: 16 / 9;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--small);
   background: var(--raised);
 }
 

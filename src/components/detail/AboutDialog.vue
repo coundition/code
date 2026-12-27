@@ -88,7 +88,7 @@ h2 {
 header span {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 2px;
   color: var(--dim);
 }
@@ -106,7 +106,7 @@ header > button {
   width: 32px;
   height: 32px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: var(--round);
   color: var(--dim);
 }
 
@@ -143,7 +143,7 @@ aside {
 
 article {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   max-width: 70ch;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -158,7 +158,7 @@ h3 {
 }
 
 article p {
-  color: #c9c9ce;
+  color: var(--fg);
 }
 
 .item {
@@ -170,7 +170,7 @@ article p {
 .note {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--dim);
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLine, HardDrive, LayoutGrid, Plug, RefreshCw, Settings } from '@lucide/vue'
+import { ArrowDownToLine, CircleArrowUp, HardDrive, LayoutGrid, Plug, Settings } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useView } from '../../composables/useView'
@@ -16,7 +16,7 @@ const { place, stores } = useView()
 const places = computed(() => [
   { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: games.value.length },
   { id: 'installed' as const, label: 'Installed', icon: HardDrive, count: installed.value.length || '' },
-  { id: 'updates' as const, label: 'Updates', icon: RefreshCw, count: updates.value.length || '' },
+  { id: 'updates' as const, label: 'Updates', icon: CircleArrowUp, count: updates.value.length || '' },
   { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: Object.keys(downloads.value).length || '' },
 ])
 </script>
@@ -59,7 +59,7 @@ aside {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   width: 208px;
   padding: 0 8px 8px;
   background: var(--side);
@@ -68,9 +68,9 @@ aside {
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   height: 52px;
-  margin-bottom: -16px;
+  margin-bottom: -20px;
   padding: 0 10px;
 }
 
@@ -88,7 +88,7 @@ strong {
 
 nav {
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 
 h2 {
@@ -101,10 +101,10 @@ h2 {
 button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 5px;
+  border-radius: var(--round);
   text-align: left;
 }
 

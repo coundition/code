@@ -42,7 +42,7 @@ function move(event: KeyboardEvent, step: number) {
       >
         <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}</span></td>
         <td><span class="cell"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span></td>
-        <td :class="{ live: game.installed }">{{ statusOf(game) }}</td>
+        <td :class="{ live: game.installed }">{{ statusOf(game) === 'Not installed' ? '' : statusOf(game) }}</td>
         <td class="number">{{ game.installed ? bytes(game.installed.size) : '' }}</td>
       </tr>
     </tbody>
@@ -103,7 +103,7 @@ tbody tr.on {
 .cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cell :deep(.cover) {
