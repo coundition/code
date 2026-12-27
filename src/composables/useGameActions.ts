@@ -28,8 +28,18 @@ async function uninstall(game: Game) {
   }
 }
 
+async function setShortcut(game: Game, wanted: boolean) {
+  try {
+    await backend.setShortcut(game.id, wanted)
+    await reload()
+    say(wanted ? `Shortcut added for ${game.title}` : `Shortcut removed for ${game.title}`)
+  } catch (error) {
+    fail(error)
+  }
+}
+
 const openFolder = (game: Game) => backend.openFolder(game.id).catch(fail)
 const openPrefix = (game: Game) => backend.openPrefix(game.id).catch(fail)
 const openLog = (game: Game) => backend.openLog(game.id).catch(fail)
 
-export const useGameActions = () => ({ removing, update, uninstall, openFolder, openPrefix, openLog })
+export const useGameActions = () => ({ removing, update, uninstall, setShortcut, openFolder, openPrefix, openLog })

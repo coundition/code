@@ -1,5 +1,6 @@
 use crate::history::{self, Played};
 use crate::paths::{write_file, Paths};
+use crate::shortcuts::Shortcuts;
 use crate::stores::Store;
 use crate::{epic, gog};
 use serde::{Deserialize, Serialize};
@@ -26,6 +27,8 @@ pub struct Installed {
     pub version: String,
     #[serde(default)]
     pub outdated: bool,
+    #[serde(default)]
+    pub shortcut: bool,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -61,8 +64,12 @@ pub fn cached(paths: &Paths) -> Vec<Game> {
     gog::library::mark_installed(&mut gog_games, &gog::library::installed(paths));
     let history = history::load(paths);
     let mut games = [epic_games, gog_games].concat();
+    let shortcuts = Shortcuts::find();
     for game in &mut games {
         game.played = history.get(&game.id).cloned();
+        if let Some(installed) = &mut game.installed {
+            installed.shortcut = shortcuts.as_ref().is_some_and(|shortcuts| shortcuts.exists(game.store, &game.id));
+        }
     }
     games
 }

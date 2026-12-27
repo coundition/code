@@ -45,6 +45,7 @@ pub fn mark_installed(games: &mut [Game], installed: &Value) {
                 size: entry["install_size"].as_u64().unwrap_or(0),
                 outdated: game.latest_version.as_ref().is_some_and(|latest| *latest != version),
                 version,
+                shortcut: false,
             }
         });
     }

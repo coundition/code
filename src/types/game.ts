@@ -7,6 +7,7 @@ export interface Installed {
   size: number
   version: string
   outdated: boolean
+  shortcut: boolean
 }
 
 export interface Game {

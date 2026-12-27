@@ -58,6 +58,7 @@ pub fn mark_installed(games: &mut [Game], records: &Records) {
             size: record.size,
             version: record.version.clone(),
             outdated: game.latest_version.as_ref().is_some_and(|latest| *latest != record.build),
+            shortcut: false,
         });
     }
 }

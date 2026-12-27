@@ -48,7 +48,7 @@ pub fn run() {
             background::add_tray(app.handle())?;
             launch::open(app.handle(), &std::env::args().collect::<Vec<_>>());
             let app = app.handle().clone();
-            tauri::async_runtime::spawn_blocking(move || shortcuts::update(&app.state::<Paths>()));
+            tauri::async_runtime::spawn_blocking(move || shortcuts::correct(&app.state::<Paths>()));
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -99,6 +99,7 @@ pub fn run() {
             commands::quit,
             commands::set_tray_games,
             commands::wanted_game,
+            commands::set_shortcut,
         ])
         .build(tauri::generate_context!())
         .expect("Coundition couldn't start")

@@ -9,6 +9,7 @@ import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
 import type { Game } from '../../types/game'
 import ModalShell from '../ui/ModalShell.vue'
+import ToggleSwitch from '../ui/ToggleSwitch.vue'
 
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
@@ -20,6 +21,7 @@ const { online } = useNetwork()
 const folder = ref('')
 const free = ref<number | null>(null)
 const size = computed(() => sizes.value[props.game.id])
+const shortcut = ref(localStorage.getItem('shortcut') !== 'false')
 const problem = ref<string | null>(null)
 const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk > free.value)
 
@@ -34,7 +36,8 @@ async function choose() {
 }
 
 function start() {
-  install(props.game.id, folder.value)
+  localStorage.setItem('shortcut', String(shortcut.value))
+  install(props.game.id, folder.value, shortcut.value)
   emit('close')
 }
 
@@ -46,7 +49,7 @@ onMounted(() => {
 
 <template>
   <ModalShell :title="`Install ${game.title}`" @close="emit('close')">
-    <div class="folder">
+    <div class="row">
       <div>
         <small>Folder</small>
         <span>{{ folder }}</span>
@@ -63,6 +66,13 @@ onMounted(() => {
       <dt>Free in this folder</dt>
       <dd :class="{ bad: tooSmall }">{{ free === null ? 'Unknown' : bytes(free) }}</dd>
     </dl>
+    <div class="row">
+      <div>
+        <span>Add a shortcut</span>
+        <small>On your desktop and in the app menu</small>
+      </div>
+      <ToggleSwitch v-model="shortcut" label="Add a shortcut" />
+    </div>
     <p v-if="tooSmall" class="bad">Not enough space here. Free some up or choose another folder.</p>
 
     <p v-if="!online" class="bad">You're offline. You can install this game once you're back online.</p>
@@ -75,19 +85,19 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.folder {
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.folder div {
+.row div {
   display: grid;
   min-width: 0;
 }
 
-.folder span {
+.row span {
   overflow-wrap: anywhere;
 }
 

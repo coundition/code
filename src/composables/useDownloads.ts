@@ -7,6 +7,7 @@ import { useNotice } from './useNotice'
 
 interface Job {
   folder: string
+  shortcut?: boolean
   size: number
   done: number
 }
@@ -98,6 +99,7 @@ async function onUpdate(update: DownloadUpdate) {
   delete leaving.value[id]
   const title = library.find(id)?.title ?? 'The game'
   if (state === 'done') {
+    if (jobs.value[id]?.shortcut) await backend.setShortcut(id, true).catch(fail)
     await library.reload()
     forget(id)
     finished.value = [id, ...finished.value.filter((other) => other !== id)]
@@ -122,9 +124,9 @@ async function start() {
   return stop
 }
 
-async function install(id: string, folder: string) {
+async function install(id: string, folder: string, shortcut = false) {
   const before = jobs.value[id]
-  jobs.value[id] = { folder, size: before?.size ?? 0, done: before?.done ?? 0 }
+  jobs.value[id] = { folder, shortcut, size: before?.size ?? 0, done: before?.done ?? 0 }
   try {
     await backend.install(id, folder)
   } catch (error) {
@@ -133,7 +135,7 @@ async function install(id: string, folder: string) {
   }
 }
 
-const resume = (id: string) => install(id, jobs.value[id].folder)
+const resume = (id: string) => install(id, jobs.value[id].folder, jobs.value[id].shortcut)
 
 function leave(id: string, how: 'Pausing' | 'Stopping') {
   leaving.value[id] = how

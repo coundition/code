@@ -35,6 +35,7 @@ export const backend = {
   openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
   quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
+  setShortcut: (id: string, wanted: boolean) => invoke<void>('set_shortcut', { id, wanted }),
   wantedGame: () => invoke<string | null>('wanted_game'),
   setTrayGames: (games: TrayGame[] | null) => invoke<void>('set_tray_games', { games }),
 }

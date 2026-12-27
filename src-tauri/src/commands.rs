@@ -8,7 +8,7 @@ use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
 use crate::runner::{self, Session, Sessions};
 use crate::settings::{self, Settings};
-use crate::shortcuts::{self, Shortcuts};
+use crate::shortcuts::Shortcuts;
 use crate::sign_in;
 use crate::storage;
 use crate::stores::Store;
@@ -231,9 +231,6 @@ async fn work(app: AppHandle) {
     let list = app.state::<Downloads>();
     while let Some(job) = list.next() {
         downloads::run(&app.state::<Paths>(), &list, &job, |status| {
-            if status == Status::Done {
-                shortcuts::update(&app.state::<Paths>());
-            }
             tell(&app, "install://status", &job.id, status)
         })
         .await;
@@ -318,4 +315,15 @@ pub fn set_tray_games(app: AppHandle, games: Option<Vec<TrayGame>>) -> Answer<()
 #[tauri::command]
 pub fn wanted_game(wanted: State<Wanted>) -> Option<String> {
     wanted.take()
+}
+
+#[tauri::command]
+pub async fn set_shortcut(paths: State<'_, Paths>, id: String, wanted: bool) -> Answer<()> {
+    let shortcuts = Shortcuts::find().ok_or("Couldn't find your app menu folder.")?;
+    let game = library::cached(&paths).into_iter().find(|game| game.id == id && game.installed.is_some()).ok_or("This game isn't installed.")?;
+    if wanted {
+        return shortcuts.add(&paths, &game);
+    }
+    shortcuts.remove(&paths, game.store, &id);
+    Ok(())
 }

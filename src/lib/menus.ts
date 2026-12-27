@@ -58,6 +58,11 @@ function gameEntries(game: Game): MenuEntry[] {
     { label: 'Open Proton folder', run: () => actions.openPrefix(game) },
     { label: 'Open log', run: () => actions.openLog(game) },
     'line',
+    {
+      label: game.installed.shortcut ? 'Remove shortcut' : 'Add shortcut',
+      run: () => actions.setShortcut(game, !game.installed?.shortcut),
+      disabled: actions.removing.value.includes(game.id),
+    },
     { label: 'Uninstall', run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
   ]
 }

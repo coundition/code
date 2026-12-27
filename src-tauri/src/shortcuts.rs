@@ -20,26 +20,26 @@ impl Shortcuts {
         Some(Shortcuts { folders: [Some(menu), desktop].into_iter().flatten().collect(), program: std::env::current_exe().ok()? })
     }
 
-    pub fn sync(&self, paths: &Paths) -> Result<(), String> {
-        library::cached(paths).iter().filter(|game| game.installed.is_some()).try_for_each(|game| self.add(paths, game))
+    pub fn exists(&self, store: Store, id: &str) -> bool {
+        self.files(store, id).any(|file| file.exists())
     }
 
-    fn add(&self, paths: &Paths, game: &Game) -> Result<(), String> {
+    pub fn add(&self, paths: &Paths, game: &Game) -> Result<(), String> {
+        let program = program(paths, game).ok_or("Couldn't find the program that starts this game.")?;
+        let folder = game.installed.as_ref().map(|installed| PathBuf::from(&installed.folder)).unwrap_or_default();
         let icon = paths.icon(game.store.id(), &game.id);
-        let new = !icon.exists();
-        if new {
-            let Some(program) = program(paths, game) else {
-                return Ok(());
-            };
-            let folder = game.installed.as_ref().map(|installed| PathBuf::from(&installed.folder)).unwrap_or_default();
-            write_file(&icon, &icons::png(&folder, &game.id, &program))?;
-        }
+        write_file(&icon, &icons::png(&folder, &game.id, &program))?;
         let text = entry(&self.program, game, &icon);
-        for file in self.files(game.store, &game.id) {
-            let old = std::fs::read_to_string(&file).ok();
-            if (new || old.is_some()) && old.as_ref() != Some(&text) {
-                write_file(&file, text.as_bytes())?;
-                trust(&file)?;
+        self.files(game.store, &game.id).try_for_each(|file| write(&file, &text))
+    }
+
+    pub fn correct(&self, paths: &Paths) -> Result<(), String> {
+        for game in library::cached(paths) {
+            let text = entry(&self.program, &game, &paths.icon(game.store.id(), &game.id));
+            for file in self.files(game.store, &game.id) {
+                if std::fs::read_to_string(&file).is_ok_and(|old| old != text) {
+                    write(&file, &text)?;
+                }
             }
         }
         Ok(())
@@ -57,9 +57,9 @@ impl Shortcuts {
     }
 }
 
-pub fn update(paths: &Paths) {
-    if let Some(Err(error)) = Shortcuts::find().map(|shortcuts| shortcuts.sync(paths)) {
-        eprintln!("Couldn't add the game shortcuts: {error}");
+pub fn correct(paths: &Paths) {
+    if let Some(Err(error)) = Shortcuts::find().map(|shortcuts| shortcuts.correct(paths)) {
+        eprintln!("Couldn't correct the game shortcuts: {error}");
     }
 }
 
@@ -70,7 +70,8 @@ fn program(paths: &Paths, game: &Game) -> Option<PathBuf> {
     }
 }
 
-fn trust(file: &Path) -> Result<(), String> {
+fn write(file: &Path, text: &str) -> Result<(), String> {
+    write_file(file, text.as_bytes())?;
     std::fs::set_permissions(file, Permissions::from_mode(0o755)).map_err(|e| format!("Couldn't change {}: {e}", file.display()))?;
     let _ = Command::new("gio")
         .args(["set", "-t", "string"])
@@ -121,17 +122,24 @@ mod tests {
         (folder, paths, shortcuts)
     }
 
+    fn add(paths: &Paths, shortcuts: &Shortcuts) -> Vec<PathBuf> {
+        shortcuts.add(paths, &library::cached(paths)[0]).unwrap();
+        shortcuts.files(Store::Epic, "Catnip").collect()
+    }
+
     #[test]
     fn adds_both_shortcuts_and_removes_them() {
         let (_keep, paths, shortcuts) = fake();
-        shortcuts.sync(&paths).unwrap();
-        let files: Vec<_> = shortcuts.files(Store::Epic, "Catnip").collect();
+        shortcuts.correct(&paths).unwrap();
+        assert!(!shortcuts.exists(Store::Epic, "Catnip"));
+        let files = add(&paths, &shortcuts);
         for file in &files {
             let text = std::fs::read_to_string(file).unwrap();
             assert!(text.contains("Name=Cat \\\\ Nip\n"));
             assert!(text.contains("Exec=\"/opt/a \\\\$b/100%%/app\" --play Catnip\n"));
             assert_eq!(std::fs::metadata(file).unwrap().permissions().mode() & 0o777, 0o755);
         }
+        assert!(shortcuts.exists(Store::Epic, "Catnip"));
         shortcuts.remove(&paths, Store::Epic, "Catnip");
         assert!(files.iter().all(|file| !file.exists()) && !paths.icon("epic", "Catnip").exists());
     }
@@ -139,11 +147,10 @@ mod tests {
     #[test]
     fn a_deleted_shortcut_stays_deleted_and_the_other_one_follows_the_app() {
         let (_keep, paths, mut shortcuts) = fake();
-        shortcuts.sync(&paths).unwrap();
-        let files: Vec<_> = shortcuts.files(Store::Epic, "Catnip").collect();
+        let files = add(&paths, &shortcuts);
         std::fs::remove_file(&files[1]).unwrap();
         shortcuts.program = "/usr/bin/coundition".into();
-        shortcuts.sync(&paths).unwrap();
+        shortcuts.correct(&paths).unwrap();
         assert!(std::fs::read_to_string(&files[0]).unwrap().contains("Exec=\"/usr/bin/coundition\" --play"));
         assert!(!files[1].exists());
     }

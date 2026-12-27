@@ -84,7 +84,7 @@ Games go to `~/Games` unless you pick another folder. Everything else is in `~/.
 | `logs/` | The last run and the last download of each game |
 | `cache/` | Library lists and game details |
 
-Each installed game also gets a shortcut, `coundition-<store>-<game>.desktop`, in `~/.local/share/applications` and in your desktop folder. It runs `coundition --play <game>`, which starts the game without opening the window. Uninstalling the game deletes both.
+A game with a shortcut also has `coundition-<store>-<game>.desktop`, in `~/.local/share/applications` and in your desktop folder. It runs `coundition --play <game>`, which starts the game without opening the window. Uninstalling the game deletes both.
 
 `epic/` and `gog/` hold your login tokens. Never attach them to an issue.
 
