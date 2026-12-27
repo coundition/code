@@ -32,7 +32,7 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
         .map_err(|e| format!("Couldn't create {}: {e}", job.folder.display()))?;
     let folder = job.folder.to_string_lossy();
     let options = settings::load(paths);
-    let server = if options.fastest_server { fastest_server(paths, downloads, &job.id).await } else { None };
+    let server = fastest_server(paths, downloads, &job.id).await;
     if downloads.ended() {
         return Ok(());
     }

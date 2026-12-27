@@ -3,7 +3,6 @@ import { open } from '@tauri-apps/plugin-dialog'
 import { useSettings } from '../../composables/useSettings'
 import DiskMeter from '../downloads/DiskMeter.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
-import ToggleSwitch from '../ui/ToggleSwitch.vue'
 import SettingRow from './SettingRow.vue'
 
 const { settings, change } = useSettings()
@@ -37,9 +36,6 @@ async function chooseFolder() {
         note="Pick Light if downloads slow down everything else on your connection. Applies from the next download."
       >
         <ChoiceGroup :model-value="settings!.parts_at_once" label="Download speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
-      </SettingRow>
-      <SettingRow title="Find the fastest server" note="Epic Games only. Tries each server for about a second before a big download.">
-        <ToggleSwitch :model-value="settings!.fastest_server" label="Find the fastest server" @update:model-value="change({ fastest_server: $event })" />
       </SettingRow>
     </div>
   </section>

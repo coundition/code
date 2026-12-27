@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 pub struct Settings {
     pub install_folder: PathBuf,
     pub parts_at_once: u8,
-    pub fastest_server: bool,
     pub proton: Option<String>,
     pub overlay: bool,
     pub game_mode: bool,
@@ -20,7 +19,6 @@ impl Default for Settings {
         Settings {
             install_folder: dirs::home_dir().unwrap_or_default().join("Games"),
             parts_at_once: 16,
-            fastest_server: true,
             proton: None,
             overlay: false,
             game_mode: false,

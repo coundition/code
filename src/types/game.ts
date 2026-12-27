@@ -25,7 +25,6 @@ export interface Game {
 export interface Settings {
   install_folder: string
   parts_at_once: number
-  fastest_server: boolean
   proton: string | null
   overlay: boolean
   game_mode: boolean
