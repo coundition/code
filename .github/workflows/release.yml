@@ -1,4 +1,4 @@
-name: Release
+name: release
 
 on:
   push:
@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   versions:
-    name: Compare the versions
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -23,7 +22,7 @@ jobs:
       - run: node scripts/release.mjs
 
   build:
-    name: Build the ${{ matrix.kind }}
+    name: build (${{ matrix.kind }})
     needs: versions
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -66,7 +65,6 @@ jobs:
           retention-days: 3
 
   publish:
-    name: Publish
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04

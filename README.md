@@ -1,6 +1,6 @@
 # Coundition
 
-[![Check](https://github.com/coundition/code/actions/workflows/check.yml/badge.svg)](https://github.com/coundition/code/actions/workflows/check.yml)
+[![check-app](https://github.com/coundition/code/actions/workflows/check-app.yml/badge.svg)](https://github.com/coundition/code/actions/workflows/check-app.yml)
 
 Coundition is a desktop launcher for Linux that puts your Epic Games and GOG libraries in one window. It downloads the games, keeps them updated, and runs the Windows ones through Proton.
 
