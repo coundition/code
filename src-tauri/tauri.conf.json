@@ -51,7 +51,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZCNzU3Q0YxRDlENEM2RjgKUldUNHh0VFo4WHgxYThmZ0NFZ2UzVzZGeHNEUm5OVXpxOUp0aU5yZTVxTWJSM1dMUlFncllGYTkK",
-      "endpoints": ["https://github.com/coundition/code/releases/latest/download/latest.json"],
+      "endpoints": ["https://get.coundition.net/latest.json"],
       "requireSignedVersion": true
     }
   }

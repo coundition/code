@@ -24,7 +24,7 @@ const status = computed(() => {
 })
 const waiting = computed(() => !['idle', 'checking'].includes(phase.value))
 
-const openPage = (page: 'home' | 'issue' | 'releases') => backend.openProjectPage(page).catch(fail)
+const openPage = (page: 'home' | 'issue' | 'changelog') => backend.openProjectPage(page).catch(fail)
 
 async function copy() {
   try {
@@ -48,7 +48,7 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
       </BaseButton>
     </SettingRow>
   </div>
-  <SettingRow title="Release notes" note="What changed in each version."><BaseButton @click="openPage('releases')">Open</BaseButton></SettingRow>
+  <SettingRow title="Changelog" note="What changed in each version."><BaseButton @click="openPage('changelog')">Open</BaseButton></SettingRow>
   <SettingRow title="Your system" :note="system"><BaseButton :disabled="!system" @click="copy">Copy</BaseButton></SettingRow>
   <SettingRow title="Something not working?"><BaseButton @click="openPage('issue')">Report</BaseButton></SettingRow>
   <SettingRow title="Coundition on GitHub"><BaseButton @click="openPage('home')">Open</BaseButton></SettingRow>

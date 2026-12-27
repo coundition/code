@@ -1,5 +1,6 @@
 use super::Answer;
 use crate::about;
+use crate::addresses::{self, PROJECT};
 use crate::library;
 use crate::paths::{check_id, Paths};
 use crate::stores::Store;
@@ -7,14 +8,12 @@ use serde::Deserialize;
 use std::path::PathBuf;
 use tauri::State;
 
-const PROJECT: &str = "https://github.com/coundition/code";
-
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ProjectPage {
     Home,
     Issue,
-    Releases,
+    Changelog,
 }
 
 pub fn xdg_open(target: impl AsRef<std::ffi::OsStr>) -> Answer<()> {
@@ -68,7 +67,7 @@ pub fn open_project_page(page: ProjectPage) -> Answer<()> {
     xdg_open(match page {
         ProjectPage::Home => PROJECT.into(),
         ProjectPage::Issue => format!("{PROJECT}/issues/new?template=bug.yml"),
-        ProjectPage::Releases => format!("{PROJECT}/releases"),
+        ProjectPage::Changelog => addresses::site("changelog"),
     })
 }
 

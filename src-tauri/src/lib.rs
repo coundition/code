@@ -1,4 +1,5 @@
 mod about;
+mod addresses;
 mod background;
 mod commands;
 mod compat;

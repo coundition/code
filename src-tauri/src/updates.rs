@@ -1,3 +1,4 @@
+use crate::addresses;
 use serde::Serialize;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -43,11 +44,16 @@ fn installer(kind: Option<BundleType>) -> Option<Installer> {
 }
 
 pub fn supported() -> bool {
-    installer(bundle_type()).is_some()
+    tauri::is_dev() || installer(bundle_type()).is_some()
 }
 
 pub async fn check(app: &AppHandle) -> Result<Option<Offer>, String> {
-    let updater = app.updater().map_err(|e| e.to_string())?;
+    let mut updater = app.updater_builder();
+    if tauri::is_dev() {
+        let address = addresses::site("latest.json").parse().map_err(|_| "The update address isn't valid.")?;
+        updater = updater.endpoints(vec![address]).map_err(|e| e.to_string())?;
+    }
+    let updater = updater.build().map_err(|e| e.to_string())?;
     let found = updater.check().await.map_err(|e| e.to_string())?;
     let offer = found.as_ref().map(|update| Offer { version: update.version.clone(), notes: update.body.clone().unwrap_or_default() });
     *app.state::<Updates>().found.lock().unwrap() = found;
@@ -55,6 +61,9 @@ pub async fn check(app: &AppHandle) -> Result<Option<Offer>, String> {
 }
 
 pub async fn download(app: &AppHandle) -> Result<(), String> {
+    if tauri::is_dev() {
+        return Ok(());
+    }
     let updates = app.state::<Updates>();
     let update = updates.found.lock().unwrap().clone().ok_or("There is no update to download.")?;
     let mut received = 0;
