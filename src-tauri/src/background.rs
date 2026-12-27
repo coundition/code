@@ -108,6 +108,13 @@ pub fn close(app: &AppHandle) {
     }
 }
 
+pub fn game_ended(app: &AppHandle) {
+    let hidden = app.get_webview_window("main").is_some_and(|window| !window.is_visible().unwrap_or(true));
+    if hidden && !settings::load(&app.state::<Paths>()).keep_running {
+        quit(app, false);
+    }
+}
+
 pub fn quit(app: &AppHandle, stop_downloads: bool) {
     let playing = !app.state::<Sessions>().active().is_empty();
     let downloading = !app.state::<Downloads>().active().is_empty();

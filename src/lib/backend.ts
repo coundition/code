@@ -35,6 +35,7 @@ export const backend = {
   openVideo: (id: string) => invoke<void>('open_video', { id }),
   stop: (id: string) => invoke<void>('game_stop', { id }),
   quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
+  wantedGame: () => invoke<string | null>('wanted_game'),
   setTrayGames: (games: TrayGame[] | null) => invoke<void>('set_tray_games', { games }),
 }
 
@@ -52,3 +53,5 @@ export const onObstacle = (run: (obstacle: Obstacle) => void) =>
 
 export const onTray = (run: (item: string) => void) =>
   listen<string>('app://tray', (event) => run(event.payload))
+
+export const onPlay = (run: () => void) => listen('app://play', run)

@@ -8,6 +8,8 @@ mod fixes;
 mod gog;
 mod history;
 mod html;
+mod icons;
+mod launch;
 mod library;
 mod lines;
 mod network;
@@ -15,6 +17,7 @@ mod paths;
 mod progress;
 mod runner;
 mod settings;
+mod shortcuts;
 mod sign_in;
 mod storage;
 mod stores;
@@ -22,6 +25,7 @@ mod system;
 mod videos;
 
 use downloads::Downloads;
+use launch::Wanted;
 use paths::Paths;
 use runner::Sessions;
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -29,18 +33,22 @@ use videos::Videos;
 
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            background::show(app);
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            launch::open(app, &args);
         }))
         .plugin(tauri_plugin_dialog::init())
         .manage(Downloads::default())
         .manage(Sessions::default())
         .manage(Videos::default())
+        .manage(Wanted::default())
         .setup(|app| {
             let data = dirs::data_dir().ok_or("Couldn't find your data folder")?.join("coundition");
             let tools = app.path().resource_dir()?.join("tools");
             app.manage(Paths { data, tools });
             background::add_tray(app.handle())?;
+            launch::open(app.handle(), &std::env::args().collect::<Vec<_>>());
+            let app = app.handle().clone();
+            tauri::async_runtime::spawn_blocking(move || shortcuts::update(&app.state::<Paths>()));
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -90,6 +98,7 @@ pub fn run() {
             commands::game_stop,
             commands::quit,
             commands::set_tray_games,
+            commands::wanted_game,
         ])
         .build(tauri::generate_context!())
         .expect("Coundition couldn't start")

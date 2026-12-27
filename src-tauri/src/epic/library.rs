@@ -3,6 +3,7 @@ use crate::library::{self, Game, InstallSize, Installed};
 use crate::paths::Paths;
 use crate::stores::Store;
 use serde_json::Value;
+use std::path::{Path, PathBuf};
 
 pub async fn refresh(paths: &Paths) -> Result<(), String> {
     let list: Vec<Value> = cli::json(paths, &["list", "--json"]).await?;
@@ -19,6 +20,11 @@ pub fn installed(paths: &Paths) -> Value {
 
 pub fn is_installed(paths: &Paths, id: &str) -> bool {
     installed(paths).get(id).is_some()
+}
+
+pub fn program(paths: &Paths, id: &str) -> Option<PathBuf> {
+    let entry = &installed(paths)[id];
+    Some(Path::new(&text(&entry["install_path"])?).join(text(&entry["executable"])?.replace('\\', "/")))
 }
 
 pub async fn install_size(paths: &Paths, id: &str) -> Result<InstallSize, String> {

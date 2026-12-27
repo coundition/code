@@ -17,6 +17,7 @@ import LibraryPage from './components/library/LibraryPage.vue'
 import SettingsPage from './components/settings/SettingsPage.vue'
 import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
+import { useLaunch } from './composables/useLaunch'
 import { useNetwork } from './composables/useNetwork'
 import { useNotice } from './composables/useNotice'
 import { useQuit } from './composables/useQuit'
@@ -41,6 +42,7 @@ onMounted(async () => {
     await load()
     place.value = settings.value!.start_page
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
+    stops.push(await useLaunch().start())
     await start()
   } catch (error) {
     fail(error)

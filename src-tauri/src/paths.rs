@@ -51,6 +51,10 @@ impl Paths {
         self.logs().join(format!("{store}-{id}.log"))
     }
 
+    pub fn icon(&self, store: &str, id: &str) -> PathBuf {
+        self.data.join("icons").join(format!("{store}-{id}.png"))
+    }
+
     pub fn cache(&self, name: &str) -> PathBuf {
         self.data.join("cache").join(name)
     }

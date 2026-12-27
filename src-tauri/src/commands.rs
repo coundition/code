@@ -3,10 +3,12 @@ use crate::background::{self, TrayGame};
 use crate::compat;
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
+use crate::launch::Wanted;
 use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
 use crate::runner::{self, Session, Sessions};
 use crate::settings::{self, Settings};
+use crate::shortcuts::{self, Shortcuts};
 use crate::sign_in;
 use crate::storage;
 use crate::stores::Store;
@@ -229,6 +231,9 @@ async fn work(app: AppHandle) {
     let list = app.state::<Downloads>();
     while let Some(job) = list.next() {
         downloads::run(&app.state::<Paths>(), &list, &job, |status| {
+            if status == Status::Done {
+                shortcuts::update(&app.state::<Paths>());
+            }
             tell(&app, "install://status", &job.id, status)
         })
         .await;
@@ -251,10 +256,15 @@ pub async fn uninstall(paths: State<'_, Paths>, sessions: State<'_, Sessions>, d
     if sessions.is_active(&id) {
         return Err("Close the game before uninstalling it.".into());
     }
-    match Store::of(&paths, &id) {
-        Store::Epic => epic::install::uninstall(&paths, &id).await,
-        Store::Gog => gog::install::uninstall(&paths, &id).await,
+    let store = Store::of(&paths, &id);
+    match store {
+        Store::Epic => epic::install::uninstall(&paths, &id).await?,
+        Store::Gog => gog::install::uninstall(&paths, &id).await?,
     }
+    if let Some(shortcuts) = Shortcuts::find() {
+        shortcuts.remove(&paths, store, &id);
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -285,6 +295,7 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
             background::show(&app);
         }
         report(Session::Stopped { error: result.err() });
+        background::game_ended(&app);
     });
     Ok(())
 }
@@ -302,4 +313,9 @@ pub fn quit(app: AppHandle, stop_downloads: bool) {
 #[tauri::command]
 pub fn set_tray_games(app: AppHandle, games: Option<Vec<TrayGame>>) -> Answer<()> {
     background::set_tray_games(&app, games).map_err(|e| format!("Couldn't update the tray menu: {e}"))
+}
+
+#[tauri::command]
+pub fn wanted_game(wanted: State<Wanted>) -> Option<String> {
+    wanted.take()
 }

@@ -23,6 +23,8 @@ tokio = { version = "1", features = ["fs", "io-util", "net", "process", "time", 
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 nix = { version = "0.30", features = ["signal", "fs"] }
 dirs = "6"
+pelite = "0.10"
+ico = "0.6"
 
 [dev-dependencies]
 tempfile = "3"
