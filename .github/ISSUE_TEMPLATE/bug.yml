@@ -14,16 +14,6 @@ body:
     attributes:
       label: Game
       description: Leave this empty if it has nothing to do with one game.
-  - type: dropdown
-    id: store
-    attributes:
-      label: Store
-      options:
-        - Epic Games
-        - GOG
-        - Not about a store
-    validations:
-      required: true
   - type: textarea
     id: system
     attributes:
