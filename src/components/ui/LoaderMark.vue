@@ -1,18 +1,11 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ size?: number }>(), { size: 15 })
-
-const DOTS = 8
-const STEP = 120
-
-const dots = Array.from({ length: DOTS }, (_, index) => {
-  const angle = (index / DOTS) * 2 * Math.PI
-  return { x: 8 + 6.4 * Math.sin(angle), y: 8 - 6.4 * Math.cos(angle), delay: `${(index - DOTS) * STEP}ms` }
-})
+withDefaults(defineProps<{ size?: number }>(), { size: 16 })
 </script>
 
 <template>
-  <svg viewBox="0 0 16 16" :width="size" :height="size" aria-hidden="true">
-    <circle v-for="dot in dots" :key="dot.delay" :cx="dot.x" :cy="dot.y" r="1.5" :style="{ animationDelay: dot.delay }" />
+  <svg viewBox="0 0 38 38" :width="size" :height="size" aria-hidden="true">
+    <circle class="ring" cx="19" cy="19" r="15.9155" />
+    <circle class="arc" cx="19" cy="19" r="15.9155" />
   </svg>
 </template>
 
@@ -22,17 +15,43 @@ svg {
 }
 
 circle {
-  fill: var(--fg);
-  animation: fade 960ms steps(8) infinite;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 5;
 }
 
-@keyframes fade {
-  from {
-    opacity: 1;
+.ring {
+  opacity: 0.16;
+}
+
+.arc {
+  stroke-linecap: round;
+  transform-origin: 19px 19px;
+  animation:
+    turn 1.8s linear infinite,
+    stretch 1.4s ease-in-out infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stretch {
+  0% {
+    stroke-dasharray: 4 96;
+    stroke-dashoffset: 0;
   }
 
-  to {
-    opacity: 0.15;
+  50% {
+    stroke-dasharray: 68 32;
+    stroke-dashoffset: -18;
+  }
+
+  100% {
+    stroke-dasharray: 4 96;
+    stroke-dashoffset: -100;
   }
 }
 </style>
