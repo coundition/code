@@ -10,6 +10,7 @@ import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 import DownloadStatus from './DownloadStatus.vue'
 import SideItem from './SideItem.vue'
+import UpdateItem from '../updates/UpdateItem.vue'
 
 const { downloads } = useDownloads()
 const { installed, updates, refreshing } = useLibrary()
@@ -40,6 +41,7 @@ const places = computed(() => [
     </nav>
     <div class="bottom">
       <DownloadStatus />
+      <UpdateItem />
       <SideItem label="Settings" :icon="Settings" :current="place === 'settings'" @click="place = 'settings'" />
     </div>
   </aside>

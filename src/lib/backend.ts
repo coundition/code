@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateProgress, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -21,7 +21,7 @@ export const backend = {
   activeDownloads: () => invoke<DownloadUpdate[]>('active_downloads'),
   activeGames: () => invoke<SessionUpdate[]>('active_games'),
   openDataFolder: () => invoke<void>('open_data_folder'),
-  openProjectPage: (newIssue: boolean) => invoke<void>('open_project_page', { newIssue }),
+  openProjectPage: (page: 'home' | 'issue' | 'releases') => invoke<void>('open_project_page', { page }),
   systemDetails: () => invoke<string>('system_details'),
   diskSpace: (folder: string) => invoke<Disk | null>('disk_space', { folder }),
   install: (id: string, folder: string) => invoke<void>('install_start', { id, folder }),
@@ -38,6 +38,10 @@ export const backend = {
   quit: (stopDownloads: boolean) => invoke<void>('quit', { stopDownloads }),
   setShortcut: (id: string, wanted: boolean) => invoke<void>('set_shortcut', { id, wanted }),
   wantedGame: () => invoke<string | null>('wanted_game'),
+  canUpdate: () => invoke<boolean>('can_update'),
+  checkUpdate: () => invoke<Offer | null>('update_check'),
+  downloadUpdate: () => invoke<void>('update_download'),
+  installUpdate: () => invoke<boolean>('update_install'),
   setTrayGames: (games: TrayGame[] | null) => invoke<void>('set_tray_games', { games }),
 }
 
@@ -57,3 +61,6 @@ export const onTray = (run: (item: string) => void) =>
   listen<string>('app://tray', (event) => run(event.payload))
 
 export const onPlay = (run: () => void) => listen('app://play', run)
+
+export const onUpdateProgress = (run: (progress: UpdateProgress) => void) =>
+  listen<UpdateProgress>('app://update', (event) => run(event.payload))

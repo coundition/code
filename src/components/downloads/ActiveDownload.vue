@@ -7,6 +7,7 @@ import { openGameMenu } from '../../lib/menus'
 import type { Game } from '../../types/game'
 import CancelDownload from '../game/CancelDownload.vue'
 import GameButton from '../game/GameButton.vue'
+import ProgressBar from '../ui/ProgressBar.vue'
 import TextButton from '../ui/TextButton.vue'
 import SpeedChart from './SpeedChart.vue'
 
@@ -58,7 +59,7 @@ const stats = computed<[string, string][]>(() => {
       <span v-if="job?.size">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
       <span v-if="progress && !stalled" class="left">{{ timeLeft(progress.eta_seconds) }}</span>
     </div>
-    <div class="bar"><i :style="{ width: `${percentOf(game.id)}%` }" /></div>
+    <ProgressBar class="bar" :percent="percentOf(game.id)" />
 
     <template v-if="progress">
       <SpeedChart :samples="samples" />
@@ -124,18 +125,7 @@ dt {
 }
 
 .bar {
-  overflow: hidden;
-  height: 6px;
   margin-bottom: 8px;
-  border-radius: var(--small);
-  background: var(--raised);
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  border-radius: var(--small);
-  background: var(--load);
 }
 
 dl {

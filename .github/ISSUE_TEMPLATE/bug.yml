@@ -28,7 +28,7 @@ body:
     id: system
     attributes:
       label: Your system
-      description: In Coundition, open Settings > About and press Copy next to "Your system". If the app won't open, write down your distro and the Coundition version. Add your graphics card if a game won't start or looks wrong.
+      description: In Coundition, open Settings > Updates and press Copy next to "Your system". If the app won't open, write down your distro and the Coundition version. Add your graphics card if a game won't start or looks wrong.
     validations:
       required: true
   - type: textarea

@@ -23,6 +23,7 @@ mod storage;
 mod stores;
 mod support;
 mod system;
+mod updates;
 mod videos;
 
 use downloads::Downloads;
@@ -30,6 +31,7 @@ use launch::Wanted;
 use paths::Paths;
 use runner::Sessions;
 use tauri::{Manager, RunEvent, WindowEvent};
+use updates::Updates;
 use videos::Videos;
 
 pub fn run() {
@@ -38,8 +40,10 @@ pub fn run() {
             launch::open(app, &args);
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Downloads::default())
         .manage(Sessions::default())
+        .manage(Updates::default())
         .manage(Videos::default())
         .manage(Wanted::default())
         .setup(|app| {
@@ -102,12 +106,17 @@ pub fn run() {
             commands::app::set_tray_games,
             commands::play::wanted_game,
             commands::install::set_shortcut,
+            commands::update::can_update,
+            commands::update::update_check,
+            commands::update::update_download,
+            commands::update::update_install,
         ])
         .build(tauri::generate_context!())
         .expect("Coundition couldn't start")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 app.state::<Downloads>().stop_all();
+                updates::start_again(app);
             }
         });
 }

@@ -3,10 +3,19 @@ use crate::about;
 use crate::library;
 use crate::paths::{check_id, Paths};
 use crate::stores::Store;
+use serde::Deserialize;
 use std::path::PathBuf;
 use tauri::State;
 
 const PROJECT: &str = "https://github.com/coundition/code";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProjectPage {
+    Home,
+    Issue,
+    Releases,
+}
 
 pub fn xdg_open(target: impl AsRef<std::ffi::OsStr>) -> Answer<()> {
     std::process::Command::new("xdg-open")
@@ -55,8 +64,12 @@ pub fn open_video(id: String) -> Answer<()> {
 }
 
 #[tauri::command]
-pub fn open_project_page(new_issue: bool) -> Answer<()> {
-    xdg_open(if new_issue { format!("{PROJECT}/issues/new?template=bug.yml") } else { PROJECT.into() })
+pub fn open_project_page(page: ProjectPage) -> Answer<()> {
+    xdg_open(match page {
+        ProjectPage::Home => PROJECT.into(),
+        ProjectPage::Issue => format!("{PROJECT}/issues/new?template=bug.yml"),
+        ProjectPage::Releases => format!("{PROJECT}/releases"),
+    })
 }
 
 #[tauri::command]

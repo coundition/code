@@ -90,6 +90,16 @@ export interface TrayGame {
   enabled: boolean
 }
 
+export interface Offer {
+  version: string
+  notes: string
+}
+
+export interface UpdateProgress {
+  received: number
+  total: number | null
+}
+
 export type Obstacle = 'game' | 'download'
 
 export type SignInUpdate = { store: Connectable } & (

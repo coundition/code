@@ -15,6 +15,7 @@ import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
 import LibraryPage from './components/library/LibraryPage.vue'
 import SettingsPage from './components/settings/SettingsPage.vue'
+import UpdateDialog from './components/updates/UpdateDialog.vue'
 import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
 import { useLaunch } from './composables/useLaunch'
@@ -24,6 +25,7 @@ import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
 import { useTray } from './composables/useTray'
+import { useUpdater } from './composables/useUpdater'
 import { useView } from './composables/useView'
 import { onShortcut } from './lib/shortcuts'
 
@@ -48,6 +50,7 @@ onMounted(async () => {
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
     stops.push(await useLaunch().start())
     await start()
+    stops.push(await useUpdater().start())
   } catch (error) {
     fail(error)
   }
@@ -74,6 +77,7 @@ onMounted(async () => {
     <InfoBar />
     <GameDialogs />
     <QuitDialog />
+    <UpdateDialog />
     <MenuPopup />
     <TipPopup />
   </div>

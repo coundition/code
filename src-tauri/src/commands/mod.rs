@@ -4,6 +4,7 @@ pub mod install;
 pub mod library;
 pub mod open;
 pub mod play;
+pub mod update;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};

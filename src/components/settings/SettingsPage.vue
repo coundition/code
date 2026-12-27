@@ -3,12 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { useNotice } from '../../composables/useNotice'
 import { useSettings } from '../../composables/useSettings'
 import BaseButton from '../ui/BaseButton.vue'
-import AboutSettings from './AboutSettings.vue'
 import DownloadSettings from './DownloadSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
 import PlaySettings from './PlaySettings.vue'
 import ShortcutSettings from './ShortcutSettings.vue'
 import StorageSettings from './StorageSettings.vue'
+import UpdateSettings from './UpdateSettings.vue'
 
 const groups = [
   { label: 'General', page: GeneralSettings },
@@ -16,7 +16,7 @@ const groups = [
   { label: 'Games', page: PlaySettings },
   { label: 'Storage', page: StorageSettings },
   { label: 'Shortcuts', page: ShortcutSettings },
-  { label: 'About', page: AboutSettings },
+  { label: 'Updates', page: UpdateSettings },
 ]
 
 const { settings, load } = useSettings()
