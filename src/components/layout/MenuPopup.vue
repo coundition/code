@@ -15,11 +15,11 @@ watch(menu, async (value) => {
     left: `${Math.max(4, Math.min(value.x, innerWidth - width - 4))}px`,
     top: `${Math.max(4, Math.min(value.y, innerHeight - height - 4))}px`,
   }
-  box.value!.focus()
+  if (!box.value!.contains(document.activeElement)) box.value!.focus()
 })
 
 function choose(item: MenuItem) {
-  close()
+  if (!item.stay) close()
   item.run()
 }
 

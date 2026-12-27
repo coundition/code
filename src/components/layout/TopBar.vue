@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownUp, LayoutGrid, List, Search, X } from '@lucide/vue'
+import { RefreshCw, Search, X } from '@lucide/vue'
+import { useLibrary } from '../../composables/useLibrary'
+import { useNetwork } from '../../composables/useNetwork'
 import { useView } from '../../composables/useView'
-import { openSortMenu, sortNames } from '../../lib/menus'
 import { storeNames } from '../../lib/stores'
+import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, isList, search, sort, layout, selected, shown } = useView()
+const { place, isList, search, selected, shown } = useView()
+const { refreshing, refresh } = useLibrary()
+const { online } = useNetwork()
 const titles = { all: 'All games', installed: 'Installed', updates: 'Updates', downloads: 'Downloads', connectors: 'Connectors', settings: 'Settings', ...storeNames }
 const title = computed(() => titles[place.value])
 </script>
@@ -15,21 +19,16 @@ const title = computed(() => titles[place.value])
 <template>
   <header data-tauri-drag-region>
     <h1>{{ title }} <small v-if="isList">{{ shown.length }}</small></h1>
+    <button v-if="isList && online" class="refresh" title="Refresh the library (Ctrl+R)" aria-label="Refresh the library" :disabled="refreshing" @click="refresh">
+      <RefreshCw :class="{ spin: refreshing }" :size="14" />
+    </button>
     <OfflineBadge />
     <label v-if="isList" class="find" for="search">
       <Search :size="14" />
       <input id="search" v-model="search" placeholder="Search" aria-label="Search games" @keydown.esc="search = ''" />
       <button v-if="search" aria-label="Clear search" @click="search = ''"><X :size="13" /></button>
     </label>
-    <template v-if="isList">
-      <button class="sort" aria-haspopup="menu" :aria-label="`Sort by: ${sortNames[sort]}`" @click="openSortMenu">
-        <ArrowDownUp :size="14" /> <span>{{ sortNames[sort] }}</span>
-      </button>
-      <div class="views">
-        <button aria-label="Covers" :aria-pressed="layout === 'covers'" @click="layout = 'covers'"><LayoutGrid :size="15" /></button>
-        <button aria-label="List" :aria-pressed="layout === 'table'" @click="layout = 'table'"><List :size="16" /></button>
-      </div>
-    </template>
+    <ListTools v-if="isList" />
     <WindowControls v-if="!selected || !isList" />
   </header>
 </template>
@@ -65,7 +64,7 @@ h1 {
   align-items: center;
   gap: 8px;
   flex: 0 1 220px;
-  min-width: 90px;
+  min-width: 80px;
   height: 32px;
   padding: 0 10px;
   border-radius: 5px;
@@ -115,27 +114,9 @@ input::placeholder {
   background: var(--press);
 }
 
-.sort {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 5px;
-  white-space: nowrap;
-}
-
-.sort svg {
-  color: var(--dim);
-}
-
-.views {
-  display: flex;
-}
-
-.views button {
+.refresh {
   display: grid;
+  flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -144,23 +125,16 @@ input::placeholder {
   color: var(--dim);
 }
 
-.sort:hover,
-.views button:hover {
+.refresh:enabled:hover {
   background: var(--hover);
-}
-
-.sort:active,
-.views button:active {
-  background: var(--press);
-}
-
-.views [aria-pressed='true'] {
-  background: var(--on);
   color: var(--fg);
 }
 
+.refresh:enabled:active {
+  background: var(--press);
+}
+
 @container (max-width: 460px) {
-  .find ~ .sort span,
   h1:has(~ .find) {
     display: none;
   }

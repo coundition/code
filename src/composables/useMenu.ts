@@ -7,6 +7,7 @@ export interface MenuItem {
   disabled?: boolean
   danger?: boolean
   checked?: boolean
+  stay?: boolean
 }
 
 export type MenuEntry = MenuItem | 'line'

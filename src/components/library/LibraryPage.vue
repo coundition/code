@@ -8,7 +8,7 @@ import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem, refresh } = useLibrary()
-const { place, search, shown, layout, selected, select, activate } = useView()
+const { place, search, filters, clearFilters, shown, layout, coverSize, selected, select, activate } = useView()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
@@ -28,7 +28,11 @@ async function move(event: KeyboardEvent) {
 <template>
   <div class="page">
     <div v-if="!shown.length" class="empty">
-      <p v-if="search">No game matches "{{ search }}".</p>
+      <template v-if="filters.length">
+        <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>
+        <button class="btn" @click="clearFilters">Clear filters</button>
+      </template>
+      <p v-else-if="search">No game matches "{{ search }}".</p>
       <p v-else-if="games.length && place === 'updates'">Every installed game is up to date.</p>
       <p v-else-if="games.length">Nothing is installed yet. Pick a game from All games to install it.</p>
       <p v-else-if="refreshing">Getting your games. A large library can take a minute the first time.</p>
@@ -38,7 +42,7 @@ async function move(event: KeyboardEvent) {
       </template>
     </div>
     <GameTable v-else-if="layout === 'table'" />
-    <div v-else ref="wall" class="wall" @keydown="move">
+    <div v-else ref="wall" class="wall" :class="coverSize" @keydown="move">
       <GameCard
         v-for="game in shown"
         :key="game.id"
@@ -65,6 +69,14 @@ async function move(event: KeyboardEvent) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px 4px;
+}
+
+.wall.small {
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+}
+
+.wall.large {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 }
 
 .empty {

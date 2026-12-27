@@ -8,8 +8,9 @@ import { useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
 import { useSessions } from '../composables/useSessions'
 import { waitingFor } from '../composables/useStatus'
-import { useView, type Sort } from '../composables/useView'
+import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
 import type { Game } from '../types/game'
+import { storeNames } from './stores'
 
 const view = useView()
 const actions = useGameActions()
@@ -73,9 +74,71 @@ export function openChoiceMenu<T>(event: MouseEvent, choices: { value: T; label:
   useMenu().show(entries, box.right - MENU_WIDTH, box.bottom + 6)
 }
 
+export const directionNames: Record<Sort, [string, string]> = {
+  name: ['A to Z', 'Z to A'],
+  played: ['Newest first', 'Oldest first'],
+  size: ['Largest first', 'Smallest first'],
+}
+
+const coverNames: Record<CoverSize, string> = { small: 'Small', medium: 'Medium', large: 'Large' }
+
 export function openSortMenu(event: MouseEvent) {
-  const choices = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label: sortNames[value] }))
-  openChoiceMenu(event, choices, view.sort.value, (value) => (view.sort.value = value))
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const { sort, reversed } = view
+  const show = () => useMenu().show(entries(), box.right - MENU_WIDTH, box.bottom + 6)
+  const pick = (value: Sort, back: boolean) => {
+    sort.value = value
+    reversed.value = back
+    show()
+  }
+  const entries = (): MenuEntry[] => [
+    ...(Object.keys(sortNames) as Sort[]).map((value) => ({
+      label: sortNames[value],
+      checked: value === sort.value,
+      stay: true,
+      run: () => pick(value, value === sort.value && reversed.value),
+    })),
+    'line',
+    ...directionNames[sort.value].map((label, index) => ({
+      label,
+      checked: reversed.value === !!index,
+      stay: true,
+      run: () => pick(sort.value, !!index),
+    })),
+  ]
+  show()
+}
+
+export function openCoverMenu(event: MouseEvent) {
+  const choices = (Object.keys(coverNames) as CoverSize[]).map((value) => ({ value, label: coverNames[value] }))
+  openChoiceMenu(event, choices, view.coverSize.value, (value) => (view.coverSize.value = value))
+}
+
+export function openFilterMenu(event: MouseEvent) {
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const { filters, place, stores } = view
+  const show = () => useMenu().show(entries(), box.right - MENU_WIDTH, box.bottom + 6)
+  const entry = (value: Filter, label: string): MenuEntry => ({
+    label,
+    checked: filters.value.includes(value),
+    stay: true,
+    run: () => {
+      view.toggleFilter(value)
+      show()
+    },
+  })
+  const entries = (): MenuEntry[] => {
+    const onlyInstalled = place.value === 'installed' || place.value === 'updates'
+    const oneStore = place.value in storeNames || stores.value.length < 2
+    return [
+      ...(onlyInstalled ? [] : [entry('installed', 'Installed'), entry('missing', 'Not installed')]),
+      entry('unplayed', 'Not played yet'),
+      ...(oneStore ? [] : ['line' as const, ...stores.value.map((store) => entry(store.id, store.name))]),
+      'line',
+      { label: 'Clear filters', disabled: !filters.value.length, run: view.clearFilters },
+    ]
+  }
+  show()
 }
 
 export function openGameMenu(game: Game, event: MouseEvent) {

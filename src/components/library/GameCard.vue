@@ -13,7 +13,7 @@ import Cover from './Cover.vue'
 const props = defineProps<{ game: Game; selected: boolean }>()
 const { downloads, leaving, waiting, percentOf } = useDownloads()
 const { sessions } = useSessions()
-const { stores, place } = useView()
+const { stores, place, coverSize } = useView()
 
 const mixed = computed(() => stores.value.length > 1 && place.value !== props.game.store)
 
@@ -32,7 +32,7 @@ const status = computed(() => {
     <Cover :game="game" />
     <span class="title" :title="game.title">{{ game.title }}</span>
     <span class="line">
-      <span v-if="mixed" class="store"><StoreIcon :store="game.store" :size="14" /> {{ storeNames[game.store] }}</span>
+      <span v-if="mixed" class="store"><StoreIcon :store="game.store" :size="14" /> <template v-if="coverSize !== 'small'">{{ storeNames[game.store] }}</template></span>
       <span v-else-if="!downloads[game.id] || downloads[game.id].state === 'downloading'" class="maker">{{ game.developer }}</span>
       <span v-if="status" class="status" :class="{ live: game.installed }">{{ status }}</span>
     </span>
@@ -76,6 +76,7 @@ button[aria-pressed='true'] {
   color: var(--dim);
   font-size: 12px;
   white-space: nowrap;
+  min-height: 18px;
   line-height: 18px;
 }
 

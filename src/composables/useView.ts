@@ -10,6 +10,8 @@ import { useSessions } from './useSessions'
 export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | 'settings' | Store
 export type Sort = 'name' | 'played' | 'size'
 export type Layout = 'covers' | 'table'
+export type CoverSize = 'small' | 'medium' | 'large'
+export type Filter = 'installed' | 'missing' | 'unplayed' | Store
 
 const { games, installed, updates, find } = useLibrary()
 const { downloads, waiting, resume } = useDownloads()
@@ -20,12 +22,18 @@ const { sessions, play } = useSessions()
 const place = ref<Place>('all')
 const layout = ref<Layout>(localStorage.getItem('layout') === 'table' ? 'table' : 'covers')
 const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
+const reversed = ref(localStorage.getItem('reversed') === 'true')
+const coverSize = ref((localStorage.getItem('cover-size') as CoverSize | null) ?? 'medium')
+const filters = ref<Filter[]>([])
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
 const dialog = ref<'install' | 'uninstall' | 'about' | null>(null)
 
 watch(layout, (value) => localStorage.setItem('layout', value))
 watch(sort, (value) => localStorage.setItem('sort', value))
+watch(reversed, (value) => localStorage.setItem('reversed', String(value)))
+watch(coverSize, (value) => localStorage.setItem('cover-size', value))
+watch(place, clearFilters)
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
   if (value && !isList.value) place.value = 'all'
@@ -46,12 +54,39 @@ const list = computed(() => {
   return games.value.filter((game) => game.store === place.value)
 })
 
+const opposite: Partial<Record<Filter, Filter>> = { installed: 'missing', missing: 'installed' }
+
+function toggleFilter(filter: Filter) {
+  filters.value = filters.value.includes(filter)
+    ? filters.value.filter((other) => other !== filter)
+    : [...filters.value.filter((other) => other !== opposite[filter]), filter]
+}
+
+function clearFilters() {
+  filters.value = []
+}
+
+function passes(game: Game) {
+  const on = filters.value
+  if (on.includes('installed') && !game.installed) return false
+  if (on.includes('missing') && game.installed) return false
+  if (on.includes('unplayed') && game.played) return false
+  return on.includes(game.store) || !on.some((filter) => filter in storeNames)
+}
+
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
 
 const shown = computed(() => {
   const words = search.value.trim().toLowerCase()
-  const found = words ? list.value.filter((game) => game.title.toLowerCase().includes(words)) : list.value
-  return [...found].sort((a, b) => (sort.value === 'name' ? 0 : weight(b) - weight(a)) || a.title.localeCompare(b.title))
+  const found = list.value.filter((game) => passes(game) && game.title.toLowerCase().includes(words))
+  const way = reversed.value ? -1 : 1
+  return found.sort((a, b) => {
+    const byTitle = a.title.localeCompare(b.title)
+    if (sort.value === 'name') return way * byTitle
+    const [first, second] = [weight(a), weight(b)]
+    if (!first || !second) return second - first || byTitle
+    return way * (second - first) || byTitle
+  })
 })
 
 const selected = computed(() => find(selectedId.value ?? ''))
@@ -62,6 +97,7 @@ function select(game: Game | null) {
 
 function showGame(game: Game) {
   select(game)
+  clearFilters()
   place.value = 'all'
 }
 
@@ -79,7 +115,12 @@ export const useView = () => ({
   place,
   isList,
   layout,
+  coverSize,
   sort,
+  reversed,
+  filters,
+  toggleFilter,
+  clearFilters,
   search,
   dialog,
   stores,
