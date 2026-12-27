@@ -5,7 +5,7 @@ import { useDownloads } from './useDownloads'
 import { useLibrary } from './useLibrary'
 import { useNotice } from './useNotice'
 
-const removing = ref<string | null>(null)
+const removing = ref<string[]>([])
 const { install } = useDownloads()
 const { reload } = useLibrary()
 const { say, fail } = useNotice()
@@ -16,7 +16,7 @@ function update(game: Game) {
 }
 
 async function uninstall(game: Game) {
-  removing.value = game.id
+  removing.value.push(game.id)
   try {
     await backend.uninstall(game.id)
     await reload()
@@ -24,7 +24,7 @@ async function uninstall(game: Game) {
   } catch (error) {
     fail(error)
   } finally {
-    removing.value = null
+    removing.value = removing.value.filter((id) => id !== game.id)
   }
 }
 

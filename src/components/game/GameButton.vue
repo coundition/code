@@ -36,7 +36,7 @@ const action = computed<Action>(() => {
   if (waiting) return busy(waiting)
   if (download?.state === 'paused') return { label: 'Resume', icon: Play, look: 'main', download: true, run: () => resume(game.id) }
   if (download) return { label: 'Pause', icon: Pause, run: () => pause(game.id) }
-  if (removing.value === game.id) return busy('Uninstalling')
+  if (removing.value.includes(game.id)) return busy('Uninstalling')
   if (game.installed) return { label: 'Play', icon: Play, look: 'play', run: () => activate(game) }
   return { label: 'Install', icon: Download, look: 'main', download: true, run: () => activate(game) }
 })

@@ -1,12 +1,13 @@
 use super::{cli, library};
 use crate::downloads::{Downloads, Job, Status};
+use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::progress::Progress;
 use crate::settings;
 use nix::unistd::Pid;
 use std::process::Stdio;
 use std::time::Duration;
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::BufReader;
 
 const SERVER_TEST_LIMIT: Duration = Duration::from_secs(20);
 
@@ -58,15 +59,15 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     let mut problem = None;
     let mut progress = Progress::default();
     if let Some(stderr) = child.stderr.take() {
-        let mut lines = BufReader::new(stderr).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
+        let mut reader = BufReader::new(stderr);
+        while let Some(line) = lines::next(&mut reader).await {
             record.push_str(line.split('?').next().unwrap_or_default());
             record.push('\n');
             if progress.read(&line) {
                 tell(Status::Downloading(progress.clone()));
                 continue;
             }
-            if line.starts_with("[Servers]") {
+            if line.starts_with("[Servers]") || is_retry(&line) {
                 continue;
             }
             if let Some(text) = cli::problem_in(&line) {
@@ -87,6 +88,10 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     Err(cli::explain(&log)
         .or(problem)
         .unwrap_or_else(|| "The download stopped before it finished. Resume it to continue.".into()))
+}
+
+fn is_retry(line: &str) -> bool {
+    line.ends_with("retrying...") || line.ends_with("fetching next one...")
 }
 
 pub async fn uninstall(paths: &Paths, id: &str) -> Result<(), String> {

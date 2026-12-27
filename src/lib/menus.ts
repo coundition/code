@@ -44,7 +44,7 @@ function mainEntries(game: Game): MenuEntry[] {
     ]
   }
   if (!game.installed) return [{ label: 'Install', run: () => view.activate(game), keys: 'Enter', disabled: !!game.needs_launcher || !online.value }]
-  const removing = actions.removing.value === game.id
+  const removing = actions.removing.value.includes(game.id)
   const entries: MenuEntry[] = [{ label: 'Play', run: () => view.activate(game), keys: 'Enter', disabled: removing }]
   if (hasUpdate(game)) entries.push({ label: 'Update', run: () => actions.update(game), disabled: removing || !online.value })
   return entries
@@ -52,7 +52,7 @@ function mainEntries(game: Game): MenuEntry[] {
 
 function gameEntries(game: Game): MenuEntry[] {
   if (!game.installed) return mainEntries(game)
-  const busy = !!sessions.value[game.id] || !!downloads.value[game.id] || actions.removing.value === game.id
+  const busy = !!sessions.value[game.id] || !!downloads.value[game.id] || actions.removing.value.includes(game.id)
   return [
     ...mainEntries(game),
     'line',

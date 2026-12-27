@@ -71,8 +71,29 @@ pub async fn refresh(paths: &Paths, store: Store) -> Result<(), String> {
     if store.account(paths).is_none() {
         return Ok(());
     }
-    match store {
+    let result = match store {
         Store::Epic => epic::library::refresh(paths).await,
         Store::Gog => gog::library::refresh(paths).await,
+    };
+    if store.account(paths).is_none() {
+        forget(paths, store);
+        return Ok(());
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn signing_out_during_a_refresh_leaves_no_games_behind() {
+        let folder = tempfile::tempdir().unwrap();
+        let paths = Paths { data: folder.path().into(), tools: folder.path().into() };
+        write_file(&paths.epic().join("user.json"), br#"{"displayName":"Ada"}"#).unwrap();
+        let script = "import os\nos.remove(os.environ['LEGENDARY_CONFIG_PATH'] + '/user.json')\nprint('[{\"app_name\":\"a\",\"app_title\":\"A\"}]')\n";
+        std::fs::write(paths.legendary(), script).unwrap();
+        refresh(&paths, Store::Epic).await.unwrap();
+        assert!(cached(&paths).is_empty());
     }
 }

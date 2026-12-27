@@ -25,4 +25,5 @@ if __name__ == '__main__':
     sys.path[1:1] = [os.path.join(cache, 'legendary', 'vendored'), program]
     use_every_server()
     sys.argv[0] = program
+    sys.stdout = sys.stderr
     runpy.run_path(program, run_name='__main__')

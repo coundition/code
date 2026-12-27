@@ -43,6 +43,9 @@ pub async fn json<T: serde::de::DeserializeOwned>(paths: &Paths, args: &[&str]) 
 }
 
 pub fn explain(log: &str) -> Option<String> {
+    if let Some((_, text)) = log.lines().find_map(|line| line.split_once("! Failure: ")) {
+        return Some(text.trim().into());
+    }
     if ["ConnectionError", "ConnectTimeout", "ReadTimeout", "NameResolutionError"]
         .iter()
         .any(|text| log.contains(text))
@@ -59,7 +62,7 @@ pub fn explain(log: &str) -> Option<String> {
 }
 
 pub fn problem_in(line: &str) -> Option<String> {
-    ["CRITICAL: ", "ERROR: ", "Installation requirement"]
+    ["CRITICAL: ", "ERROR: "]
         .iter()
         .find_map(|mark| line.split_once(mark))
         .map(|(_, text)| text.trim().to_string())
@@ -78,6 +81,8 @@ mod tests {
             "Could not find \"x\""
         );
         assert!(explain("[cli] INFO: fine").is_none());
+        let full = "Installation requirements check returned the following results:\n ! Failure: Not enough available disk space! 1.00 GiB < 2.00 GiB\n\n[cli] CRITICAL: Installation cannot proceed, exiting.";
+        assert_eq!(explain(full).unwrap(), "Not enough available disk space! 1.00 GiB < 2.00 GiB");
         let offline = "[Core] ERROR: HTTP request for login failed: ConnectionError(MaxRetryError('x'))\n[cli] ERROR: Login failed, cannot continue!";
         assert!(explain(offline).unwrap().starts_with("Couldn't reach Epic"));
     }

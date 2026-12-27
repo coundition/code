@@ -1,5 +1,6 @@
 use crate::compat;
 use crate::fixes;
+use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::settings::{self, Settings};
 use crate::stores::Store;
@@ -14,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::BufReader;
 use tokio::process::Command;
 
 pub struct Launch {
@@ -154,8 +155,8 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
     let mut started = None;
     tell(Session::Preparing);
     if let Some(stderr) = child.stderr.take() {
-        let mut lines = BufReader::new(stderr).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
+        let mut reader = BufReader::new(stderr);
+        while let Some(line) = lines::next(&mut reader).await {
             let _ = writeln!(log, "{line}");
             if started.is_none() && is_launch(&line, &program) {
                 started = Some(Instant::now());
@@ -212,7 +213,38 @@ fn is_launch(line: &str, program: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_launch;
+    use super::*;
+
+    fn fake(script: &str) -> (tempfile::TempDir, Paths, Launch) {
+        let folder = tempfile::tempdir().unwrap();
+        let root = folder.path().to_path_buf();
+        std::fs::write(root.join("umu-run"), script).unwrap();
+        let launch = Launch {
+            id: "a".into(),
+            store: Store::Epic,
+            umu_store: "test",
+            program: root.join("Game.exe"),
+            args: Vec::new(),
+            folder: root.clone(),
+            environment: HashMap::new(),
+            setup: None,
+        };
+        (folder, Paths { data: root.clone(), tools: root }, launch)
+    }
+
+    #[tokio::test]
+    async fn keeps_reading_after_text_that_is_not_utf8() {
+        let (_keep, paths, launch) = fake(
+            "import sys, time\n\
+             sys.stderr.buffer.write(b'caf\\xe9\\n')\n\
+             sys.stderr.flush()\n\
+             time.sleep(0.3)\n\
+             print('Proton: /x/Game.exe', file=sys.stderr, flush=True)\n",
+        );
+        let seen = Mutex::new(Vec::new());
+        play(&paths, &Sessions::default(), launch, |session| seen.lock().unwrap().push(session)).await.unwrap();
+        assert_eq!(seen.into_inner().unwrap().last(), Some(&Session::Running));
+    }
 
     #[test]
     fn knows_when_the_game_itself_starts() {

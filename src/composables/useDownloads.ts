@@ -77,6 +77,7 @@ watch(online, (value) => (value ? goOn() : waitForNetwork()))
 
 function forget(id: string) {
   waiting.value = waiting.value.filter((other) => other !== id)
+  delete leaving.value[id]
   delete downloads.value[id]
   delete jobs.value[id]
 }

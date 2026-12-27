@@ -188,6 +188,22 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_part_that_worked_on_the_second_try_is_not_a_failure() {
+        let (_keep, paths, job) = fake(
+            "import sys, os, json\n\
+             print('[DLWorker 1] ERROR: Job for a1 failed with: ReadTimeout(), fetching next one...', file=sys.stderr)\n\
+             print('[DLManager] ERROR: Download for a1 failed, retrying...', file=sys.stderr)\n\
+             print('Installation requirements check returned the following results:', file=sys.stderr, flush=True)\n\
+             sys.stderr.buffer.write(b'[cli] INFO: caf\\xe9\\n')\n\
+             print('[cli] INFO: Finished installation process in 1.00 seconds.', file=sys.stderr)\n\
+             json.dump({'Game': {}}, open(os.environ['LEGENDARY_CONFIG_PATH'] + '/installed.json', 'w'))\n",
+        );
+        let seen = collect(&paths, &Downloads::default(), &job).await;
+        assert_eq!(seen.last(), Some(&Status::Done));
+        assert!(std::fs::read_to_string(paths.log("epic", "Game-download")).unwrap().contains("Finished installation"));
+    }
+
+    #[tokio::test]
     async fn cancel_stops_the_process_and_queue_moves_on() {
         let (_keep, paths, job) = fake("import time\ntime.sleep(60)\n");
         let downloads = Arc::new(Downloads::default());

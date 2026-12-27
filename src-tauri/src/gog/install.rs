@@ -2,6 +2,7 @@ use super::library::{self, newest, text, Record};
 use super::{auth, cli, setup};
 use crate::downloads::{Downloads, Job, Status};
 use crate::library::InstallSize;
+use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::progress::Progress;
 use crate::settings;
@@ -9,7 +10,7 @@ use nix::unistd::Pid;
 use serde_json::Value;
 use std::path::{Component, Path, PathBuf};
 use std::process::Stdio;
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::BufReader;
 
 #[derive(Debug, PartialEq)]
 struct Info {
@@ -114,8 +115,8 @@ async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path,
     let start = record.len();
     let mut progress = Progress::default();
     if let Some(stderr) = child.stderr.take() {
-        let mut lines = BufReader::new(stderr).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
+        let mut reader = BufReader::new(stderr);
+        while let Some(line) = lines::next(&mut reader).await {
             record.push_str(line.split('?').next().unwrap_or_default());
             record.push('\n');
             if progress.read(&line) {
@@ -135,8 +136,7 @@ async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path,
 }
 
 pub async fn uninstall(paths: &Paths, id: &str) -> Result<(), String> {
-    let mut records = library::installed(paths);
-    let record = records.remove(id).ok_or("This game isn't installed.")?;
+    let record = library::installed(paths).remove(id).ok_or("This game isn't installed.")?;
     let folder = Path::new(&record.folder);
     if folder.exists() {
         if !folder.join(info_file(id)).is_file() {
@@ -145,6 +145,8 @@ pub async fn uninstall(paths: &Paths, id: &str) -> Result<(), String> {
         tokio::fs::remove_dir_all(folder).await.map_err(|e| format!("Couldn't delete {}: {e}", folder.display()))?;
     }
     let _ = std::fs::remove_file(manifest(paths, id));
+    let mut records = library::installed(paths);
+    records.remove(id);
     library::save_installed(paths, &records)
 }
 
@@ -218,6 +220,25 @@ elif args[0] in ('download', 'update'):
         uninstall(&paths, "7").await.unwrap();
         assert!(!folder.exists() && job.folder.exists() && !manifest(&paths, "7").exists());
         assert!(library::installed(&paths).is_empty());
+    }
+
+    #[tokio::test]
+    async fn uninstall_keeps_a_game_that_was_installed_meanwhile() {
+        let (_keep, paths, job) = fake(HELPER);
+        let folder = job.folder.join("Big");
+        for number in 0..3000 {
+            write_file(&folder.join(format!("{number}/file")), b"").unwrap();
+        }
+        write_file(&folder.join(info_file("7")), b"{}").unwrap();
+        let record = |folder: &Path| Record { folder: folder.to_string_lossy().into(), size: 1, version: "1".into(), build: "1".into() };
+        let mut records = library::Records::from([("7".to_string(), record(&folder))]);
+        library::save_installed(&paths, &records).unwrap();
+        let (removed, _) = tokio::join!(uninstall(&paths, "7"), async {
+            records.insert("8".into(), record(&job.folder));
+            library::save_installed(&paths, &records).unwrap();
+        });
+        removed.unwrap();
+        assert_eq!(library::installed(&paths).into_keys().collect::<Vec<_>>(), ["8"]);
     }
 
     #[tokio::test]

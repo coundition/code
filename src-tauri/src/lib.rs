@@ -8,6 +8,7 @@ mod gog;
 mod history;
 mod html;
 mod library;
+mod lines;
 mod network;
 mod paths;
 mod progress;

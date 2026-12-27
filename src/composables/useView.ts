@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import type { Game, Store } from '../types/game'
 import { connectable, storeNames } from '../lib/stores'
 import { useDownloads } from './useDownloads'
+import { useGameActions } from './useGameActions'
 import { useLibrary } from './useLibrary'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
@@ -15,6 +16,7 @@ export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, refreshing, refresh, find } = useLibrary()
 const { downloads, waiting, resume } = useDownloads()
+const { removing } = useGameActions()
 const { online } = useNetwork()
 const { say } = useNotice()
 const { sessions, play } = useSessions()
@@ -104,13 +106,14 @@ function select(game: Game | null) {
 function showGame(game: Game) {
   select(game)
   clearFilters()
+  search.value = ''
   place.value = 'all'
 }
 
 function activate(game: Game) {
   select(game)
   const paused = downloads.value[game.id]?.state === 'paused' && !waiting.value.includes(game.id)
-  if (sessions.value[game.id] || (downloads.value[game.id] && !paused)) return
+  if (sessions.value[game.id] || removing.value.includes(game.id) || (downloads.value[game.id] && !paused)) return
   if (!online.value && (paused || !(game.installed || game.needs_launcher))) return say("You're offline. Try again once you're back online.")
   if (paused) return resume(game.id)
   if (game.installed) play(game.id)

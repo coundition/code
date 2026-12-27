@@ -276,7 +276,7 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
             Ok(launch) => runner::play(&paths, &sessions, launch, report).await,
             Err(error) => Err(error),
         }
-        .and_then(|time| history::add(&paths, &id, time));
+        .and_then(|time| if time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
         sessions.end(&id);
         report(Session::Stopped { error: result.err() });
     });
