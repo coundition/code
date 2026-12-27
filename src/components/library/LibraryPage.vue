@@ -33,7 +33,7 @@ async function move(event: KeyboardEvent) {
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
-        <p>{{ search ? `You can't play the games that match "${search}" here.` : "You can't play these games here." }}</p>
+        <p>{{ search ? `The games that match "${search}" aren't supported.` : "These games aren't supported." }}</p>
         <BaseButton @click="showUnplayable = true">Show anyway</BaseButton>
       </template>
       <template v-else-if="filters.length">
