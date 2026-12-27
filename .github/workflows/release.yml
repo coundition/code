@@ -13,9 +13,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  versions:
+    name: Compare the versions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node scripts/release.mjs
+
   build:
+    name: Build the ${{ matrix.kind }}
+    needs: versions
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    strategy:
+      matrix:
+        kind: [rpm, deb, AppImage]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -23,8 +37,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
-      - name: Compare the versions
-        run: node scripts/release.mjs
       - name: Install system libraries
         run: |
           sudo apt-get update
@@ -37,36 +49,43 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
-        run: pnpm tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'
-      - name: Collect the files
+          KIND: ${{ matrix.kind }}
+        run: pnpm tauri build --bundles "${KIND,,}" --config '{"bundle":{"createUpdaterArtifacts":true}}'
+      - name: Collect the file
+        env:
+          KIND: ${{ matrix.kind }}
         run: |
           mkdir release
-          for kind in rpm deb AppImage; do
-            file=$(ls src-tauri/target/release/bundle/"${kind,,}"/*."$kind")
-            cp "$file" "release/Coundition.$kind"
-            cp "$file.sig" "release/Coundition.$kind.sig"
-          done
-          cp CHANGELOG.md release/
-          node scripts/release.mjs release
-          rm release/*.sig
-          ls -l release
+          file=$(ls src-tauri/target/release/bundle/"${KIND,,}"/*."$KIND")
+          cp "$file" "release/Coundition.$KIND"
+          cp "$file.sig" "release/Coundition.$KIND.sig"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: release
+          name: release-${{ matrix.kind }}
           path: release
           retention-days: 3
 
   publish:
+    name: Publish
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: release
+          pattern: release-*
+          merge-multiple: true
           path: release
+      - name: Write latest.json
+        run: |
+          cp CHANGELOG.md release/
+          node scripts/release.mjs release
+          rm release/*.sig
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
