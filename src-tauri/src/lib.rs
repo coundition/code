@@ -89,6 +89,7 @@ pub fn run() {
             commands::game_play,
             commands::game_stop,
             commands::quit,
+            commands::set_tray_games,
         ])
         .build(tauri::generate_context!())
         .expect("Coundition couldn't start")

@@ -82,6 +82,12 @@ export type Session = 'starting' | 'preparing' | 'running'
 
 export type SessionUpdate = { id: string } & ({ state: Session } | { state: 'stopped'; error: string | null })
 
+export interface TrayGame {
+  id: string
+  label: string
+  enabled: boolean
+}
+
 export type Obstacle = 'game' | 'download'
 
 export type SignInUpdate = { store: Connectable } & (

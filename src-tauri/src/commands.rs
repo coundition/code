@@ -1,5 +1,5 @@
 use crate::about::{self, About};
-use crate::background;
+use crate::background::{self, TrayGame};
 use crate::compat;
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::history;
@@ -281,6 +281,9 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
         }
         .and_then(|time| if time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
         sessions.end(&id);
+        if result.is_err() {
+            background::show(&app);
+        }
         report(Session::Stopped { error: result.err() });
     });
     Ok(())
@@ -294,4 +297,9 @@ pub fn game_stop(sessions: State<Sessions>, id: String) -> Answer<()> {
 #[tauri::command]
 pub fn quit(app: AppHandle, stop_downloads: bool) {
     background::quit(&app, stop_downloads);
+}
+
+#[tauri::command]
+pub fn set_tray_games(app: AppHandle, games: Option<Vec<TrayGame>>) -> Answer<()> {
+    background::set_tray_games(&app, games).map_err(|e| format!("Couldn't update the tray menu: {e}"))
 }

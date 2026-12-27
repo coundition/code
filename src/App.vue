@@ -22,6 +22,7 @@ import { useNotice } from './composables/useNotice'
 import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
+import { useTray } from './composables/useTray'
 import { useView } from './composables/useView'
 import { onShortcut } from './lib/menus'
 
@@ -39,7 +40,7 @@ onMounted(async () => {
     const { settings, load } = useSettings()
     await load()
     place.value = settings.value!.start_page
-    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start()])))
+    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
     await start()
   } catch (error) {
     fail(error)

@@ -2,10 +2,10 @@ use crate::downloads::Downloads;
 use crate::paths::Paths;
 use crate::runner::Sessions;
 use crate::settings;
-use serde::Serialize;
-use tauri::menu::{MenuBuilder, MenuEvent};
+use serde::{Deserialize, Serialize};
+use tauri::menu::{Menu, MenuBuilder, MenuEvent, MenuItemBuilder};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Manager, Wry};
 
 const TRAY: &str = "coundition";
 
@@ -14,6 +14,13 @@ const TRAY: &str = "coundition";
 enum Obstacle {
     Game,
     Download,
+}
+
+#[derive(Deserialize)]
+pub struct TrayGame {
+    id: String,
+    label: String,
+    enabled: bool,
 }
 
 fn obstacle(playing: bool, downloading: bool, stop_downloads: bool) -> Option<Obstacle> {
@@ -26,15 +33,44 @@ fn obstacle(playing: bool, downloading: bool, stop_downloads: bool) -> Option<Ob
     }
 }
 
+fn menu(app: &AppHandle, games: Option<Vec<TrayGame>>) -> tauri::Result<Menu<Wry>> {
+    let mut menu = MenuBuilder::new(app);
+    match games {
+        Some(games) => {
+            for game in &games {
+                let label = game.label.replace('&', "&&");
+                menu = menu.item(&MenuItemBuilder::with_id(format!("game:{}", game.id), label).enabled(game.enabled).build(app)?);
+            }
+            if !games.is_empty() {
+                menu = menu.separator();
+            }
+            menu = menu.text("page:all", "Library").text("page:downloads", "Downloads").text("page:settings", "Settings");
+        }
+        None => menu = menu.text("show", "Show Coundition"),
+    }
+    menu.separator().text("quit", "Quit Coundition").build()
+}
+
+pub fn set_tray_games(app: &AppHandle, games: Option<Vec<TrayGame>>) -> tauri::Result<()> {
+    match app.tray_by_id(TRAY) {
+        Some(tray) => tray.set_menu(Some(menu(app, games)?)),
+        None => Ok(()),
+    }
+}
+
 pub fn add_tray(app: &AppHandle) -> tauri::Result<()> {
-    let menu = MenuBuilder::new(app).text("show", "Show Coundition").text("quit", "Quit").build()?;
     let mut tray = TrayIconBuilder::with_id(TRAY)
         .title("Coundition")
-        .menu(&menu)
+        .menu(&menu(app, None)?)
         .on_menu_event(|app, event: MenuEvent| match event.id().as_ref() {
             "show" => show(app),
             "quit" => quit(app, false),
-            _ => {}
+            item => {
+                if item.starts_with("page:") {
+                    show(app);
+                }
+                let _ = app.emit("app://tray", item);
+            }
         })
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, .. } = event {
