@@ -10,6 +10,7 @@ const refreshing = ref<Store[]>([])
 const problems = ref<Partial<Record<Connectable, string>>>({})
 const problem = computed(() => [...new Set(Object.values(problems.value))].join(' '))
 const again = new Set<Connectable>()
+const checking = new Set<Connectable>()
 const installed = computed(() => games.value.filter((game) => game.installed))
 const updates = computed(() => games.value.filter(hasUpdate))
 
@@ -28,6 +29,14 @@ async function report(store: Connectable, text: string) {
   if (online && games.value.length) fail(problem.value)
 }
 
+async function checkSupport(store: Connectable) {
+  if (checking.has(store)) return
+  checking.add(store)
+  const changed = await backend.checkSupport(store).catch(() => false)
+  checking.delete(store)
+  if (changed) await reload()
+}
+
 async function refresh(store: Connectable) {
   if (refreshing.value.includes(store)) {
     again.add(store)
@@ -38,6 +47,7 @@ async function refresh(store: Connectable) {
   try {
     await backend.refreshLibrary(store)
     await reload()
+    checkSupport(store)
   } catch (error) {
     await report(store, String(error))
   } finally {

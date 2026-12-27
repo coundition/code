@@ -61,7 +61,7 @@ fn is_fresh(file: &Path) -> bool {
     age.is_some_and(|age| age < KEEP)
 }
 
-async fn get(client: &Client, url: &str) -> Result<Option<Value>, String> {
+pub async fn get(client: &Client, url: &str) -> Result<Option<Value>, String> {
     let answer = client.get(url).send().await.map_err(|_| UNREACHABLE)?;
     if answer.status() == StatusCode::NOT_FOUND {
         return Ok(None);
@@ -109,7 +109,7 @@ async fn fetch(game: &Game) -> Result<Option<About>, String> {
     Ok(Some(about))
 }
 
-fn steam_ids(release: &Value) -> Vec<&str> {
+pub fn steam_ids(release: &Value) -> Vec<&str> {
     let releases = release["game"]["releases"].as_array().into_iter().flatten();
     releases
         .filter(|other| other["platform_id"] == "steam")
@@ -125,12 +125,16 @@ fn same_game(a: &str, b: &str) -> bool {
     !a.is_empty() && !b.is_empty() && (a.starts_with(&b) || b.starts_with(&a))
 }
 
+pub fn is_about(release: &Value, title: &str) -> bool {
+    let titles = [&release["title"], &release["game"]["title"]].into_iter().flat_map(|names| [&names["*"], &names["en-US"]]);
+    titles.filter_map(text).any(|name| same_game(&name, title))
+}
+
 fn read(release: &Value, title: &str) -> Option<About> {
-    let game = &release["game"];
-    let titles = [&release["title"], &game["title"]].into_iter().flat_map(|names| [&names["*"], &names["en-US"]]);
-    if !titles.filter_map(text).any(|name| same_game(&name, title)) {
+    if !is_about(release, title) {
         return None;
     }
+    let game = &release["game"];
     let list = |key: &str| game[key].as_array().into_iter().flatten();
     let names = |key: &str| list(key).filter_map(|entry| text(&entry["name"]).or(text(&entry["name"]["*"]))).collect::<Vec<_>>();
     let (genres, developers, publishers) = (names("genres"), names("developers"), names("publishers"));

@@ -21,6 +21,7 @@ export interface Game {
   needs_launcher: string | null
   installed: Installed | null
   played: { last: number; seconds: number } | null
+  unsupported: boolean
 }
 
 export interface Settings {

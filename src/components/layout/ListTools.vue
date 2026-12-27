@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Funnel, LayoutGrid, List, Proportions } from '@lucide/vue'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Eye, EyeOff, Funnel, LayoutGrid, List, Proportions } from '@lucide/vue'
 import { useView } from '../../composables/useView'
 import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, sortNames } from '../../lib/listMenus'
 import BaseButton from '../ui/BaseButton.vue'
 import IconButton from '../ui/IconButton.vue'
 
-const { filters, sort, reversed, layout } = useView()
+const { filters, sort, reversed, layout, unsupported, showUnsupported } = useView()
 </script>
 
 <template>
   <div class="tools">
+    <BaseButton
+      v-if="unsupported.length"
+      v-tip
+      look="quiet"
+      class="tool long"
+      :icon="showUnsupported ? Eye : EyeOff"
+      :aria-label="`${showUnsupported ? 'Hide' : 'Show'} games not supported on Linux, ${unsupported.length}`"
+      :aria-current="showUnsupported || undefined"
+      @click="showUnsupported = !showUnsupported"
+    >
+      <span>Unsupported</span> <small>{{ unsupported.length }}</small>
+    </BaseButton>
     <BaseButton
       v-tip
       look="quiet"
@@ -56,6 +68,18 @@ span {
 
 small {
   font-size: 12px;
+}
+
+@container (max-width: 780px) {
+  .long {
+    width: 32px;
+    padding: 0;
+  }
+
+  .long span,
+  .long small {
+    display: none;
+  }
 }
 
 @container (max-width: 620px) {

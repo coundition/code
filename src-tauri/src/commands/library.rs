@@ -5,6 +5,7 @@ use crate::gog;
 use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
 use crate::stores::Store;
+use crate::support;
 use crate::videos::Videos;
 use tauri::State;
 
@@ -16,6 +17,11 @@ pub fn library_cached(paths: State<Paths>) -> Vec<Game> {
 #[tauri::command]
 pub async fn library_refresh(paths: State<'_, Paths>, store: Store) -> Answer<()> {
     library::refresh(&paths, store).await
+}
+
+#[tauri::command]
+pub async fn library_support(paths: State<'_, Paths>, store: Store) -> Answer<bool> {
+    support::check(&paths, store).await
 }
 
 #[tauri::command]

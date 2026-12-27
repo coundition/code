@@ -83,7 +83,7 @@ Games go to `~/Games` unless you pick another folder. Everything else is in `~/.
 | `redist/` | Libraries that GOG games share |
 | `icons/` | Game icons for the shortcuts |
 | `logs/` | The last run and the last download of each game |
-| `cache/` | Library lists and game details |
+| `cache/` | Library lists, game details, and which games don't support Linux |
 
 A game with a shortcut also has `coundition-<store>-<game>.desktop`, in `~/.local/share/applications` and in your desktop folder. It runs `coundition --play <game>`, which starts the game without opening the window. Uninstalling the game deletes both.
 

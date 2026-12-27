@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useAccounts } from '../../composables/useAccounts'
-import { useLibrary } from '../../composables/useLibrary'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { bytes } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
@@ -13,12 +13,12 @@ import StoreRow from './StoreRow.vue'
 
 const props = defineProps<{ store: Connectable }>()
 const { accounts, signOut } = useAccounts()
-const { games } = useLibrary()
+const { visible } = useSupport()
 const { place } = useView()
 const asking = ref(false)
 
 const facts = computed(() => {
-  const own = games.value.filter((game) => game.store === props.store)
+  const own = visible.value.filter((game) => game.store === props.store)
   const installed = own.filter((game) => game.installed)
   const list = [`${own.length} ${own.length === 1 ? 'game' : 'games'}`]
   if (installed.length) list.push(`${installed.length} installed`, `${bytes(installed.reduce((sum, game) => sum + game.installed!.size, 0))} on disk`)

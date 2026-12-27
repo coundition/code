@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowDownToLine, CircleArrowUp, HardDrive, LayoutGrid, Plug, Settings } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
@@ -11,11 +12,12 @@ import DownloadStatus from './DownloadStatus.vue'
 import SideItem from './SideItem.vue'
 
 const { downloads } = useDownloads()
-const { games, installed, updates, refreshing } = useLibrary()
+const { installed, updates, refreshing } = useLibrary()
+const { visible } = useSupport()
 const { place, stores } = useView()
 
 const places = computed(() => [
-  { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: games.value.length },
+  { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: visible.value.length },
   { id: 'installed' as const, label: 'Installed', icon: HardDrive, count: installed.value.length },
   { id: 'updates' as const, label: 'Updates', icon: CircleArrowUp, count: updates.value.length },
   { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: Object.keys(downloads.value).length },

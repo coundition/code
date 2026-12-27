@@ -7,6 +7,7 @@ import { useLibrary } from './useLibrary'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
+import { useSupport } from './useSupport'
 
 export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | 'settings' | Store
 export type Sort = 'name' | 'played' | 'size'
@@ -15,6 +16,7 @@ export type CoverSize = 'small' | 'medium' | 'large'
 export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, refreshing, refresh, find } = useLibrary()
+const { showUnsupported, cannotRun, visible } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
 const { removing } = useGameActions()
 const { online } = useNetwork()
@@ -45,8 +47,8 @@ const isList = computed(() => !['downloads', 'connectors', 'settings'].includes(
 
 const stores = computed(() =>
   (Object.keys(storeNames) as Store[])
-    .map((id) => ({ id, name: storeNames[id], count: games.value.filter((game) => game.store === id).length }))
-    .filter((store) => store.count),
+    .map((id) => ({ id, name: storeNames[id], count: visible.value.filter((game) => game.store === id).length }))
+    .filter((store) => games.value.some((game) => game.store === store.id)),
 )
 
 const listStores = computed(() => {
@@ -84,9 +86,12 @@ function passes(game: Game) {
 
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
 
+const unsupported = computed(() => list.value.filter(cannotRun))
+const matches = (game: Game) => passes(game) && game.title.toLowerCase().includes(search.value.trim().toLowerCase())
+const hidesMatches = computed(() => !showUnsupported.value && unsupported.value.some(matches))
+
 const shown = computed(() => {
-  const words = search.value.trim().toLowerCase()
-  const found = list.value.filter((game) => passes(game) && game.title.toLowerCase().includes(words))
+  const found = list.value.filter((game) => (showUnsupported.value || !cannotRun(game)) && matches(game))
   const way = reversed.value ? -1 : 1
   return found.sort((a, b) => {
     const byTitle = a.title.localeCompare(b.title)
@@ -105,6 +110,7 @@ function select(game: Game | null) {
 
 function showGame(game: Game) {
   select(game)
+  if (cannotRun(game)) showUnsupported.value = true
   clearFilters()
   search.value = ''
   place.value = 'all'
@@ -135,6 +141,9 @@ export const useView = () => ({
   stores,
   listRefreshing,
   refreshList,
+  unsupported,
+  showUnsupported,
+  hidesMatches,
   shown,
   selected,
   select,

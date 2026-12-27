@@ -2,7 +2,7 @@ use crate::history::{self, Played};
 use crate::paths::{write_file, Paths};
 use crate::shortcuts::Shortcuts;
 use crate::stores::Store;
-use crate::{epic, gog};
+use crate::{epic, gog, support};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -18,6 +18,8 @@ pub struct Game {
     pub latest_version: Option<String>,
     pub installed: Option<Installed>,
     pub played: Option<Played>,
+    #[serde(default)]
+    pub unsupported: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -65,7 +67,10 @@ pub fn cached(paths: &Paths) -> Vec<Game> {
     let history = history::load(paths);
     let mut games = [epic_games, gog_games].concat();
     let shortcuts = Shortcuts::find();
+    let verdicts = Store::ALL.map(|store| (store, support::load(paths, store)));
     for game in &mut games {
+        let known = verdicts.iter().find(|(store, _)| *store == game.store);
+        game.unsupported = known.and_then(|(_, list)| list.get(&game.id)).is_some_and(|verdict| verdict.unsupported);
         game.played = history.get(&game.id).cloned();
         if let Some(installed) = &mut game.installed {
             installed.shortcut = shortcuts.as_ref().is_some_and(|shortcuts| shortcuts.exists(game.store, &game.id));

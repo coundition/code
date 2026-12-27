@@ -10,6 +10,7 @@ export const backend = {
   signOut: (store: Connectable) => invoke<void>('sign_out', { store }),
   cachedLibrary: () => invoke<Game[]>('library_cached'),
   refreshLibrary: (store: Connectable) => invoke<void>('library_refresh', { store }),
+  checkSupport: (store: Connectable) => invoke<boolean>('library_support', { store }),
   installSize: (id: string) => invoke<InstallSize>('install_size', { id }),
   about: (id: string) => invoke<About | null>('game_about', { id }),
   settings: () => invoke<Settings>('settings_get'),

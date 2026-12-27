@@ -21,6 +21,7 @@ mod shortcuts;
 mod sign_in;
 mod storage;
 mod stores;
+mod support;
 mod system;
 mod videos;
 
@@ -79,6 +80,7 @@ pub fn run() {
             commands::library::game_about,
             commands::library::library_cached,
             commands::library::library_refresh,
+            commands::library::library_support,
             commands::library::install_size,
             commands::app::settings_get,
             commands::app::settings_save,

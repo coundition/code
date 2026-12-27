@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLibrary } from '../../composables/useLibrary'
+import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import type { Connectable } from '../../types/game'
 import Cover from '../library/Cover.vue'
@@ -9,11 +9,11 @@ import PressArea from '../ui/PressArea.vue'
 const MOST = 24
 
 const props = defineProps<{ store: Connectable }>()
-const { games } = useLibrary()
+const { visible } = useSupport()
 const { showGame } = useView()
 
 const first = computed(() =>
-  games.value
+  visible.value
     .filter((game) => game.store === props.store)
     .sort((a, b) => (b.played?.last ?? 0) - (a.played?.last ?? 0) || Number(!!b.installed) - Number(!!a.installed) || a.title.localeCompare(b.title))
     .slice(0, MOST),
