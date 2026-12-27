@@ -12,7 +12,7 @@ import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem } = useLibrary()
-const { place, search, filters, clearFilters, shown, showUnsupported, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
+const { place, search, filters, clearFilters, shown, showUnplayable, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
@@ -33,8 +33,8 @@ async function move(event: KeyboardEvent) {
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
-        <p>{{ search ? `The games that match "${search}" aren't supported on Linux.` : "These games aren't supported on Linux." }}</p>
-        <BaseButton @click="showUnsupported = true">Show anyway</BaseButton>
+        <p>{{ search ? `You can't play the games that match "${search}" here.` : "You can't play these games here." }}</p>
+        <BaseButton @click="showUnplayable = true">Show anyway</BaseButton>
       </template>
       <template v-else-if="filters.length">
         <p>{{ search ? `No game matches "${search}" with these filters.` : 'No game matches these filters.' }}</p>

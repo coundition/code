@@ -26,7 +26,7 @@ const facts = computed(() => {
   const { installed, played, developer } = props.game
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
-  if (props.game.unsupported) list.push(['Linux', 'Not supported'])
+  if (props.game.linux === 'blocked') list.push(['Linux', 'Not supported'])
   if (installable.value && (size.value || idle.value)) {
     const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])

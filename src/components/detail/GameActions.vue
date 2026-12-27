@@ -32,6 +32,7 @@ const download = computed(() => downloads.value[props.game.id])
     <BaseButton v-else-if="hasUpdate(game) && !session" :icon="CircleArrowUp" :disabled="!online" @click="update(game)">Update</BaseButton>
     <IconButton v-if="game.installed && !plain" look="filled" label="More actions" :icon="Ellipsis" aria-haspopup="menu" @click="openGameMenu(game, $event)" />
     <span v-if="!online && !game.installed && !game.needs_launcher" class="note">{{ download ? 'The download picks up from here once you\'re back online.' : 'You\'re offline. You can install this game once you\'re back online.' }}</span>
+    <span v-if="game.linux === 'offline_only'" class="note">Online mode doesn't work on Linux.</span>
     <span v-if="session === 'preparing'" class="note">Setting up Proton. The first start can take a few minutes.</span>
   </div>
 </template>

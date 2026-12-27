@@ -65,7 +65,7 @@ fn from_legendary(entry: &Value) -> Option<Game> {
         latest_version: text(&entry["asset_infos"]["Windows"]["build_version"]),
         installed: None,
         played: None,
-        unsupported: false,
+        linux: Default::default(),
     })
 }
 

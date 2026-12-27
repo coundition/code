@@ -6,10 +6,10 @@ import { useLibrary } from './useLibrary'
 const { games } = useLibrary()
 const { downloads } = useDownloads()
 
-const showUnsupported = ref(localStorage.getItem('show-unsupported') === 'true')
-const cannotRun = (game: Game) => game.unsupported && !game.installed && !downloads.value[game.id]
-const visible = computed(() => (showUnsupported.value ? games.value : games.value.filter((game) => !cannotRun(game))))
+const showUnplayable = ref(localStorage.getItem('show-unplayable') === 'true')
+const cannotRun = (game: Game) => (game.linux === 'blocked' || !!game.needs_launcher) && !game.installed && !downloads.value[game.id]
+const visible = computed(() => (showUnplayable.value ? games.value : games.value.filter((game) => !cannotRun(game))))
 
-watch(showUnsupported, (value) => localStorage.setItem('show-unsupported', String(value)))
+watch(showUnplayable, (value) => localStorage.setItem('show-unplayable', String(value)))
 
-export const useSupport = () => ({ showUnsupported, cannotRun, visible })
+export const useSupport = () => ({ showUnplayable, cannotRun, visible })

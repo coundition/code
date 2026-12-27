@@ -5,22 +5,22 @@ import { directionNames, openCoverMenu, openFilterMenu, openSortMenu, sortNames 
 import BaseButton from '../ui/BaseButton.vue'
 import IconButton from '../ui/IconButton.vue'
 
-const { filters, sort, reversed, layout, unsupported, showUnsupported } = useView()
+const { filters, sort, reversed, layout, unplayable, showUnplayable } = useView()
 </script>
 
 <template>
   <div class="tools">
     <BaseButton
-      v-if="unsupported.length"
+      v-if="unplayable.length"
       v-tip
       look="quiet"
       class="tool long"
-      :icon="showUnsupported ? Eye : EyeOff"
-      :aria-label="`${showUnsupported ? 'Hide' : 'Show'} games not supported on Linux, ${unsupported.length}`"
-      :aria-current="showUnsupported || undefined"
-      @click="showUnsupported = !showUnsupported"
+      :icon="showUnplayable ? Eye : EyeOff"
+      :aria-label="`${showUnplayable ? 'Hide' : 'Show'} games you can\'t play here, ${unplayable.length}`"
+      :aria-current="showUnplayable || undefined"
+      @click="showUnplayable = !showUnplayable"
     >
-      <span>Unsupported</span> <small>{{ unsupported.length }}</small>
+      <span>Can't play here</span> <small>{{ unplayable.length }}</small>
     </BaseButton>
     <BaseButton
       v-tip

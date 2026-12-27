@@ -16,7 +16,7 @@ export type CoverSize = 'small' | 'medium' | 'large'
 export type Filter = 'installed' | 'missing' | 'unplayed'
 
 const { games, installed, updates, refreshing, refresh, find } = useLibrary()
-const { showUnsupported, cannotRun, visible } = useSupport()
+const { showUnplayable, cannotRun, visible } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
 const { removing } = useGameActions()
 const { online } = useNetwork()
@@ -86,12 +86,12 @@ function passes(game: Game) {
 
 const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
 
-const unsupported = computed(() => list.value.filter(cannotRun))
+const unplayable = computed(() => list.value.filter(cannotRun))
 const matches = (game: Game) => passes(game) && game.title.toLowerCase().includes(search.value.trim().toLowerCase())
-const hidesMatches = computed(() => !showUnsupported.value && unsupported.value.some(matches))
+const hidesMatches = computed(() => !showUnplayable.value && unplayable.value.some(matches))
 
 const shown = computed(() => {
-  const found = list.value.filter((game) => (showUnsupported.value || !cannotRun(game)) && matches(game))
+  const found = list.value.filter((game) => (showUnplayable.value || !cannotRun(game)) && matches(game))
   const way = reversed.value ? -1 : 1
   return found.sort((a, b) => {
     const byTitle = a.title.localeCompare(b.title)
@@ -110,7 +110,7 @@ function select(game: Game | null) {
 
 function showGame(game: Game) {
   select(game)
-  if (cannotRun(game)) showUnsupported.value = true
+  if (cannotRun(game)) showUnplayable.value = true
   clearFilters()
   search.value = ''
   place.value = 'all'
@@ -141,8 +141,8 @@ export const useView = () => ({
   stores,
   listRefreshing,
   refreshList,
-  unsupported,
-  showUnsupported,
+  unplayable,
+  showUnplayable,
   hidesMatches,
   shown,
   selected,

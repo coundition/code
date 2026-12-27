@@ -154,7 +154,7 @@ fn game(product: &Product, old: Option<Game>) -> Game {
             latest_version: None,
             installed: None,
             played: None,
-            unsupported: false,
+            linux: Default::default(),
         },
     }
 }
