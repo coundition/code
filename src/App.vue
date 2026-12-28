@@ -30,7 +30,7 @@ import { useView } from './composables/useView'
 import { onShortcut } from './lib/shortcuts'
 
 const { connected, ready, start } = useAccounts()
-const { place, isList, selected } = useView()
+const { place, scope, isList, selected } = useView()
 const { settings, open: settingsOpen, load } = useSettings()
 const { fail } = useNotice()
 
@@ -46,7 +46,7 @@ onMounted(async () => {
   useNetwork().start()
   try {
     await load()
-    place.value = settings.value!.start_page
+    scope.value = settings.value!.start_page
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
     stops.push(await useLaunch().start())
     await start()

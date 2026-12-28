@@ -9,13 +9,14 @@ import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
-export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | Store
+export type Place = 'all' | 'downloads' | 'connectors' | Store
 export type Sort = 'name' | 'played' | 'size'
 export type Layout = 'covers' | 'table'
 export type CoverSize = 'small' | 'medium' | 'large'
-export type Filter = 'installed' | 'missing' | 'unplayed'
+export type Filter = 'missing' | 'unplayed'
+export type Scope = 'all' | 'installed'
 
-const { games, installed, updates, refreshing, refresh, find } = useLibrary()
+const { games, refreshing, refresh, find } = useLibrary()
 const { showing, canInstall, isUnsupported, visible, leaveOnly } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
 const { removing } = useGameActions()
@@ -24,6 +25,7 @@ const { say } = useNotice()
 const { sessions, play } = useSessions()
 
 const place = ref<Place>('all')
+const scope = ref<Scope>('all')
 const layout = ref<Layout>(localStorage.getItem('layout') === 'table' ? 'table' : 'covers')
 const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
 const reversed = ref(localStorage.getItem('reversed') === 'true')
@@ -41,6 +43,7 @@ watch(place, () => {
   clearFilters()
   leaveOnly()
 })
+watch(scope, () => (filters.value = filters.value.filter((filter) => filter !== 'missing')))
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
   if (value && !isList.value) place.value = 'all'
@@ -63,12 +66,18 @@ const refreshList = () => Promise.all(listStores.value.map(refresh))
 
 const list = computed(() => {
   if (place.value === 'all' || !isList.value) return games.value
-  if (place.value === 'installed') return installed.value
-  if (place.value === 'updates') return updates.value
   return games.value.filter((game) => game.store === place.value)
 })
 
-const opposite: Partial<Record<Filter, Filter>> = { installed: 'missing', missing: 'installed' }
+const scopes = computed(() => [
+  { value: 'all' as const, label: `All ${list.value.filter((game) => visible.value.includes(game)).length}` },
+  { value: 'installed' as const, label: `Installed ${list.value.filter((game) => game.installed).length}` },
+])
+
+function openScope(next: Scope) {
+  scope.value = next
+  open('all')
+}
 
 function open(next: Place) {
   place.value = next
@@ -78,7 +87,7 @@ function open(next: Place) {
 function toggleFilter(filter: Filter) {
   filters.value = filters.value.includes(filter)
     ? filters.value.filter((other) => other !== filter)
-    : [...filters.value.filter((other) => other !== opposite[filter]), filter]
+    : [...filters.value, filter]
 }
 
 function clearFilters() {
@@ -87,7 +96,7 @@ function clearFilters() {
 
 function passes(game: Game) {
   const on = filters.value
-  if (on.includes('installed') && !game.installed) return false
+  if (scope.value === 'installed' && showing.value !== 'only' && !game.installed) return false
   if (on.includes('missing') && game.installed) return false
   return !(on.includes('unplayed') && game.played)
 }
@@ -125,6 +134,7 @@ function showGame(game: Game) {
   leaveOnly()
   clearFilters()
   search.value = ''
+  if (!game.installed) scope.value = 'all'
   place.value = 'all'
 }
 
@@ -141,6 +151,9 @@ function activate(game: Game) {
 export const useView = () => ({
   place,
   open,
+  scope,
+  scopes,
+  openScope,
   isList,
   layout,
   coverSize,

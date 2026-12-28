@@ -7,6 +7,7 @@ import { useGameActions } from './useGameActions'
 import { useLibrary } from './useLibrary'
 import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
+import { useSettings } from './useSettings'
 import { useView, type Place } from './useView'
 
 const GAMES = 5
@@ -17,6 +18,7 @@ const { sessions, stop } = useSessions()
 const { downloads } = useDownloads()
 const { removing } = useGameActions()
 const { place, activate } = useView()
+const { open: settingsOpen } = useSettings()
 const { fail } = useNotice()
 
 const games = computed<TrayGame[] | null>(() => {
@@ -38,7 +40,8 @@ const games = computed<TrayGame[] | null>(() => {
 function choose(item: string) {
   const [kind, id] = item.split(':')
   if (kind === 'page') {
-    place.value = id as Place
+    if (id === 'settings') settingsOpen.value = true
+    else place.value = id as Place
     return
   }
   const game = find(id)

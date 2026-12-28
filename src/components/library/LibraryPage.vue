@@ -7,14 +7,15 @@ import { useView } from '../../composables/useView'
 import { openListMenu } from '../../lib/listMenus'
 import { openGameMenu } from '../../lib/menus'
 import BaseButton from '../ui/BaseButton.vue'
+import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem } = useLibrary()
-const { place, search, filters, clearFilters, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
-const { toggle } = useSupport()
+const { scope, scopes, search, filters, clearFilters, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
+const { showing, toggle } = useSupport()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
 
@@ -32,6 +33,7 @@ async function move(event: KeyboardEvent) {
 </script>
 
 <template>
+  <div v-if="games.length && showing !== 'only'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
@@ -43,8 +45,10 @@ async function move(event: KeyboardEvent) {
         <BaseButton @click="clearFilters">Clear filters</BaseButton>
       </template>
       <p v-else-if="search">No game matches "{{ search }}".</p>
-      <p v-else-if="games.length && place === 'updates'">Everything is up to date.</p>
-      <p v-else-if="games.length">Nothing installed yet. Pick a game from All games.</p>
+      <template v-else-if="games.length">
+        <p>Nothing installed yet.</p>
+        <BaseButton @click="scope = 'all'">Show all games</BaseButton>
+      </template>
       <p v-else-if="refreshing.length" class="loading"><LoaderMark /> <LoadingText>Loading your games. A big library can take a minute the first time.</LoadingText></p>
       <template v-else>
         <p>{{ problem || 'No games yet. If you just got one, refresh.' }}</p>
@@ -68,6 +72,12 @@ async function move(event: KeyboardEvent) {
 </template>
 
 <style scoped>
+.scope {
+  display: flex;
+  flex: none;
+  padding: 0 20px 8px;
+}
+
 .page {
   flex: 1;
   min-height: 0;

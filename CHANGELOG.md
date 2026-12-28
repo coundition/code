@@ -4,6 +4,9 @@
 
 - Updates to the rpm and deb packages install without asking for your password.
 - Settings open in a window over the page you are on, with the sections General, Library, Shortcuts, About, Downloads, Storage, and Playing.
+- The sidebar has Library and Downloads in place of All games, Installed, Updates, and Downloads.
+- All and Installed are a switch above the games, on the Library page and on every store's page.
+- Game updates are listed on the Downloads page, each with an Update button.
 - Settings > Library has the cover size next to the layout and the sort order.
 
 ### Fixed

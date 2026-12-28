@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLine, CircleArrowUp, HardDrive, LayoutGrid, Plug, Settings } from '@lucide/vue'
+import { ArrowDownToLine, Library, Plug, Settings } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
 import { useSettings } from '../../composables/useSettings'
@@ -14,16 +14,14 @@ import SideItem from './SideItem.vue'
 import UpdateItem from '../updates/UpdateItem.vue'
 
 const { downloads } = useDownloads()
-const { installed, updates, refreshing } = useLibrary()
+const { updates, refreshing } = useLibrary()
 const { open: settingsOpen } = useSettings()
 const { visible } = useSupport()
 const { place, open, stores } = useView()
 
 const places = computed(() => [
-  { id: 'all' as const, label: 'All games', icon: LayoutGrid, count: visible.value.length },
-  { id: 'installed' as const, label: 'Installed', icon: HardDrive, count: installed.value.length },
-  { id: 'updates' as const, label: 'Updates', icon: CircleArrowUp, count: updates.value.length },
-  { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: Object.keys(downloads.value).length },
+  { id: 'all' as const, label: 'Library', icon: Library, count: visible.value.length },
+  { id: 'downloads' as const, label: 'Downloads', icon: ArrowDownToLine, count: new Set([...Object.keys(downloads.value), ...updates.value.map((game) => game.id)]).size },
 ])
 </script>
 

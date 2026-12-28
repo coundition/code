@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useDownloads } from '../../composables/useDownloads'
+import { useGameActions } from '../../composables/useGameActions'
 import { useLibrary } from '../../composables/useLibrary'
+import { useNetwork } from '../../composables/useNetwork'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
@@ -15,7 +17,9 @@ import DiskMeter from './DiskMeter.vue'
 import GameRow from './GameRow.vue'
 
 const { downloads, waiting, finished, jobs, activeId, percentOf } = useDownloads()
-const { find, installed } = useLibrary()
+const { find, installed, updates } = useLibrary()
+const { update, removing } = useGameActions()
+const { online } = useNetwork()
 const { place } = useView()
 const { sessions } = useSessions()
 
@@ -26,6 +30,7 @@ const queued = computed(() => inState('queued'))
 const paused = computed(() => inState('paused').filter((game) => !waiting.value.includes(game.id)))
 const offline = computed(() => gamesOf(waiting.value))
 const done = computed(() => gamesOf(finished.value).filter((game) => game.installed))
+const outdated = computed(() => updates.value.filter((game) => !downloads.value[game.id]))
 const bySize = computed(() => [...installed.value].sort((a, b) => b.installed!.size - a.installed!.size))
 
 function progressNote({ id }: Game) {
@@ -48,7 +53,7 @@ const groups = computed(() =>
     { title: 'Finished', games: done.value, note: doneNote },
   ].filter((group) => group.games.length),
 )
-const idle = computed(() => !active.value && !groups.value.length)
+const idle = computed(() => !active.value && !groups.value.length && !outdated.value.length)
 </script>
 
 <template>
@@ -56,9 +61,16 @@ const idle = computed(() => !active.value && !groups.value.length)
     <div class="column">
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
       <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
-        <p>Nothing is downloading.</p>
+        <p>{{ installed.length && !outdated.length ? 'Nothing is downloading, and your games are up to date.' : 'Nothing is downloading.' }}</p>
         <BaseButton @click="place = 'all'">Browse games</BaseButton>
       </div>
+
+      <section v-if="outdated.length">
+        <h2>Updates</h2>
+        <GameRow v-for="game in outdated" :key="game.id" :game="game" :note="playedNote(game)">
+          <BaseButton look="main" :aria-label="`Update ${game.title}`" :disabled="!online || !!sessions[game.id] || removing.includes(game.id)" @click="update(game)">Update</BaseButton>
+        </GameRow>
+      </section>
 
       <section v-for="group in groups" :key="group.title">
         <h2>{{ group.title }}</h2>

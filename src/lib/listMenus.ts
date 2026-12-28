@@ -71,7 +71,7 @@ export function openCoverMenu(event: MouseEvent) {
 
 export function openFilterMenu(event: MouseEvent) {
   const [x, y] = under(event)
-  const { filters, place } = view
+  const { filters, scope } = view
   const show = () => useMenu().show(entries(), x, y)
   const entry = (value: Filter, label: string): MenuEntry => ({
     label,
@@ -83,9 +83,8 @@ export function openFilterMenu(event: MouseEvent) {
     },
   })
   const entries = (): MenuEntry[] => {
-    const onlyInstalled = place.value === 'installed' || place.value === 'updates'
     return [
-      ...(onlyInstalled ? [] : [entry('installed', 'Installed'), entry('missing', 'Not installed')]),
+      ...(scope.value === 'installed' ? [] : [entry('missing', 'Not installed')]),
       entry('unplayed', 'Not played yet'),
       'line',
       { label: 'Clear filters', disabled: !filters.value.length, run: view.clearFilters },
