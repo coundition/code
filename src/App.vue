@@ -76,7 +76,7 @@ onMounted(async () => {
       <SetupPage v-if="ready" />
     </main>
     <SettingsDialog v-if="settingsOpen" />
-    <InfoBar v-if="!settingsOpen" />
+    <InfoBar v-if="!settingsOpen" :class="{ corner: settingUp }" />
     <GameDialogs />
     <QuitDialog />
     <UpdateDialog />
@@ -96,6 +96,11 @@ onMounted(async () => {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+.app > .corner {
+  right: 16px;
+  left: auto;
 }
 
 .bare {

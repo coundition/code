@@ -42,7 +42,7 @@ watch(
     </aside>
     <Transition name="part" mode="out-in">
       <div v-if="reached >= 2" :key="layout" class="games" :class="layout">
-        <i v-for="game in 24" :key="game" />
+        <i v-for="game in 64" :key="game" />
       </div>
     </Transition>
   </div>
@@ -128,7 +128,7 @@ aside {
 }
 
 .covers {
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(104px, 8vw), 1fr));
 }
 
 .covers i {
