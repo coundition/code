@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Game, Store } from '../types/game'
 import { inOrder } from '../lib/order'
 import { connectable, storeNames } from '../lib/stores'
@@ -14,8 +14,8 @@ import { usePersonal } from './usePersonal'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
-export type Place = 'all' | 'downloads' | 'connectors' | Store | `in:${string}`
-export type Filter = 'favourite' | 'missing' | 'unplayed' | 'hidden'
+export type Place = 'all' | 'downloads' | 'connectors' | 'hidden' | Store | `in:${string}`
+export type Filter = 'favourite' | 'missing' | 'unplayed'
 export type Scope = 'all' | 'installed'
 
 const { games, refreshing, refresh, find } = useLibrary()
@@ -28,7 +28,7 @@ const { sessions, play } = useSessions()
 const { layout, sort, reversed, coverSize } = useLook()
 const { isFavourite, isHidden } = usePersonal()
 const { collections, isIn } = useCollections()
-const { faceOf, isFace, mustAsk } = useFaces()
+const { faceOf, isFace, hidden, mustAsk } = useFaces()
 
 const place = ref<Place>('all')
 const scope = ref<Scope>('all')
@@ -68,7 +68,12 @@ const listStores = computed(() => {
 const listRefreshing = computed(() => listStores.value.some((store) => refreshing.value.includes(store)))
 const refreshList = () => Promise.all(listStores.value.map(refresh))
 
+watch(hidden, (found) => {
+  if (!found.length && place.value === 'hidden') place.value = 'all'
+})
+
 const list = computed(() => {
+  if (place.value === 'hidden') return hidden.value
   if (place.value in storeNames) return games.value.filter((game) => game.store === place.value)
   const faces = games.value.filter(isFace)
   return collection.value ? faces.filter((game) => isIn(collection.value!, game)) : faces
@@ -101,18 +106,16 @@ function clearFilters() {
 
 function passes(game: Game) {
   const on = filters.value
-  if (isHidden(game) !== on.includes('hidden')) return false
+  const inHidden = place.value === 'hidden'
+  if (isHidden(game) !== inHidden) return false
   if (on.includes('favourite') && !isFavourite(game)) return false
-  if (scope.value === 'installed' && showing.value !== 'only' && !game.installed) return false
+  if (scope.value === 'installed' && !inHidden && showing.value !== 'only' && !game.installed) return false
   if (on.includes('missing') && game.installed) return false
   return !(on.includes('unplayed') && game.played)
 }
 
 const unsupported = computed(() => list.value.filter((game) => isUnsupported(game) && !isHidden(game)))
-const hidden = computed(() => list.value.filter(isHidden))
-watch(hidden, (found) => {
-  if (!found.length) filters.value = filters.value.filter((filter) => filter !== 'hidden')
-})
+const hidesHere = computed(() => list.value.some(isHidden))
 watch(unsupported, (found) => {
   if (!found.length) leaveOnly()
 })
@@ -121,7 +124,7 @@ const matches = (game: Game) => passes(game) && game.title.toLowerCase().include
 const hidesMatches = computed(() => showing.value === 'none' && unsupported.value.some(matches))
 
 const shown = computed(() => {
-  const fits = (game: Game) => filters.value.includes('hidden') || showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')
+  const fits = (game: Game) => place.value === 'hidden' || showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')
   const found = list.value.filter((game) => fits(game) && matches(game))
   return inOrder(found)
 })
@@ -136,15 +139,13 @@ function select(game: Game | null) {
   selectedId.value = game?.id ?? null
 }
 
-async function showGame(game: Game) {
+function showGame(game: Game) {
   select(game)
   leaveOnly()
   clearFilters()
   search.value = ''
   if (!game.installed) scope.value = 'all'
-  place.value = isFace(game) ? 'all' : game.store
-  await nextTick()
-  if (isHidden(game)) filters.value = ['hidden']
+  place.value = isHidden(game) ? 'hidden' : isFace(game) ? 'all' : game.store
 }
 
 function begin(game: Game) {
@@ -187,7 +188,7 @@ export const useView = () => ({
   listRefreshing,
   refreshList,
   unsupported,
-  hidden,
+  hidesHere,
   hidesMatches,
   shown,
   selected,

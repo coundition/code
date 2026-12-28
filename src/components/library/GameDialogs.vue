@@ -3,11 +3,11 @@ import { useGameActions } from '../../composables/useGameActions'
 import { useView } from '../../composables/useView'
 import type { Game } from '../../types/game'
 import AboutDialog from '../detail/AboutDialog.vue'
+import GameSettings from '../gamesettings/GameSettings.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import ModalShell from '../ui/ModalShell.vue'
 import ChooseCopy from './ChooseCopy.vue'
 import CollectionDialogs from './CollectionDialogs.vue'
-import GameSettings from './GameSettings.vue'
 import InstallDialog from './InstallDialog.vue'
 
 const { selected, starting, dialog } = useView()

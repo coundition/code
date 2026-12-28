@@ -14,7 +14,7 @@ import WindowControls from './WindowControls.vue'
 const { place, collection, isList, search, listRefreshing, refreshList, selected, shown } = useView()
 const { showing } = useSupport()
 const { online } = useNetwork()
-const titles: Record<string, string> = { all: 'Library', downloads: 'Downloads', connectors: 'Connectors', ...storeNames }
+const titles: Record<string, string> = { all: 'Library', downloads: 'Downloads', connectors: 'Connectors', hidden: 'Hidden', ...storeNames }
 const title = computed(() => collection.value?.name ?? titles[place.value])
 const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${title.value}` : 'Refresh all stores'))
 </script>

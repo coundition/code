@@ -77,7 +77,7 @@ onMounted(async () => {
       <SetupPage v-if="ready" />
     </main>
     <SettingsDialog v-if="settingsOpen" />
-    <InfoBar v-if="!settingsOpen" :class="{ corner: settingUp }" />
+    <InfoBar v-if="!settingsOpen && dialog !== 'settings'" :class="{ corner: settingUp }" />
     <GameDialogs />
     <QuitDialog />
     <UpdateDialog />

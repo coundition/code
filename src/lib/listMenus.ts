@@ -72,7 +72,7 @@ export function openCoverMenu(event: MouseEvent) {
 
 export function openFilterMenu(event: MouseEvent) {
   const [x, y] = under(event)
-  const { filters, scope, hidden } = view
+  const { filters, scope } = view
   const show = () => useMenu().show(entries(), x, y)
   const entry = (value: Filter, label: string): MenuEntry => ({
     label,
@@ -88,7 +88,6 @@ export function openFilterMenu(event: MouseEvent) {
       entry('favourite', 'Favourites'),
       ...(scope.value === 'installed' ? [] : [entry('missing', 'Not installed')]),
       entry('unplayed', 'Not played yet'),
-      ...(hidden.value.length ? [entry('hidden', 'Hidden games')] : []),
       'line',
       { label: 'Clear filters', disabled: !filters.value.length, run: view.clearFilters },
     ]

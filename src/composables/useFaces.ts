@@ -1,13 +1,16 @@
+import { computed } from 'vue'
 import type { Game } from '../types/game'
 import { useCopies } from './useCopies'
 import { useDownloads } from './useDownloads'
 import { useGameActions } from './useGameActions'
+import { useLibrary } from './useLibrary'
 import { usePersonal } from './usePersonal'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
 const { copiesOf } = useCopies()
-const { preferredOf } = usePersonal()
+const { games } = useLibrary()
+const { isHidden, preferredOf } = usePersonal()
 const { downloads } = useDownloads()
 const { sessions } = useSessions()
 const { removing } = useGameActions()
@@ -29,6 +32,7 @@ function faceOf(game: Game): Game {
 }
 
 const isFace = (game: Game) => faceOf(game).id === game.id
+const hidden = computed(() => games.value.filter((game) => isFace(game) && isHidden(game)))
 
 function startable(game: Game) {
   const free = copiesOf(game).filter((copy) => !downloads.value[copy.id] && !removing.value.includes(copy.id))
@@ -41,4 +45,4 @@ function mustAsk(game: Game) {
   return found.length > 1 && !found.some((copy) => copy.id === preferredOf(game)?.id)
 }
 
-export const useFaces = () => ({ faceOf, isFace, startable, mustAsk })
+export const useFaces = () => ({ faceOf, isFace, hidden, startable, mustAsk })

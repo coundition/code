@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLine, Layers, Library, Plug, Settings } from '@lucide/vue'
+import { ArrowDownToLine, EyeOff, Layers, Library, Plug, Settings } from '@lucide/vue'
 import { useCollections } from '../../composables/useCollections'
 import { useDownloads } from '../../composables/useDownloads'
 import { useFaces } from '../../composables/useFaces'
@@ -22,7 +22,7 @@ const { open: settingsOpen } = useSettings()
 const { visible } = useSupport()
 const { place, open, stores } = useView()
 const { collections, isIn } = useCollections()
-const { isFace } = useFaces()
+const { isFace, hidden } = useFaces()
 
 const faces = computed(() => visible.value.filter(isFace))
 
@@ -46,7 +46,7 @@ const places = computed(() => [
       </SideItem>
       <SideItem label="Connectors" :icon="Plug" :current="place === 'connectors'" @click="place = 'connectors'" />
     </nav>
-    <nav v-if="collections.length" class="collections" aria-label="Collections">
+    <nav v-if="collections.length || hidden.length" class="collections" aria-label="Collections">
       <h2>Collections</h2>
       <SideItem
         v-for="collection in collections"
@@ -58,6 +58,7 @@ const places = computed(() => [
         @click="open(`in:${collection.id}`)"
         @contextmenu.prevent="openCollectionMenu(collection, $event)"
       />
+      <SideItem v-if="hidden.length" label="Hidden" :icon="EyeOff" :count="hidden.length" :current="place === 'hidden'" @click="open('hidden')" />
     </nav>
     <div class="bottom">
       <DownloadStatus />

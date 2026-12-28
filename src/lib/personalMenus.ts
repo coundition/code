@@ -32,7 +32,7 @@ function openCollections(game: Game, x: number, y: number) {
 function setHidden(game: Game, hidden: boolean) {
   change(game, { hidden })
   view.select(null)
-  say(hidden ? `${game.title} is hidden. Find it under Filter > Hidden games.` : `${game.title} is back in your library`)
+  say(hidden ? `${game.title} is now under Hidden in the sidebar` : `${game.title} is back in your library`)
 }
 
 export function personalEntries(game: Game, x: number, y: number): MenuEntry[] {

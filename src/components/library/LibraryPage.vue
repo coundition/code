@@ -14,7 +14,7 @@ import GameCard from './GameCard.vue'
 import GameTable from './GameTable.vue'
 
 const { games, refreshing, problem } = useLibrary()
-const { scope, scopes, search, filters, toggleFilter, clearFilters, collection, hidden, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
+const { scope, scopes, search, filters, clearFilters, place, open, collection, hidesHere, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
 const { showing, toggle } = useSupport()
 const { online } = useNetwork()
 const wall = ref<HTMLElement>()
@@ -33,7 +33,7 @@ async function move(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div v-if="games.length && showing !== 'only'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
+  <div v-if="games.length && showing !== 'only' && place !== 'hidden'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
@@ -45,10 +45,10 @@ async function move(event: KeyboardEvent) {
         <BaseButton @click="clearFilters">Clear filters</BaseButton>
       </template>
       <p v-else-if="search">No game matches "{{ search }}".</p>
-      <p v-else-if="collection && scope === 'all' && !hidden.length">No games in this collection yet. Right-click a game and choose Collections to add it.</p>
-      <template v-else-if="hidden.length && scope === 'all'">
+      <p v-else-if="collection && scope === 'all' && !hidesHere">No games in this collection yet. Right-click a game and choose Collections to add it.</p>
+      <template v-else-if="hidesHere && scope === 'all'">
         <p>The games here are hidden.</p>
-        <BaseButton @click="toggleFilter('hidden')">Show them</BaseButton>
+        <BaseButton @click="open('hidden')">Show them</BaseButton>
       </template>
       <template v-else-if="games.length">
         <p>Nothing installed yet.</p>

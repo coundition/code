@@ -4,8 +4,8 @@
 
 - Favourites in the game menu, which stay at the top of every list and come first in the tray menu.
 - Collections in the game menu and the sidebar, for your own lists of games.
-- Hide in the game menu, which takes a game out of the library until you bring it back under Filter > Hidden games.
-- Game settings at the end of the game menu, with the Proton version, performance overlay, and GameMode of that one game.
+- Hide in the game menu, which takes a game out of the library and keeps it under Hidden in the sidebar.
+- Game settings at the end of the game menu, with General, Playing, and Files for that one game, including its own Proton version, performance overlay, and GameMode.
 
 ### Changed
 
