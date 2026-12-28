@@ -40,7 +40,7 @@ const size = computed(() => sizes.value[props.game.id])
 const installable = computed(() => !props.game.installed && canInstall(props.game))
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
-const found = computed(() => (props.game.linux === 'blocked' ? null : reports.value[props.game.id]))
+const found = computed(() => (props.game.linux === 'blocked' ? undefined : reports.value[props.game.id]))
 
 const facts = computed(() => {
   const { installed, developer } = props.game
@@ -48,6 +48,7 @@ const facts = computed(() => {
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
   if (found.value) list.push([PROTONDB, `${VERDICTS[found.value.tier]}, ${found.value.total.toLocaleString('en-GB')} reports`])
+  else if (found.value === null) list.push([PROTONDB, 'No reports found'])
   if (installable.value && (size.value || idle.value)) {
     const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
