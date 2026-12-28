@@ -1,22 +1,16 @@
 <script setup lang="ts">
-import { open } from '@tauri-apps/plugin-dialog'
 import { useSettings } from '../../composables/useSettings'
 import BaseButton from '../ui/BaseButton.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SettingRow from '../ui/SettingRow.vue'
 import SettingGroup from './SettingGroup.vue'
 
-const { settings, change } = useSettings()
+const { settings, change, chooseFolder } = useSettings()
 const speeds = [
   { value: 4, label: 'Light' },
   { value: 8, label: 'Balanced' },
   { value: 16, label: 'Full' },
 ]
-
-async function chooseFolder() {
-  const folder = await open({ directory: true, defaultPath: settings.value!.install_folder })
-  if (folder) await change({ install_folder: folder })
-}
 </script>
 
 <template>

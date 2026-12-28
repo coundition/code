@@ -3,7 +3,6 @@ import { onMounted, onUnmounted } from 'vue'
 import GameDetail from './components/detail/GameDetail.vue'
 import DownloadsPage from './components/downloads/DownloadsPage.vue'
 import ConnectorsPage from './components/connectors/ConnectorsPage.vue'
-import WelcomePage from './components/connectors/WelcomePage.vue'
 import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
 import OfflineBadge from './components/layout/OfflineBadge.vue'
@@ -15,6 +14,7 @@ import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
 import LibraryPage from './components/library/LibraryPage.vue'
 import SettingsDialog from './components/settings/SettingsDialog.vue'
+import SetupPage from './components/setup/SetupPage.vue'
 import UpdateDialog from './components/updates/UpdateDialog.vue'
 import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
@@ -24,12 +24,14 @@ import { useNotice } from './composables/useNotice'
 import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
+import { useSetup } from './composables/useSetup'
 import { useTray } from './composables/useTray'
 import { useUpdater } from './composables/useUpdater'
 import { useView } from './composables/useView'
 import { onShortcut } from './lib/shortcuts'
 
-const { connected, ready, start } = useAccounts()
+const { ready, start } = useAccounts()
+const { running: settingUp } = useSetup()
 const { place, scope, isList, selected } = useView()
 const { settings, open: settingsOpen, load } = useSettings()
 const { fail } = useNotice()
@@ -59,7 +61,7 @@ onMounted(async () => {
 
 <template>
   <div class="app" @contextmenu="keepInputMenu">
-    <template v-if="connected.length">
+    <template v-if="!settingUp">
       <SideBar />
       <main>
         <TopBar />
@@ -71,7 +73,7 @@ onMounted(async () => {
     </template>
     <main v-else>
       <header class="bare" data-tauri-drag-region><OfflineBadge /><WindowControls /></header>
-      <WelcomePage v-if="ready" />
+      <SetupPage v-if="ready" />
     </main>
     <SettingsDialog v-if="settingsOpen" />
     <InfoBar v-if="!settingsOpen" />

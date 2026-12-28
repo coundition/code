@@ -1,11 +1,11 @@
 import { nextTick } from 'vue'
-import { useAccounts } from '../composables/useAccounts'
 import { useQuit } from '../composables/useQuit'
 import { useSettings } from '../composables/useSettings'
+import { useSetup } from '../composables/useSetup'
 import { useView } from '../composables/useView'
 
 const { place, isList, openScope, refreshList } = useView()
-const { connected } = useAccounts()
+const { running: settingUp } = useSetup()
 const { open: settingsOpen } = useSettings()
 
 export async function focusSearch() {
@@ -27,7 +27,7 @@ export const shortcuts: { key: string; group: 'Go to' | 'Games' | 'App'; label: 
 
 export function onShortcut(event: KeyboardEvent) {
   const run = event.ctrlKey && !event.altKey && !event.shiftKey ? shortcuts.find((shortcut) => shortcut.key === event.key.toLowerCase())?.run : undefined
-  if (!run || (!connected.value.length && event.key !== 'q')) return
+  if (!run || (settingUp.value && event.key !== 'q')) return
   event.preventDefault()
   settingsOpen.value = false
   run()
