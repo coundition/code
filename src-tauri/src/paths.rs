@@ -27,6 +27,10 @@ impl Paths {
         self.tools.join("umu-run")
     }
 
+    pub fn umu_other_store(&self) -> PathBuf {
+        self.tools.join("umu_other_store.py")
+    }
+
     pub fn epic(&self) -> PathBuf {
         self.data.join("epic")
     }

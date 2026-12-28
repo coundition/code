@@ -72,7 +72,7 @@ impl Shortcuts {
     }
 
     fn entry(&self, paths: &Paths, game: &Game) -> String {
-        entry(&self.program, game, &paths.icon(game.store.id(), &game.id), &fixes::window_class(paths, game.store.umu(), &game.id))
+        entry(&self.program, game, &paths.icon(game.store.id(), &game.id), &fixes::window_class(paths, game.store, &game.id))
     }
 }
 

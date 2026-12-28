@@ -186,6 +186,7 @@ fn proton(paths: &Paths, options: &Settings, launch: &Launch, fix: &str, wrapper
         command.env("PROTONPATH", proton);
     }
     command
+        .args(fixes::other_store_id(paths, launch.store, &launch.id).map(|app_id| [paths.umu_other_store().into_os_string(), app_id.into()]).into_iter().flatten())
         .arg(paths.umu())
         .arg(program)
         .args(args)
@@ -266,6 +267,23 @@ mod tests {
         personal::save(&paths, personal::Personal { games: [("a".to_string(), choices)].into(), ..Default::default() }).unwrap();
         play(&paths, &Sessions::default(), launch, |_| {}).await.unwrap();
         assert_eq!(std::fs::read_to_string(paths.data.join("seen")).unwrap(), "-own|-novid|1|2|1");
+    }
+
+    #[tokio::test]
+    async fn hides_steam_from_rockstar_games_and_keeps_their_fixes() {
+        let (_keep, paths, launch) = fake("");
+        std::fs::write(paths.umu_other_store(), include_str!("../engine/umu_other_store.py")).unwrap();
+        std::fs::remove_file(paths.umu()).unwrap();
+        write_file(&paths.umu().join("umu/umu_run.py"), b"import os\ndef run_command(command):\n    open('seen', 'w').write('|'.join([command, os.environ['SteamAppId'], os.environ['GAMEID']]))\n").unwrap();
+        write_file(&paths.umu().join("__main__.py"), b"import os, sys\nfrom umu import umu_run\nos.environ['SteamAppId'] = '7'\numu_run.run_command(sys.argv[1])\n").unwrap();
+        let program = launch.program.display().to_string();
+        for (developer, app_id) in [("Rockstar Games", "egs_a"), ("Gearbox", "7")] {
+            let games = format!(r#"[{{"id":"a","store":"epic","title":"A","developer":"{developer}"}}]"#);
+            write_file(&paths.cache("epic-library.json"), games.as_bytes()).unwrap();
+            let mut command = proton(&paths, &Settings::default(), &launch, "umu-7", &[], &launch.program, &[]);
+            assert!(command.status().await.unwrap().success());
+            assert_eq!(std::fs::read_to_string(paths.data.join("seen")).unwrap(), format!("{program}|{app_id}|umu-7"));
+        }
     }
 
     #[test]

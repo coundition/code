@@ -6,7 +6,7 @@ Three programs ship with the app, unchanged, and run on their own:
 - heroic-gogdl 1.4.1, GPL-3.0, [source](https://github.com/Heroic-Games-Launcher/heroic-gogdl/tree/v1.4.1)
 - umu-launcher 1.4.4, GPL-3.0, [source](https://github.com/Open-Wine-Components/umu-launcher/tree/1.4.4)
 
-Three files of ours load parts of legendary, so they are GPL-3.0-only as well: `epic_install.py`, `epic_servers.py` and `epic_worker.py` in `src-tauri/engine`. Copyright 2026 Coundition contributors. The licence text is in [src-tauri/engine/LICENSE](src-tauri/engine/LICENSE).
+Four files of ours load parts of legendary or umu-launcher, so they are GPL-3.0-only as well: `epic_install.py`, `epic_servers.py`, `epic_worker.py` and `umu_other_store.py` in `src-tauri/engine`. Copyright 2026 Coundition contributors. The licence text is in [src-tauri/engine/LICENSE](src-tauri/engine/LICENSE).
 
 Which games don't support Linux comes from [Are We Anti-Cheat Yet](https://github.com/AreWeAntiCheatYet/AreWeAntiCheatYet) (MIT) and Valve's SteamOS reports. The app downloads both while it runs.
 
