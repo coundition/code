@@ -4,6 +4,7 @@ import type { Settings } from '../types/game'
 import { useNotice } from './useNotice'
 
 const settings = ref<Settings | null>(null)
+const open = ref(false)
 const { fail } = useNotice()
 
 async function load() {
@@ -19,4 +20,4 @@ async function change(part: Partial<Settings>) {
   }
 }
 
-export const useSettings = () => ({ settings, load, change })
+export const useSettings = () => ({ settings, open, load, change })

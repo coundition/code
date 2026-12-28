@@ -39,7 +39,7 @@ function step(by: number) {
       role="menu"
       tabindex="-1"
       :style="place"
-      @keydown.esc="close"
+      @keydown.esc.prevent="close"
       @keydown.down.prevent="step(1)"
       @keydown.up.prevent="step(-1)"
     >

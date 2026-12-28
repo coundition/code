@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { ArrowDownToLine, CircleArrowUp, HardDrive, LayoutGrid, Plug, Settings } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useLibrary } from '../../composables/useLibrary'
+import { useSettings } from '../../composables/useSettings'
 import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import LoaderMark from '../ui/LoaderMark.vue'
@@ -14,6 +15,7 @@ import UpdateItem from '../updates/UpdateItem.vue'
 
 const { downloads } = useDownloads()
 const { installed, updates, refreshing } = useLibrary()
+const { open: settingsOpen } = useSettings()
 const { visible } = useSupport()
 const { place, open, stores } = useView()
 
@@ -42,7 +44,7 @@ const places = computed(() => [
     <div class="bottom">
       <DownloadStatus />
       <UpdateItem />
-      <SideItem label="Settings" :icon="Settings" :current="place === 'settings'" @click="place = 'settings'" />
+      <SideItem label="Settings" :icon="Settings" :current="settingsOpen" @click="settingsOpen = true" />
     </div>
   </aside>
 </template>

@@ -22,7 +22,7 @@ onMounted(() => backend.playTools().then((found) => (tools.value = found)).catch
 </script>
 
 <template>
-  <SettingGroup title="Starting games" note="Changes apply the next time you start a game.">
+  <SettingGroup title="Changes apply the next time you start a game.">
     <SettingRow title="Proton" note="Automatic uses the latest UMU-Proton.">
       <SelectButton :model-value="settings!.proton" label="Proton version" :choices="protons" @update:model-value="change({ proton: $event })" />
     </SettingRow>

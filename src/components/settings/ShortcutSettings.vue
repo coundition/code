@@ -32,7 +32,7 @@ kbd {
   min-width: 24px;
   padding: 2px 8px;
   border-radius: var(--small);
-  background: var(--raised);
+  background: var(--over);
   font: inherit;
   text-align: center;
 }

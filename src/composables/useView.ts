@@ -9,7 +9,7 @@ import { useNotice } from './useNotice'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
-export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | 'settings' | Store
+export type Place = 'all' | 'installed' | 'updates' | 'downloads' | 'connectors' | Store
 export type Sort = 'name' | 'played' | 'size'
 export type Layout = 'covers' | 'table'
 export type CoverSize = 'small' | 'medium' | 'large'
@@ -46,7 +46,7 @@ watch(search, (value) => {
   if (value && !isList.value) place.value = 'all'
 })
 
-const isList = computed(() => !['downloads', 'connectors', 'settings'].includes(place.value))
+const isList = computed(() => !['downloads', 'connectors'].includes(place.value))
 
 const stores = computed(() =>
   (Object.keys(storeNames) as Store[])

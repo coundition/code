@@ -1,56 +1,43 @@
 <script setup lang="ts">
-defineProps<{ title: string; note?: string; dense?: boolean }>()
+defineProps<{ title?: string; tiles?: boolean; dense?: boolean }>()
 </script>
 
 <template>
-  <section :class="{ dense }">
-    <header>
-      <h2>{{ title }}</h2>
-      <p v-if="note">{{ note }}</p>
-    </header>
-    <div class="rows"><slot /></div>
+  <section>
+    <h3 v-if="title">{{ title }}</h3>
+    <div :class="[tiles ? 'tiles' : 'rows', { dense }]"><slot /></div>
   </section>
 </template>
 
 <style scoped>
-section {
-  display: grid;
-  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
-  gap: 24px;
-}
-
-header {
-  padding-top: 16px;
-}
-
-.dense header {
-  padding-top: 10px;
-}
-
-h2 {
-  font-size: 13px;
-}
-
-p {
-  margin-top: 2px;
+h3 {
+  margin: 0 0 8px;
   color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .rows {
   display: grid;
-  gap: 2px;
-  overflow: hidden;
-  border-radius: var(--large);
+  gap: 4px;
+}
+
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
 }
 
 .rows > :slotted(*) {
   min-height: 56px;
   margin: 0;
-  padding: 12px 16px;
-  background: var(--side);
+  padding: 10px 16px;
+  border-radius: var(--round);
+  background: var(--row);
 }
 
-.dense .rows > :slotted(*) {
+.dense > :slotted(*) {
   min-height: 40px;
   padding-block: 4px;
 }
@@ -59,15 +46,15 @@ p {
   background: var(--bg);
 }
 
-@container (max-width: 680px) {
-  section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
+.rows :deep(.normal) {
+  background: var(--over);
+}
 
-  header,
-  .dense header {
-    padding-top: 0;
-  }
+.rows :deep(.normal:hover) {
+  background: var(--track);
+}
+
+.rows :deep(.normal:active) {
+  background: var(--raised);
 }
 </style>

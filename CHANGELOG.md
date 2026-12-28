@@ -3,8 +3,8 @@
 ### Changed
 
 - Updates to the rpm and deb packages install without asking for your password.
-- Settings are sorted into named groups and use more of the window.
-- Disk space, logs, and the data folder are in Settings > Downloads. The Storage tab is gone.
+- Settings open in a window over the page you are on, with the sections General, Library, Shortcuts, Updates, Downloads, Storage, and Playing.
+- Settings > Library has the cover size next to the layout and the sort order.
 
 ### Fixed
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { Bug, CodeXml, ScrollText } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { useUpdater } from '../../composables/useUpdater'
@@ -8,6 +9,7 @@ import BaseButton from '../ui/BaseButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
 import SettingRow from '../ui/SettingRow.vue'
+import TileButton from '../ui/TileButton.vue'
 import SettingGroup from './SettingGroup.vue'
 
 const { say, fail } = useNotice()
@@ -40,22 +42,22 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
 </script>
 
 <template>
-  <SettingGroup title="Version">
-    <div class="app">
-      <LogoMark />
-      <SettingRow :title="`Coundition ${version}`" :note="status">
-        <BaseButton v-if="waiting" look="main" @click="open = true">Show update</BaseButton>
-        <BaseButton v-else-if="kind" :disabled="phase === 'checking' || !online" @click="check(true)">
-          <LoaderMark v-if="phase === 'checking'" :size="14" />{{ phase === 'checking' ? 'Checking' : 'Check for updates' }}
-        </BaseButton>
-      </SettingRow>
-    </div>
-    <SettingRow title="Changelog" note="What changed in each version."><BaseButton @click="openPage('changelog')">Open</BaseButton></SettingRow>
+  <div class="app">
+    <LogoMark />
+    <SettingRow :title="`Coundition ${version}`" :note="status">
+      <BaseButton v-if="waiting" look="main" @click="open = true">Show update</BaseButton>
+      <BaseButton v-else-if="kind" :disabled="phase === 'checking' || !online" @click="check(true)">
+        <LoaderMark v-if="phase === 'checking'" :size="14" />{{ phase === 'checking' ? 'Checking' : 'Check for updates' }}
+      </BaseButton>
+    </SettingRow>
+  </div>
+  <SettingGroup tiles>
+    <TileButton :icon="ScrollText" label="Changelog" note="What changed in each version" @click="openPage('changelog')" />
+    <TileButton :icon="Bug" label="Report a problem" note="Something not working?" @click="openPage('issue')" />
+    <TileButton :icon="CodeXml" label="GitHub" note="The source of Coundition" @click="openPage('home')" />
   </SettingGroup>
-  <SettingGroup title="Help">
+  <SettingGroup>
     <SettingRow title="Your system" :note="system"><BaseButton :disabled="!system" @click="copy">Copy</BaseButton></SettingRow>
-    <SettingRow title="Something not working?"><BaseButton @click="openPage('issue')">Report</BaseButton></SettingRow>
-    <SettingRow title="Coundition on GitHub"><BaseButton @click="openPage('home')">Open</BaseButton></SettingRow>
   </SettingGroup>
 </template>
 
@@ -63,12 +65,12 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
 .app {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .app > svg {
   flex: none;
-  width: 32px;
+  width: 48px;
 }
 
 .app > :last-child {

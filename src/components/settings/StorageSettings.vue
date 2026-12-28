@@ -36,7 +36,7 @@ onMounted(measure)
 </script>
 
 <template>
-  <SettingGroup title="Disk space">
+  <SettingGroup>
     <DiskMeter :key="settings!.install_folder" />
     <SettingRow v-for="{ title, size, note } in kinds" :key="title" :title="title" :note="note">
       <span v-if="usage" class="size">{{ bytes(usage[size]) }}</span><LoadingText v-else>Checking</LoadingText>

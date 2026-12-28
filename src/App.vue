@@ -14,7 +14,7 @@ import TopBar from './components/layout/TopBar.vue'
 import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
 import LibraryPage from './components/library/LibraryPage.vue'
-import SettingsPage from './components/settings/SettingsPage.vue'
+import SettingsDialog from './components/settings/SettingsDialog.vue'
 import UpdateDialog from './components/updates/UpdateDialog.vue'
 import { useAccounts } from './composables/useAccounts'
 import { useDownloads } from './composables/useDownloads'
@@ -31,6 +31,7 @@ import { onShortcut } from './lib/shortcuts'
 
 const { connected, ready, start } = useAccounts()
 const { place, isList, selected } = useView()
+const { settings, open: settingsOpen, load } = useSettings()
 const { fail } = useNotice()
 
 function keepInputMenu(event: MouseEvent) {
@@ -44,7 +45,6 @@ onMounted(async () => {
   addEventListener('keydown', onShortcut)
   useNetwork().start()
   try {
-    const { settings, load } = useSettings()
     await load()
     place.value = settings.value!.start_page
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
@@ -65,7 +65,6 @@ onMounted(async () => {
         <TopBar />
         <DownloadsPage v-if="place === 'downloads'" />
         <ConnectorsPage v-else-if="place === 'connectors'" />
-        <SettingsPage v-else-if="place === 'settings'" />
         <LibraryPage v-else :key="place" />
       </main>
       <GameDetail v-if="selected && isList" :game="selected" />
@@ -74,11 +73,12 @@ onMounted(async () => {
       <header class="bare" data-tauri-drag-region><OfflineBadge /><WindowControls /></header>
       <WelcomePage v-if="ready" />
     </main>
-    <InfoBar />
+    <SettingsDialog v-if="settingsOpen" />
+    <InfoBar v-if="!settingsOpen" />
     <GameDialogs />
     <QuitDialog />
     <UpdateDialog />
-    <MenuPopup />
+    <MenuPopup v-if="!settingsOpen" />
     <TipPopup />
   </div>
 </template>
