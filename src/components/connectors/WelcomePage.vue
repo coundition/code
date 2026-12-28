@@ -7,8 +7,8 @@ import StoreRow from './StoreRow.vue'
 
 <template>
   <main>
+    <LogoMark />
     <div class="box">
-      <LogoMark />
       <h1>Connect a store</h1>
       <p>Sign in and your games show up here.</p>
       <StoreRow v-for="store in connectable" :key="store" :store="store">
@@ -20,9 +20,11 @@ import StoreRow from './StoreRow.vue'
 
 <style scoped>
 main {
-  display: grid;
+  display: flex;
   flex: 1;
-  place-content: center;
+  align-items: safe center;
+  justify-content: center;
+  gap: clamp(48px, 8vw, 128px);
   min-height: 0;
   overflow-y: auto;
   padding-bottom: 52px;
@@ -34,9 +36,21 @@ main {
   width: 420px;
 }
 
-.box > svg {
-  width: 44px;
-  margin-bottom: 6px;
+main > svg {
+  flex: none;
+  width: 240px;
+}
+
+@media (min-width: 1100px) {
+  main > svg {
+    width: 320px;
+  }
+}
+
+@media (min-width: 1500px) {
+  main > svg {
+    width: 400px;
+  }
 }
 
 h1 {

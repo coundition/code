@@ -37,9 +37,17 @@ h3 {
   background: var(--row);
 }
 
-.dense > :slotted(*) {
-  min-height: 40px;
+.dense {
+  gap: 0;
   padding-block: 4px;
+  border-radius: var(--round);
+  background: var(--row);
+}
+
+.dense > :slotted(*) {
+  min-height: 32px;
+  padding-block: 2px;
+  background: none;
 }
 
 .rows :deep(.choice) {

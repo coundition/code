@@ -43,25 +43,28 @@ const stats = computed<[string, string][]>(() => {
 
 <template>
   <article @contextmenu.prevent="openGameMenu(game, $event)">
-    <header>
-      <img v-if="art" :src="sized(art, 480)" alt="" draggable="false" />
-      <div class="about">
-        <TextButton v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</TextButton>
-        <p v-if="stalled && progress">No data coming in. Still trying.</p>
-        <p v-else-if="progress">{{ game.installed ? 'Updating' : 'Downloading' }}{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
+    <div class="top">
+      <img v-if="art" :src="sized(art, 640)" alt="" draggable="false" />
+      <div class="job">
+        <header>
+          <div class="about">
+            <TextButton v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</TextButton>
+            <p v-if="stalled && progress">No data coming in. Still trying.</p>
+            <p v-else-if="progress">{{ game.installed ? 'Updating' : 'Downloading' }}{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
+          </div>
+          <GameButton :game="game" />
+          <CancelDownload :game="game" />
+        </header>
+        <div class="numbers">
+          <strong>{{ Math.floor(percentOf(game.id)) }}%</strong>
+          <span v-if="job?.size">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
+          <span v-if="progress && !stalled" class="left">{{ timeLeft(progress.eta_seconds) }}</span>
+        </div>
+        <ProgressBar :percent="percentOf(game.id)" />
       </div>
-      <GameButton :game="game" />
-      <CancelDownload :game="game" />
-    </header>
-
-    <div class="numbers">
-      <strong>{{ Math.floor(percentOf(game.id)) }}%</strong>
-      <span v-if="job?.size">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
-      <span v-if="progress && !stalled" class="left">{{ timeLeft(progress.eta_seconds) }}</span>
     </div>
-    <ProgressBar class="bar" :percent="percentOf(game.id)" />
 
-    <template v-if="progress">
+    <div v-if="progress" class="speed">
       <SpeedChart :samples="samples" />
       <dl>
         <div v-for="[label, value] in stats" :key="label">
@@ -69,29 +72,43 @@ const stats = computed<[string, string][]>(() => {
           <dd>{{ value }}</dd>
         </div>
       </dl>
-    </template>
+    </div>
   </article>
 </template>
 
 <style scoped>
 article {
   display: grid;
-  gap: 16px;
+  gap: 24px;
   padding: 16px;
   border-radius: var(--large);
   background: var(--side);
 }
 
+.top {
+  display: flex;
+  gap: 16px;
+}
+
+.job {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
 header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+  margin-bottom: auto;
 }
 
 img {
-  width: 128px;
+  flex: none;
+  width: clamp(200px, 24vw, 320px);
   aspect-ratio: 16 / 9;
-  margin-right: 8px;
   border-radius: var(--round);
   object-fit: cover;
 }
@@ -111,7 +128,6 @@ dt {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: -8px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -124,26 +140,27 @@ dt {
   margin-left: auto;
 }
 
-.bar {
-  margin-bottom: 8px;
+.speed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 24px;
 }
 
 dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 12px;
+  align-content: space-between;
+  height: 104px;
   margin: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
-dt {
-  font-size: 12px;
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 dd {
   margin: 0;
-  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

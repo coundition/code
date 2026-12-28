@@ -71,7 +71,7 @@ onMounted(() => load().catch(fail))
 .settings[open] {
   grid-template: minmax(0, 1fr) / 216px minmax(0, 1fr);
   width: min(1000px, 100vw - 48px);
-  height: min(680px, 100vh - 48px);
+  height: min(576px, 100vh - 48px);
   overflow: hidden;
   background: var(--bg);
 }

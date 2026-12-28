@@ -9,6 +9,9 @@
 - Game updates are listed on the Downloads page, each with an Update button, and Update all when there are several.
 - Games that are updating say Updating in place of Downloading.
 - Settings > Library has the cover size next to the layout and the sort order.
+- The Downloads page shows a larger picture of the game, with the speed figures beside a lower chart.
+- Settings > Shortcuts lists the keys in compact blocks, and the Settings window is less tall.
+- The welcome screen shows the Coundition logo large beside the stores.
 
 ### Fixed
 

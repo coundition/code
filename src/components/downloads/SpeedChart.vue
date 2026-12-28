@@ -75,13 +75,7 @@ figure {
 
 .plot {
   position: relative;
-  height: 132px;
-}
-
-@media (min-width: 1300px) {
-  .plot {
-    height: 220px;
-  }
+  height: 104px;
 }
 
 svg {
