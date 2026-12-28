@@ -19,6 +19,13 @@ impl Store {
         }
     }
 
+    pub fn umu(self) -> &'static str {
+        match self {
+            Store::Epic => "egs",
+            Store::Gog => "gog",
+        }
+    }
+
     pub fn of(paths: &Paths, game: &str) -> Store {
         if gog::library::knows(paths, game) { Store::Gog } else { Store::Epic }
     }

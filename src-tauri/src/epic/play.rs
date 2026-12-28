@@ -29,7 +29,7 @@ pub async fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
     Ok(Launch {
         id: id.into(),
         store: Store::Epic,
-        umu_store: "egs",
+        umu_store: Store::Epic.umu(),
         program: parameters.game_directory.join(parameters.game_executable),
         args: [parameters.game_parameters, parameters.user_parameters, parameters.egl_parameters].concat(),
         folder: parameters.working_directory,

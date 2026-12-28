@@ -39,7 +39,7 @@ pub fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
     Ok(Launch {
         id: id.into(),
         store: Store::Gog,
-        umu_store: "gog",
+        umu_store: Store::Gog.umu(),
         program: setup::resolve(folder, &path),
         args: setup::split(task.arguments.as_deref().unwrap_or_default()),
         folder: setup::resolve(folder, task.working_dir.as_deref().unwrap_or_default()),

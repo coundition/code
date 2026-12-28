@@ -2,7 +2,7 @@ use crate::launch;
 use crate::library::{self, Game};
 use crate::paths::{write_file, Paths};
 use crate::stores::Store;
-use crate::{epic, gog, icons, system};
+use crate::{epic, fixes, gog, icons, system};
 use std::fs::Permissions;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -25,17 +25,28 @@ impl Shortcuts {
     }
 
     pub fn add(&self, paths: &Paths, game: &Game) -> Result<(), String> {
-        let program = program(paths, game).ok_or("Couldn't find the program that starts this game.")?;
-        let folder = game.installed.as_ref().map(|installed| PathBuf::from(&installed.folder)).unwrap_or_default();
-        let icon = paths.icon(game.store.id(), &game.id);
-        write_file(&icon, &icons::png(&folder, &game.id, &program))?;
-        let text = entry(&self.program, game, &icon);
-        self.files(game.store, &game.id).try_for_each(|file| write(&file, &text))
+        add_icon(paths, game)?;
+        let text = self.entry(paths, game);
+        self.files(game.store, &game.id).try_for_each(|file| write(&file, &text))?;
+        let _ = std::fs::remove_file(self.hidden(game.store, &game.id));
+        Ok(())
+    }
+
+    fn name_window(&self, paths: &Paths, game: &Game) -> Result<(), String> {
+        if !paths.icon(game.store.id(), &game.id).exists() {
+            add_icon(paths, game)?;
+        }
+        let text = self.entry(paths, game);
+        match self.files(game.store, &game.id).next().filter(|menu| menu.exists()) {
+            Some(menu) if std::fs::read_to_string(&menu).is_ok_and(|old| old == text) => Ok(()),
+            Some(menu) => write(&menu, &text),
+            None => write_file(&self.hidden(game.store, &game.id), format!("{text}NoDisplay=true\n").as_bytes()),
+        }
     }
 
     pub fn correct(&self, paths: &Paths) -> Result<(), String> {
         for game in library::cached(paths) {
-            let text = entry(&self.program, &game, &paths.icon(game.store.id(), &game.id));
+            let text = self.entry(paths, &game);
             for file in self.files(game.store, &game.id) {
                 if std::fs::read_to_string(&file).is_ok_and(|old| old != text) {
                     write(&file, &text)?;
@@ -46,7 +57,7 @@ impl Shortcuts {
     }
 
     pub fn remove(&self, paths: &Paths, store: Store, id: &str) {
-        for file in self.files(store, id).chain([paths.icon(store.id(), id)]) {
+        for file in self.files(store, id).chain([self.hidden(store, id), paths.icon(store.id(), id)]) {
             let _ = std::fs::remove_file(file);
         }
     }
@@ -55,6 +66,27 @@ impl Shortcuts {
         let name = format!("coundition-{}-{id}.desktop", store.id());
         self.folders.iter().map(move |folder| folder.join(&name))
     }
+
+    fn hidden(&self, store: Store, id: &str) -> PathBuf {
+        self.folders[0].join(format!("coundition-window-{}-{id}.desktop", store.id()))
+    }
+
+    fn entry(&self, paths: &Paths, game: &Game) -> String {
+        entry(&self.program, game, &paths.icon(game.store.id(), &game.id), &fixes::window_class(paths, game.store.umu(), &game.id))
+    }
+}
+
+pub fn name_window(paths: &Paths, id: &str) {
+    let game = library::cached(paths).into_iter().find(|game| game.id == id);
+    if let Some(Err(error)) = Shortcuts::find().zip(game).map(|(shortcuts, game)| shortcuts.name_window(paths, &game)) {
+        eprintln!("Couldn't name the window of the game: {error}");
+    }
+}
+
+fn add_icon(paths: &Paths, game: &Game) -> Result<(), String> {
+    let program = program(paths, game).ok_or("Couldn't find the program that starts this game.")?;
+    let folder = game.installed.as_ref().map(|installed| PathBuf::from(&installed.folder)).unwrap_or_default();
+    write_file(&paths.icon(game.store.id(), &game.id), &icons::png(&folder, &game.id, &program))
 }
 
 pub fn correct(paths: &Paths) {
@@ -83,7 +115,7 @@ fn write(file: &Path, text: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn entry(program: &Path, game: &Game, icon: &Path) -> String {
+fn entry(program: &Path, game: &Game, icon: &Path, class: &str) -> String {
     let mut quoted = String::new();
     for c in program.to_string_lossy().chars() {
         match c {
@@ -94,7 +126,7 @@ fn entry(program: &Path, game: &Game, icon: &Path) -> String {
     }
     let title = game.title.split_whitespace().collect::<Vec<_>>().join(" ");
     format!(
-        "[Desktop Entry]\nType=Application\nName={}\nExec={}\nIcon={}\nCategories=Game;\n",
+        "[Desktop Entry]\nType=Application\nName={}\nExec={}\nIcon={}\nStartupWMClass={class}\nCategories=Game;\n",
         escape(&title),
         escape(&format!("\"{quoted}\" {} {}", launch::OPTION, game.id)),
         escape(&icon.to_string_lossy()),
@@ -142,6 +174,22 @@ mod tests {
         assert!(shortcuts.exists(Store::Epic, "Catnip"));
         shortcuts.remove(&paths, Store::Epic, "Catnip");
         assert!(files.iter().all(|file| !file.exists()) && !paths.icon("epic", "Catnip").exists());
+    }
+
+    #[test]
+    fn a_game_without_a_shortcut_still_names_its_window() {
+        let (_keep, paths, shortcuts) = fake();
+        let game = &library::cached(&paths)[0];
+        let hidden = shortcuts.hidden(Store::Epic, "Catnip");
+        shortcuts.name_window(&paths, game).unwrap();
+        let text = std::fs::read_to_string(&hidden).unwrap();
+        assert!(text.contains("StartupWMClass=steam_app_egs_Catnip\n") && text.ends_with("NoDisplay=true\n"));
+        assert!(!shortcuts.exists(Store::Epic, "Catnip") && paths.icon("epic", "Catnip").exists());
+        let menu = &add(&paths, &shortcuts)[0];
+        assert!(!hidden.exists());
+        write_file(menu, b"old").unwrap();
+        shortcuts.name_window(&paths, game).unwrap();
+        assert!(std::fs::read_to_string(menu).unwrap().contains("StartupWMClass=") && !hidden.exists());
     }
 
     #[test]

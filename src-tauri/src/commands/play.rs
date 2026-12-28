@@ -6,6 +6,7 @@ use crate::history;
 use crate::launch::Wanted;
 use crate::paths::{check_id, Paths};
 use crate::runner::{self, Session, Sessions};
+use crate::shortcuts;
 use crate::stores::Store;
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
@@ -24,6 +25,10 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
         let report = |session: Session| {
             if session == Session::Running {
                 let _ = history::add(&paths, &id, Duration::ZERO);
+            }
+            if session == Session::Preparing {
+                let (app, id) = (app.clone(), id.clone());
+                tauri::async_runtime::spawn_blocking(move || shortcuts::name_window(&app.state::<Paths>(), &id));
             }
             sessions.set(&id, session.clone());
             tell(&app, "game://session", &id, session)

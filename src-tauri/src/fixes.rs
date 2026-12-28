@@ -1,5 +1,6 @@
 use crate::paths::{write_file, Paths};
 use serde::Deserialize;
+use std::path::PathBuf;
 use std::time::Duration;
 
 #[derive(Deserialize)]
@@ -9,14 +10,23 @@ struct Entry {
 }
 
 pub async fn umu_id(paths: &Paths, store: &str, id: &str) -> String {
-    let cache = paths.cache(&format!("umu-{store}.json"));
     if let Ok(data) = fetch(store).await {
-        let _ = write_file(&cache, &data);
+        let _ = write_file(&cache(paths, store), &data);
     }
-    std::fs::read(cache)
-        .ok()
-        .and_then(|data| find(&data, id))
-        .unwrap_or_else(|| "umu-default".into())
+    known_id(paths, store, id)
+}
+
+pub fn window_class(paths: &Paths, store: &str, id: &str) -> String {
+    known_id(paths, store, id).replacen("umu-", "steam_app_", 1)
+}
+
+fn cache(paths: &Paths, store: &str) -> PathBuf {
+    paths.cache(&format!("umu-{store}.json"))
+}
+
+fn known_id(paths: &Paths, store: &str, id: &str) -> String {
+    let found = std::fs::read(cache(paths, store)).ok().and_then(|data| find(&data, id));
+    found.unwrap_or_else(|| format!("umu-{store}_{}", id.replace(|c: char| !c.is_ascii_alphanumeric(), "_")))
 }
 
 async fn fetch(store: &str) -> Result<Vec<u8>, reqwest::Error> {
@@ -36,12 +46,22 @@ fn find(data: &[u8], id: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::find;
+    use super::*;
 
     #[test]
     fn finds_the_fix_for_a_game() {
         let data = br#"[{"umu_id":"umu-397540","codename":"Catnip"},{"umu_id":null,"codename":null}]"#;
         assert_eq!(find(data, "catnip").as_deref(), Some("umu-397540"));
         assert!(find(data, "other").is_none());
+    }
+
+    #[test]
+    fn every_game_has_its_own_window_class() {
+        let folder = tempfile::tempdir().unwrap();
+        let paths = Paths { data: folder.path().into(), tools: folder.path().into() };
+        write_file(&cache(&paths, "egs"), br#"[{"umu_id":"umu-397540","codename":"Catnip"}]"#).unwrap();
+        assert_eq!(window_class(&paths, "egs", "Catnip"), "steam_app_397540");
+        assert_eq!(window_class(&paths, "egs", "a-1.b"), "steam_app_egs_a_1_b");
+        assert_eq!(known_id(&paths, "gog", "1207"), "umu-gog_1207");
     }
 }
