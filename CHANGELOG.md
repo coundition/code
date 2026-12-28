@@ -29,6 +29,7 @@
 
 ### Fixed
 
+- Fixed issue where pausing or stopping a large Epic download got stuck on Pausing.
 - Fixed "Steam failed to initialize" issue that stopped Rockstar games from Epic, such as Grand Theft Auto V Enhanced.
 - Fixed issue where a running game showed up as `steam_app` with a gear icon in the dock instead of its own name and icon.
 - Fixed "does not verify: no signature" issue that stopped updates on Fedora 45.

@@ -83,4 +83,10 @@ class Manager(manager.DLManager):
     def run_real(self):
         Worker.servers = self.servers
         manager.DLWorker = Worker
-        super().run_real()
+        try:
+            super().run_real()
+        except KeyboardInterrupt:
+            for queue in (self.dl_worker_queue, self.writer_queue, self.dl_result_q, self.writer_result_q, self.signed_chunks_q):
+                if queue:
+                    queue.cancel_join_thread()
+            raise
