@@ -109,6 +109,7 @@ pub fn run() {
             commands::install::install_leftovers,
             commands::install::uninstall,
             commands::play::game_play,
+            commands::play::rockstar_launcher,
             commands::play::game_stop,
             commands::app::show_window,
             commands::app::quit,

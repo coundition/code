@@ -9,10 +9,12 @@ import { launcherOf, waitingFor } from '../composables/useStatus'
 import { useStopDownload } from '../composables/useStopDownload'
 import { useView } from '../composables/useView'
 import type { Game } from '../types/game'
+import RockstarIcon from '../components/ui/RockstarIcon.vue'
 import { personalEntries } from './personalMenus'
 
 const view = useView()
 const actions = useGameActions()
+const isRockstar = (game: Game) => game.store === 'epic' && !!game.developer?.toLowerCase().startsWith('rockstar')
 const { online } = useNetwork()
 const { sessions, stop } = useSessions()
 const { downloads, leaving, pause, resume } = useDownloads()
@@ -66,6 +68,7 @@ function gameEntries(game: Game, x: number, y: number): MenuEntry[] {
     { label: 'Open game folder', icon: FolderOpen, run: () => actions.openFolder(game) },
     { label: shortcut ? 'Remove shortcut' : 'Add shortcut', icon: shortcut ? BookmarkMinus : BookmarkPlus, run: () => actions.setShortcut(game, !shortcut), disabled: removing },
     'line',
+    ...(isRockstar(game) ? [{ label: 'Rockstar Games Launcher', icon: RockstarIcon, run: () => actions.openRockstar(game), disabled: busy }] : []),
     { label: 'Open Proton folder', icon: FolderCog, run: () => actions.openPrefix(game) },
     { label: 'Open log', icon: FileText, run: () => actions.openLog(game) },
     'line',

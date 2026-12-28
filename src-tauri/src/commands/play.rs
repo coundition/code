@@ -18,12 +18,21 @@ pub fn active_games(sessions: State<Sessions>) -> Vec<Update<Session>> {
 
 #[tauri::command]
 pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
+    start(app, id, true)
+}
+
+#[tauri::command]
+pub fn rockstar_launcher(app: AppHandle, id: String) -> Answer<()> {
+    start(app, id, false)
+}
+
+fn start(app: AppHandle, id: String, game: bool) -> Answer<()> {
     check_id(&id)?;
     app.state::<Sessions>().begin(&id)?;
     tauri::async_runtime::spawn(async move {
         let (paths, sessions) = (app.state::<Paths>(), app.state::<Sessions>());
         let report = |session: Session| {
-            if session == Session::Running {
+            if game && session == Session::Running {
                 let _ = history::add(&paths, &id, Duration::ZERO);
             }
             if session == Session::Preparing {
@@ -35,6 +44,7 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
         };
         report(Session::Starting);
         let launch = match Store::of(&paths, &id) {
+            Store::Epic if !game => epic::play::rockstar_launcher(&paths, &id),
             Store::Epic => epic::play::prepare(&paths, &id).await,
             Store::Gog => gog::play::prepare(&paths, &id),
         };
@@ -42,7 +52,7 @@ pub fn game_play(app: AppHandle, id: String) -> Answer<()> {
             Ok(launch) => runner::play(&paths, &sessions, launch, report).await,
             Err(error) => Err(error),
         }
-        .and_then(|time| if time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
+        .and_then(|time| if !game || time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
         sessions.end(&id);
         if result.is_err() {
             background::show(&app);

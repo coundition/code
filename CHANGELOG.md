@@ -10,6 +10,7 @@
 - Update automatically in Game settings, which updates that game as soon as a new version is out and it isn't running.
 - Use OpenGL in Game settings, for games that stay black or graphics cards without Vulkan.
 - Delete files when you stop a download, or later in the Install window, so the game starts from the beginning.
+- Rockstar Games Launcher in the game menu, which opens the launcher of an installed Rockstar game for its settings.
 
 ### Changed
 

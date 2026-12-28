@@ -40,6 +40,24 @@ pub async fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
     if fixes::other_store_id(paths, Store::Epic, id).is_some() { through_epic(paths, launch) } else { Ok(launch) }
 }
 
+pub fn rockstar_launcher(paths: &Paths, id: &str) -> Result<Launch, String> {
+    let folder = paths.prefix(Store::Epic.id(), id).join("drive_c/Program Files/Rockstar Games/Launcher");
+    let program = folder.join("Launcher.exe");
+    if !program.exists() {
+        return Err("Play the game once first. That installs the Rockstar Games Launcher.".into());
+    }
+    Ok(Launch {
+        id: id.into(),
+        store: Store::Epic,
+        umu_store: Store::Epic.umu(),
+        program,
+        args: vec!["-skipPatcherCheck".into()],
+        folder,
+        environment: HashMap::new(),
+        setup: None,
+    })
+}
+
 fn through_epic(paths: &Paths, mut launch: Launch) -> Result<Launch, String> {
     let launcher = paths.epic().join("EpicGamesLauncher.exe");
     let data = std::fs::read(paths.epic_launcher()).map_err(|e| format!("Couldn't read {}: {e}", paths.epic_launcher().display()))?;
@@ -53,6 +71,16 @@ fn through_epic(paths: &Paths, mut launch: Launch) -> Result<Launch, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_rockstar_launcher_opens_once_it_is_there() {
+        let folder = tempfile::tempdir().unwrap();
+        let paths = Paths { data: folder.path().into(), tools: folder.path().into() };
+        assert!(rockstar_launcher(&paths, "a").is_err());
+        let program = paths.prefix("epic", "a").join("drive_c/Program Files/Rockstar Games/Launcher/Launcher.exe");
+        write_file(&program, b"").unwrap();
+        assert_eq!(rockstar_launcher(&paths, "a").unwrap().program, program);
+    }
 
     #[test]
     fn rockstar_games_start_through_the_epic_launcher() {

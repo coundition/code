@@ -40,6 +40,7 @@ async function setShortcut(game: Game, wanted: boolean) {
 
 const openFolder = (game: Game) => backend.openFolder(game.id).catch(fail)
 const openPrefix = (game: Game) => backend.openPrefix(game.id).catch(fail)
+const openRockstar = (game: Game) => backend.openRockstar(game.id).catch(fail)
 const openLog = (game: Game) => backend.openLog(game.id).catch(fail)
 
-export const useGameActions = () => ({ removing, update, uninstall, setShortcut, openFolder, openPrefix, openLog })
+export const useGameActions = () => ({ removing, update, uninstall, setShortcut, openFolder, openPrefix, openRockstar, openLog })
