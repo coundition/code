@@ -61,8 +61,8 @@ watch(
 p {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 24px;
-  margin-top: 8px;
+  gap: 4px 24px;
+  margin-top: 12px;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
