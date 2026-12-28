@@ -55,6 +55,10 @@ small {
   color: var(--dim);
 }
 
+small {
+  font-size: 12px;
+}
+
 .copies {
   display: grid;
   gap: 4px;

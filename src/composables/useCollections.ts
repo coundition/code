@@ -9,7 +9,7 @@ const { personal, save } = usePersonal()
 const { copiesOf } = useCopies()
 
 const dialog = ref<Dialog | null>(null)
-const collections = computed(() => [...personal.value.collections].sort((a, b) => a.name.localeCompare(b.name)))
+const collections = computed(() => [...personal.value.collections].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })))
 
 const isIn = (collection: Collection, game: Game) => copiesOf(game).some((copy) => collection.games.includes(copy.id))
 

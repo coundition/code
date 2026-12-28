@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useCopies } from '../../composables/useCopies'
 import { useGameActions } from '../../composables/useGameActions'
 import { useView } from '../../composables/useView'
+import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
 import AboutDialog from '../detail/AboutDialog.vue'
 import GameSettings from '../gamesettings/GameSettings.vue'
@@ -11,6 +13,7 @@ import CollectionDialogs from './CollectionDialogs.vue'
 import InstallDialog from './InstallDialog.vue'
 
 const { selected, starting, dialog } = useView()
+const { copiesOf } = useCopies()
 const { uninstall } = useGameActions()
 
 function remove(game: Game) {
@@ -29,7 +32,7 @@ function remove(game: Game) {
     <GameSettings v-if="dialog === 'settings'" :game="selected" @close="dialog = null" />
     <AboutDialog v-if="dialog === 'about'" :key="selected.id" :game="selected" @close="dialog = null" />
     <ModalShell v-if="dialog === 'uninstall'" :title="`Uninstall ${selected.title}?`" @close="dialog = null">
-      <p>This deletes the game files in {{ selected.installed?.folder }}. You can install it again from your library.</p>
+      <p>This deletes {{ copiesOf(selected).length > 1 ? `the ${storeNames[selected.store]} copy` : 'the game files' }} in {{ selected.installed?.folder }}. You can install it again from your library.</p>
       <template #footer>
         <BaseButton @click="dialog = null">Cancel</BaseButton>
         <BaseButton look="danger" @click="remove(selected)">Uninstall</BaseButton>

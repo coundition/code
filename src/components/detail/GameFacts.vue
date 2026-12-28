@@ -2,10 +2,12 @@
 import { computed, ref, watch } from 'vue'
 import { useAbout } from '../../composables/useAbout'
 import { useDownloads } from '../../composables/useDownloads'
+import { useFaces } from '../../composables/useFaces'
 import { useInstallSizes } from '../../composables/useInstallSizes'
 import { useNetwork } from '../../composables/useNetwork'
 import { statusOf } from '../../composables/useStatus'
 import { useSupport } from '../../composables/useSupport'
+import { useView } from '../../composables/useView'
 import { bytes, date, day, playTime } from '../../lib/format'
 import type { Game } from '../../types/game'
 import LoadingText from '../ui/LoadingText.vue'
@@ -18,6 +20,8 @@ const { about } = useAbout()
 const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { canInstall } = useSupport()
+const { playedOf } = useFaces()
+const { merged } = useView()
 const { online } = useNetwork()
 const unknown = ref(false)
 const size = computed(() => sizes.value[props.game.id])
@@ -25,7 +29,8 @@ const installable = computed(() => !props.game.installed && canInstall(props.gam
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
 const facts = computed(() => {
-  const { installed, played, developer } = props.game
+  const { installed, developer } = props.game
+  const played = playedOf(props.game, merged.value)
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
   if (installable.value && (size.value || idle.value)) {

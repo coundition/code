@@ -23,7 +23,7 @@ const { place, activate } = useView()
 const { open: settingsOpen } = useSettings()
 const { fail } = useNotice()
 const { isFavourite, isHidden } = usePersonal()
-const { isFace, mustAsk } = useFaces()
+const { isFace, playedOf, mustAsk } = useFaces()
 
 const games = computed<TrayGame[] | null>(() => {
   if (settingUp.value) return null
@@ -31,7 +31,7 @@ const games = computed<TrayGame[] | null>(() => {
   const favourite = (game: Game) => Number(isFavourite(game))
   return installed.value
     .filter((game) => isFace(game) && !isHidden(game))
-    .sort((a, b) => running(b.id) - running(a.id) || favourite(b) - favourite(a) || (b.played?.last ?? 0) - (a.played?.last ?? 0) || a.title.localeCompare(b.title))
+    .sort((a, b) => running(b.id) - running(a.id) || favourite(b) - favourite(a) || (playedOf(b, true)?.last ?? 0) - (playedOf(a, true)?.last ?? 0) || a.title.localeCompare(b.title))
     .slice(0, GAMES)
     .map(({ id, title }) => {
       const session = sessions.value[id]

@@ -28,7 +28,7 @@ const { sessions, play } = useSessions()
 const { layout, sort, reversed, coverSize } = useLook()
 const { isFavourite, isHidden } = usePersonal()
 const { collections, isIn } = useCollections()
-const { faceOf, isFace, hidden, mustAsk } = useFaces()
+const { faceOf, isFace, hidden, playedOf, mustAsk } = useFaces()
 
 const place = ref<Place>('all')
 const scope = ref<Scope>('all')
@@ -111,7 +111,7 @@ function passes(game: Game) {
   if (on.includes('favourite') && !isFavourite(game)) return false
   if (scope.value === 'installed' && !inHidden && showing.value !== 'only' && !game.installed) return false
   if (on.includes('missing') && game.installed) return false
-  return !(on.includes('unplayed') && game.played)
+  return !(on.includes('unplayed') && playedOf(game, merged.value))
 }
 
 const unsupported = computed(() => list.value.filter((game) => isUnsupported(game) && !isHidden(game)))
@@ -126,7 +126,7 @@ const hidesMatches = computed(() => showing.value === 'none' && unsupported.valu
 const shown = computed(() => {
   const fits = (game: Game) => place.value === 'hidden' || showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')
   const found = list.value.filter((game) => fits(game) && matches(game))
-  return inOrder(found)
+  return inOrder(found, merged.value)
 })
 
 const selected = computed(() => {

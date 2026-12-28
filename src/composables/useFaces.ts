@@ -34,6 +34,12 @@ function faceOf(game: Game): Game {
 const isFace = (game: Game) => faceOf(game).id === game.id
 const hidden = computed(() => games.value.filter((game) => isFace(game) && isHidden(game)))
 
+function playedOf(game: Game, together: boolean) {
+  const times = (together ? copiesOf(game) : [game]).flatMap((copy) => copy.played ?? [])
+  if (!times.length) return null
+  return { last: Math.max(...times.map(({ last }) => last)), seconds: times.reduce((sum, { seconds }) => sum + seconds, 0) }
+}
+
 function startable(game: Game) {
   const free = copiesOf(game).filter((copy) => !downloads.value[copy.id] && !removing.value.includes(copy.id))
   const installed = free.filter((copy) => copy.installed)
@@ -45,4 +51,4 @@ function mustAsk(game: Game) {
   return found.length > 1 && !found.some((copy) => copy.id === preferredOf(game)?.id)
 }
 
-export const useFaces = () => ({ faceOf, isFace, hidden, startable, mustAsk })
+export const useFaces = () => ({ faceOf, isFace, hidden, playedOf, startable, mustAsk })

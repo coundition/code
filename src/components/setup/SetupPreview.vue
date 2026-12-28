@@ -10,6 +10,7 @@ import { storeNames } from '../../lib/stores'
 import type { Disk } from '../../types/game'
 import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
+import SetupGames from './SetupGames.vue'
 
 const { connected } = useAccounts()
 const { settings } = useSettings()
@@ -43,9 +44,7 @@ watch(
       </Transition>
     </aside>
     <Transition name="part" mode="out-in">
-      <div v-if="reached >= 2" :key="layout" class="games" :class="layout">
-        <i v-for="game in 64" :key="game" />
-      </div>
+      <SetupGames v-if="reached >= 2" :key="layout" :layout="layout" />
     </Transition>
   </div>
 </template>
@@ -123,31 +122,6 @@ aside {
   display: block;
   height: 100%;
   background: var(--fg);
-}
-
-.games {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  gap: 12px;
-  padding: 24px;
-}
-
-.games i {
-  border-radius: var(--round);
-  background: var(--over);
-}
-
-.covers {
-  grid-template-columns: repeat(auto-fill, minmax(max(104px, 8vw), 1fr));
-}
-
-.covers i {
-  aspect-ratio: 3 / 4;
-}
-
-.table i {
-  height: 32px;
 }
 
 .part-enter-active {

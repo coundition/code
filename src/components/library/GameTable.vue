@@ -43,7 +43,7 @@ function move(event: KeyboardEvent, step: number) {
         @contextmenu.prevent.stop="openGameMenu(game, $event)"
       >
         <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}<Star v-if="isFavourite(game)" class="star" :size="13" fill="currentColor" role="img" aria-label="Favourite" :aria-hidden="false" /></span></td>
-        <td><StoreNames :game="game" /></td>
+        <td><StoreNames :game="game" fit /></td>
         <td :class="{ live: game.installed }">{{ statusOf(game) === 'Not installed' ? '' : statusOf(game) }}</td>
         <td class="number">{{ game.installed ? bytes(game.installed.size) : '' }}</td>
       </tr>

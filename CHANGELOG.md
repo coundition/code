@@ -22,6 +22,7 @@
 - Settings > Library has the cover size next to the layout and the sort order.
 - The Downloads page shows a larger picture of the game, with the speed figures beside a lower chart.
 - Settings > Shortcuts lists the keys in compact blocks, and the Settings window is less tall.
+- Storage on the Downloads page and the Uninstall window name the store of a game you own in several stores.
 - The first start asks for the install folder and Covers or List, then for your stores, with a preview that fills in as you go.
 
 ### Fixed

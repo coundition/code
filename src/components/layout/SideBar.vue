@@ -104,6 +104,7 @@ strong {
 nav {
   display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 
