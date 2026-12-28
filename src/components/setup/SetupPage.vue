@@ -9,7 +9,6 @@ import SignIn from '../connectors/SignIn.vue'
 import StoreRow from '../connectors/StoreRow.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
-import LogoMark from '../ui/LogoMark.vue'
 import SetupPreview from './SetupPreview.vue'
 
 const { accounts, connected } = useAccounts()
@@ -33,7 +32,6 @@ const layouts = [
 <template>
   <div class="setup">
     <section>
-      <LogoMark class="logo" />
       <div class="step">
         <h1>{{ text.title }}</h1>
         <p>{{ text.note }}</p>
@@ -73,17 +71,10 @@ section {
   min-height: 0;
 }
 
-.logo {
-  flex: none;
-  align-self: flex-start;
-  width: 50px;
-  margin-top: 48px;
-}
-
 .step {
   flex: 1;
   overflow-y: auto;
-  padding-top: 8vh;
+  padding-top: 16vh;
 }
 
 h1 {

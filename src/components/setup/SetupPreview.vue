@@ -8,6 +8,7 @@ import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
 import { storeNames } from '../../lib/stores'
 import type { Disk } from '../../types/game'
+import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
 
 const { connected } = useAccounts()
@@ -29,6 +30,7 @@ watch(
 <template>
   <div class="window" aria-hidden="true">
     <aside>
+      <div class="entry brand"><LogoMark />Coundition</div>
       <div v-for="width in [56, 80]" :key="width" class="entry"><i /><b :style="{ width: `${width}px` }" /></div>
       <TransitionGroup name="part">
         <div v-for="store in connected" :key="store" class="entry store"><StoreIcon :store="store" :size="16" />{{ storeNames[store] }}</div>
@@ -91,6 +93,15 @@ aside {
 
 .store {
   font-weight: 500;
+}
+
+.brand {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.brand svg {
+  width: 20px;
 }
 
 .disk {
