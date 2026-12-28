@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useCopies } from '../../composables/useCopies'
 import { useGameActions } from '../../composables/useGameActions'
+import { useStopDownload } from '../../composables/useStopDownload'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
@@ -11,10 +12,12 @@ import ModalShell from '../ui/ModalShell.vue'
 import ChooseCopy from './ChooseCopy.vue'
 import CollectionDialogs from './CollectionDialogs.vue'
 import InstallDialog from './InstallDialog.vue'
+import StopDownload from './StopDownload.vue'
 
 const { selected, starting, dialog } = useView()
 const { copiesOf } = useCopies()
 const { uninstall } = useGameActions()
+const { asked, closeStop } = useStopDownload()
 
 function remove(game: Game) {
   dialog.value = null
@@ -24,6 +27,7 @@ function remove(game: Game) {
 
 <template>
   <CollectionDialogs />
+  <StopDownload v-if="asked" :key="asked.id" :game="asked" @close="closeStop" />
   <template v-if="starting">
     <InstallDialog v-if="dialog === 'install'" :game="starting" @close="dialog = null" />
     <ChooseCopy v-if="dialog === 'choose'" :game="starting" @close="dialog = null" />

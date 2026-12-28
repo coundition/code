@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Leftovers, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -27,7 +27,8 @@ export const backend = {
   systemDetails: () => invoke<string>('system_details'),
   diskSpace: (folder: string) => invoke<Disk | null>('disk_space', { folder }),
   install: (id: string, folder: string) => invoke<void>('install_start', { id, folder }),
-  cancelInstall: (id: string) => invoke<void>('install_cancel', { id }),
+  cancelInstall: (id: string, remove: boolean) => invoke<void>('install_cancel', { id, delete: remove }),
+  leftovers: (id: string) => invoke<Leftovers | null>('install_leftovers', { id }),
   uninstall: (id: string) => invoke<void>('uninstall', { id }),
   play: (id: string) => invoke<void>('game_play', { id }),
   openFolder: (id: string) => invoke<void>('open_game_folder', { id }),

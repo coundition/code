@@ -1,10 +1,12 @@
 use super::{cli, library};
 use crate::downloads::{Downloads, Job, Status};
+use crate::leftovers;
 use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::progress::Progress;
 use crate::settings;
 use nix::unistd::Pid;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::io::BufReader;
@@ -28,6 +30,15 @@ async fn fastest_server(paths: &Paths, downloads: &Downloads, id: &str) -> Optio
     valid.then_some(host)
 }
 
+pub fn resume_file(paths: &Paths, id: &str) -> PathBuf {
+    paths.epic().join("tmp").join(format!("{id}.resume"))
+}
+
+fn started_before(paths: &Paths, id: &str, folder: &Path) -> bool {
+    let list = std::fs::read_to_string(resume_file(paths, id)).unwrap_or_default();
+    list.lines().filter_map(|line| line.split_once(':')).any(|(_, file)| folder.join(file).is_file())
+}
+
 pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &impl Fn(Status)) -> Result<(), String> {
     std::fs::create_dir_all(&job.folder)
         .map_err(|e| format!("Couldn't create {}: {e}", job.folder.display()))?;
@@ -36,6 +47,10 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     let server = fastest_server(paths, downloads, &job.id).await;
     if downloads.ended() {
         return Ok(());
+    }
+    if let Some(name) = library::folder_name(paths, &job.id).filter(|_| !library::is_installed(paths, &job.id)) {
+        let folder = job.folder.join(name);
+        leftovers::remember(paths, &job.id, &folder, started_before(paths, &job.id, &folder))?;
     }
     let parts = options.parts_at_once.to_string();
     let mut args = vec![

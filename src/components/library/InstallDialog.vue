@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useDownloads } from '../../composables/useDownloads'
 import { useInstallSizes } from '../../composables/useInstallSizes'
@@ -7,7 +7,7 @@ import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { backend } from '../../lib/backend'
 import { bytes } from '../../lib/format'
-import type { Game } from '../../types/game'
+import type { Game, Leftovers } from '../../types/game'
 import BaseButton from '../ui/BaseButton.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import ModalShell from '../ui/ModalShell.vue'
@@ -16,7 +16,7 @@ import SwitchRow from '../ui/SwitchRow.vue'
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
 
-const { install } = useDownloads()
+const { install, discard, leaving } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { fail } = useNotice()
 const { online } = useNetwork()
@@ -25,7 +25,9 @@ const free = ref<number | null>(null)
 const size = computed(() => sizes.value[props.game.id])
 const shortcut = ref(localStorage.getItem('shortcut') !== 'false')
 const problem = ref<string | null>(null)
-const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk > free.value)
+const found = ref<Leftovers | null>(null)
+const here = computed(() => (found.value?.place === folder.value ? found.value : null))
+const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk - (here.value?.size ?? 0) > free.value)
 
 async function useFolder(path: string) {
   folder.value = path
@@ -43,8 +45,14 @@ function start() {
   emit('close')
 }
 
+async function look() {
+  found.value = await backend.leftovers(props.game.id)
+  await useFolder(found.value?.place ?? (await backend.settings()).install_folder)
+}
+
+watch(() => leaving.value[props.game.id], (now) => now || look().catch(fail))
 onMounted(() => {
-  backend.settings().then((settings) => useFolder(settings.install_folder)).catch(fail)
+  look().catch(fail)
   check(props.game.id).catch((error) => (problem.value = String(error)))
 })
 </script>
@@ -57,6 +65,14 @@ onMounted(() => {
         <span>{{ folder }}</span>
       </div>
       <BaseButton @click="choose">Change</BaseButton>
+    </div>
+
+    <div v-if="here" class="row">
+      <div>
+        <small>Already downloaded</small>
+        <span>{{ bytes(here.size) }}, the download picks up from there</span>
+      </div>
+      <BaseButton look="danger" :disabled="!!leaving[game.id]" @click="discard(game.id)">{{ leaving[game.id] ?? 'Delete files' }}</BaseButton>
     </div>
 
     <p v-if="problem" class="bad">{{ problem }}</p>
@@ -75,7 +91,7 @@ onMounted(() => {
 
     <template #footer>
       <BaseButton @click="emit('close')">Cancel</BaseButton>
-      <BaseButton look="main" :disabled="!folder || tooSmall || !online" @click="start">Install</BaseButton>
+      <BaseButton look="main" :disabled="!folder || tooSmall || !online || !!leaving[game.id]" @click="start">Install</BaseButton>
     </template>
   </ModalShell>
 </template>

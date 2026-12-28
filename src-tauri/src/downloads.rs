@@ -1,7 +1,7 @@
 use crate::paths::Paths;
 use crate::progress::Progress;
 use crate::stores::Store;
-use crate::{epic, gog};
+use crate::{epic, gog, leftovers};
 use nix::sys::signal::{killpg, Signal};
 use nix::unistd::Pid;
 use serde::Serialize;
@@ -40,6 +40,7 @@ struct Active {
     id: String,
     process: Option<Pid>,
     cancelled: bool,
+    delete: bool,
 }
 
 pub enum Cancel {
@@ -59,7 +60,7 @@ impl Downloads {
             inner.queue.push_back(job);
             return Ok(false);
         }
-        inner.active = Some(Active { id: job.id.clone(), process: None, cancelled: false });
+        inner.active = Some(Active { id: job.id.clone(), process: None, cancelled: false, delete: false });
         inner.queue.push_front(job);
         Ok(true)
     }
@@ -68,18 +69,23 @@ impl Downloads {
         let mut inner = self.0.lock().unwrap();
         let job = inner.queue.pop_front();
         let last = inner.active.take();
-        inner.active = job.as_ref().map(|j| Active {
-            id: j.id.clone(),
-            process: None,
-            cancelled: last.is_some_and(|a| a.id == j.id && a.cancelled),
+        inner.active = job.as_ref().map(|j| {
+            let same = last.filter(|a| a.id == j.id);
+            Active {
+                id: j.id.clone(),
+                process: None,
+                cancelled: same.as_ref().is_some_and(|a| a.cancelled),
+                delete: same.is_some_and(|a| a.delete),
+            }
         });
         job
     }
 
-    pub fn cancel(&self, id: &str) -> Cancel {
+    pub fn cancel(&self, id: &str, delete: bool) -> Cancel {
         let mut inner = self.0.lock().unwrap();
         if let Some(active) = inner.active.as_mut().filter(|a| a.id == id) {
             active.cancelled = true;
+            active.delete = delete;
             if let Some(process) = active.process {
                 let _ = killpg(process, Signal::SIGINT);
             }
@@ -122,6 +128,10 @@ impl Downloads {
             active.cancelled
         })
     }
+
+    fn deletes(&self) -> bool {
+        self.0.lock().unwrap().active.as_ref().is_some_and(|active| active.delete)
+    }
 }
 
 pub async fn run(paths: &Paths, downloads: &Downloads, job: &Job, tell: impl Fn(Status)) {
@@ -130,8 +140,15 @@ pub async fn run(paths: &Paths, downloads: &Downloads, job: &Job, tell: impl Fn(
         Store::Epic => epic::install::download(paths, downloads, job, &tell).await,
         Store::Gog => gog::install::download(paths, downloads, job, &tell).await,
     };
-    tell(match (downloads.ended(), result) {
-        (true, _) => Status::Cancelled,
+    let cancelled = downloads.ended();
+    let result = match (cancelled, result) {
+        (true, _) if downloads.deletes() => leftovers::delete(paths, job.store, &job.id).await,
+        (true, _) => Ok(()),
+        (false, Ok(())) => leftovers::forget(paths, &job.id),
+        (false, failed) => failed,
+    };
+    tell(match (cancelled, result) {
+        (true, Ok(())) => Status::Cancelled,
         (_, Ok(())) => Status::Done,
         (_, Err(error)) => Status::Failed { error },
     });
@@ -146,7 +163,8 @@ mod tests {
     fn fake(script: &str) -> (tempfile::TempDir, Paths, Job) {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path().to_path_buf();
-        std::fs::create_dir_all(root.join("epic")).unwrap();
+        std::fs::create_dir_all(root.join("epic/metadata")).unwrap();
+        std::fs::write(root.join("epic/metadata/Game.json"), "{}").unwrap();
         std::fs::write(root.join("legendary"), script).unwrap();
         std::fs::write(root.join("epic_install.py"), script).unwrap();
         let paths = Paths { data: root.clone(), tools: root.clone() };
@@ -205,20 +223,28 @@ mod tests {
 
     #[tokio::test]
     async fn cancel_stops_the_process_and_queue_moves_on() {
-        let (_keep, paths, job) = fake("import time\ntime.sleep(60)\n");
+        let (_keep, paths, job) = fake(
+            "import os, sys, time\n\
+             if 'install' in sys.argv: os.makedirs(sys.argv[sys.argv.index('--base-path') + 1] + '/Game/data')\n\
+             time.sleep(60 if 'install' in sys.argv else 0)\n",
+        );
         let downloads = Arc::new(Downloads::default());
         downloads.add(job.clone()).unwrap();
         let first = downloads.next().unwrap();
         let other = Job { id: "Other".into(), ..job.clone() };
         assert!(!downloads.add(other.clone()).unwrap());
         assert!(downloads.add(other).is_err());
+        let data = job.folder.join("Game/data");
         let stopper = downloads.clone();
         tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(400)).await;
-            assert!(matches!(stopper.cancel("Game"), Cancel::Stopping));
+            while !data.exists() {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            assert!(matches!(stopper.cancel("Game", true), Cancel::Stopping));
         });
         let seen = tokio::time::timeout(Duration::from_secs(10), collect(&paths, &downloads, &first)).await.unwrap();
         assert_eq!(seen.last(), Some(&Status::Cancelled));
+        assert!(job.folder.exists() && !job.folder.join("Game").exists());
         assert_eq!(downloads.next().unwrap().id, "Other");
         assert!(downloads.next().is_none());
     }

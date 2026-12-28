@@ -17,7 +17,7 @@ pub fn usage(paths: &Paths) -> Usage {
     }
 }
 
-fn size(path: &Path) -> u64 {
+pub fn size(path: &Path) -> u64 {
     let Ok(info) = path.symlink_metadata() else {
         return 0;
     };

@@ -1,0 +1,144 @@
+use crate::paths::{write_file, Paths};
+use crate::storage;
+use crate::stores::Store;
+use crate::{epic, gog, library};
+use serde::Serialize;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+type Records = BTreeMap<String, PathBuf>;
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Leftovers {
+    pub place: PathBuf,
+    pub size: u64,
+}
+
+fn load(paths: &Paths) -> Records {
+    std::fs::read(paths.unfinished()).ok().and_then(|data| serde_json::from_slice(&data).ok()).unwrap_or_default()
+}
+
+fn save(paths: &Paths, records: &Records) -> Result<(), String> {
+    write_file(&paths.unfinished(), &serde_json::to_vec(records).map_err(|e| e.to_string())?)
+}
+
+fn is_empty(folder: &Path) -> bool {
+    match std::fs::read_dir(folder) {
+        Ok(mut entries) => entries.next().is_none(),
+        Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
+pub fn remember(paths: &Paths, id: &str, folder: &Path, started_before: bool) -> Result<(), String> {
+    let mut records = load(paths);
+    if records.get(id).is_some_and(|known| known == folder) {
+        return Ok(());
+    }
+    if started_before || is_empty(folder) {
+        records.insert(id.into(), folder.into());
+    } else if records.remove(id).is_none() {
+        return Ok(());
+    }
+    save(paths, &records)
+}
+
+pub fn forget(paths: &Paths, id: &str) -> Result<(), String> {
+    let mut records = load(paths);
+    if records.remove(id).is_none() {
+        return Ok(());
+    }
+    save(paths, &records)
+}
+
+fn is_installed(paths: &Paths, store: Store, id: &str) -> bool {
+    match store {
+        Store::Epic => epic::library::is_installed(paths, id),
+        Store::Gog => gog::library::installed(paths).contains_key(id),
+    }
+}
+
+pub fn find(paths: &Paths, store: Store, id: &str) -> Option<Leftovers> {
+    let folder = load(paths).remove(id).filter(|folder| folder.is_dir())?;
+    if is_installed(paths, store, id) {
+        return None;
+    }
+    Some(Leftovers { place: folder.parent()?.into(), size: storage::size(&folder) })
+}
+
+pub async fn delete(paths: &Paths, store: Store, id: &str) -> Result<(), String> {
+    if is_installed(paths, store, id) {
+        return Err("The download had already finished. Uninstall the game to delete its files.".into());
+    }
+    let folder = load(paths).remove(id).ok_or("Coundition didn't make this game's folder, so nothing was deleted.")?;
+    let used = library::cached(paths).into_iter().filter_map(|game| game.installed).any(|installed| {
+        let other = Path::new(&installed.folder);
+        other.starts_with(&folder) || folder.starts_with(other)
+    });
+    if used {
+        return Err(format!("Another game is installed in {}, so nothing was deleted.", folder.display()));
+    }
+    if folder.exists() {
+        tokio::fs::remove_dir_all(&folder).await.map_err(|e| format!("Couldn't delete {}: {e}", folder.display()))?;
+    }
+    let _ = std::fs::remove_file(match store {
+        Store::Epic => epic::install::resume_file(paths, id),
+        Store::Gog => gog::install::manifest(paths, id),
+    });
+    forget(paths, id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn fake() -> (tempfile::TempDir, Paths, PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        let paths = Paths { data: root.path().join("data"), tools: root.path().into() };
+        let folder = root.path().join("Games/Celeste");
+        (root, paths, folder)
+    }
+
+    #[tokio::test]
+    async fn deletes_only_the_folder_of_the_download() {
+        let (root, paths, folder) = fake();
+        let other = root.path().join("Games/Other/save");
+        write_file(&other, b"1").unwrap();
+        remember(&paths, "a", &folder, false).unwrap();
+        write_file(&folder.join("data/file"), b"12345").unwrap();
+        write_file(&epic::install::resume_file(&paths, "a"), b"1:data/file").unwrap();
+        let found = find(&paths, Store::Epic, "a").unwrap();
+        assert!(found.place == root.path().join("Games") && found.size >= 5);
+        delete(&paths, Store::Epic, "a").await.unwrap();
+        assert!(!folder.exists() && other.exists() && !epic::install::resume_file(&paths, "a").exists());
+        assert_eq!(find(&paths, Store::Epic, "a"), None);
+        assert!(delete(&paths, Store::Epic, "a").await.is_err());
+    }
+
+    #[tokio::test]
+    async fn never_deletes_a_folder_that_was_there_before() {
+        let (_root, paths, folder) = fake();
+        write_file(&folder.join("holiday.jpg"), b"1").unwrap();
+        remember(&paths, "a", &folder, false).unwrap();
+        assert_eq!(find(&paths, Store::Epic, "a"), None);
+        assert!(delete(&paths, Store::Epic, "a").await.is_err());
+        assert!(folder.join("holiday.jpg").exists());
+        remember(&paths, "a", &folder, true).unwrap();
+        assert!(find(&paths, Store::Epic, "a").is_some());
+    }
+
+    #[tokio::test]
+    async fn never_deletes_an_installed_game() {
+        let (_root, paths, folder) = fake();
+        remember(&paths, "a", &folder, false).unwrap();
+        write_file(&folder.join("game.exe"), b"1").unwrap();
+        let installed = |id: &str| json!({ id: { "install_path": folder, "version": "1", "install_size": 1 } }).to_string();
+        let game = json!([{ "id": "b", "store": "epic", "title": "B" }]).to_string();
+        write_file(&paths.cache("epic-library.json"), game.as_bytes()).unwrap();
+        for id in ["a", "b"] {
+            write_file(&paths.epic().join("installed.json"), installed(id).as_bytes()).unwrap();
+            assert!(delete(&paths, Store::Epic, "a").await.is_err(), "{id}");
+            assert!(folder.join("game.exe").exists());
+        }
+    }
+}

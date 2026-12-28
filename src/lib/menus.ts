@@ -6,6 +6,7 @@ import { under, useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
 import { useSessions } from '../composables/useSessions'
 import { launcherOf, waitingFor } from '../composables/useStatus'
+import { useStopDownload } from '../composables/useStopDownload'
 import { useView } from '../composables/useView'
 import type { Game } from '../types/game'
 import { personalEntries } from './personalMenus'
@@ -14,7 +15,8 @@ const view = useView()
 const actions = useGameActions()
 const { online } = useNetwork()
 const { sessions, stop } = useSessions()
-const { downloads, leaving, pause, resume, cancel } = useDownloads()
+const { downloads, leaving, pause, resume } = useDownloads()
+const { askStop } = useStopDownload()
 
 function mainEntries(game: Game): MenuEntry[] {
   const session = sessions.value[game.id]
@@ -30,7 +32,7 @@ function mainEntries(game: Game): MenuEntry[] {
         run: () => (paused ? resume(game.id) : pause(game.id)),
         disabled: !!waitingFor(game) || (paused && !online.value),
       },
-      { label: 'Stop download', icon: X, run: () => cancel(game.id), disabled: !!leaving.value[game.id] },
+      { label: 'Stop download', icon: X, run: () => askStop(game), disabled: !!leaving.value[game.id] },
     ]
   }
   const keys = view.isList.value ? 'Enter' : undefined

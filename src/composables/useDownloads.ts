@@ -26,7 +26,9 @@ const downloads = ref<Record<string, Download>>(
 )
 const finished = ref<string[]>([])
 const samples = ref<Sample[]>([])
-const leaving = ref<Record<string, 'Pausing' | 'Stopping'>>({})
+type Leaving = 'Pausing' | 'Stopping' | 'Deleting'
+
+const leaving = ref<Record<string, Leaving>>({})
 const waiting = ref<string[]>([])
 let measured = ''
 
@@ -95,7 +97,7 @@ async function onUpdate(update: DownloadUpdate) {
     if (state === 'downloading') measure(id, update)
     return
   }
-  const pausing = leaving.value[id] === 'Pausing'
+  const how = leaving.value[id]
   delete leaving.value[id]
   const title = library.find(id)?.title ?? 'The game'
   if (state === 'done') {
@@ -106,14 +108,14 @@ async function onUpdate(update: DownloadUpdate) {
     say(`${title} is ready to play`)
     return
   }
-  if (state === 'failed' || pausing) {
+  if (state === 'failed' || how === 'Pausing') {
     downloads.value[id] = { state: 'paused' }
     if (state === 'failed') await explain(id, `${title}: ${update.error}`)
     await goOn()
     return
   }
   forget(id)
-  say(`Stopped downloading ${title}. Install it again to pick up where you left off.`)
+  say(how === 'Deleting' ? `Deleted the files of ${title}` : `Stopped downloading ${title}. Install it again to pick up where you left off.`)
 }
 
 async function start() {
@@ -137,15 +139,16 @@ async function install(id: string, folder: string, shortcut = false) {
 
 const resume = (id: string) => install(id, jobs.value[id].folder, jobs.value[id].shortcut)
 
-function leave(id: string, how: 'Pausing' | 'Stopping') {
+function leave(id: string, how: Leaving) {
   leaving.value[id] = how
-  backend.cancelInstall(id).catch((error) => {
+  backend.cancelInstall(id, how === 'Deleting').catch((error) => {
     delete leaving.value[id]
     fail(error)
   })
 }
 
 const pause = (id: string) => leave(id, 'Pausing')
+const discard = (id: string) => leave(id, 'Deleting')
 
 function cancel(id: string) {
   if (downloads.value[id]?.state === 'paused') forget(id)
@@ -166,4 +169,5 @@ export const useDownloads = () => ({
   pause,
   resume,
   cancel,
+  discard,
 })

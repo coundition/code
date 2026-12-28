@@ -1,6 +1,7 @@
 use super::library::{self, newest, text, Record};
 use super::{auth, cli, setup};
 use crate::downloads::{Downloads, Job, Status};
+use crate::leftovers;
 use crate::library::InstallSize;
 use crate::lines;
 use crate::paths::{write_file, Paths};
@@ -21,6 +22,7 @@ struct Info {
 }
 
 const NO_SPACE: i32 = 2;
+const RESUME_FILE: &str = ".gogdl-resume";
 
 pub fn info_file(id: &str) -> String {
     format!("goggame-{id}.info")
@@ -71,6 +73,9 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     if !folder.join(info_file(id)).is_file() {
         let _ = std::fs::remove_file(manifest(paths, id));
     }
+    if verb == "download" {
+        leftovers::remember(paths, id, &folder, folder.join(RESUME_FILE).is_file())?;
+    }
     let parts = settings::load(paths).parts_at_once.to_string();
     let mut record = String::new();
     let target = target.to_string_lossy();
@@ -100,7 +105,7 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
 }
 
 fn files_done(folder: &Path) -> u64 {
-    std::fs::read(folder.join(".gogdl-resume")).map_or(0, |list| list.iter().filter(|byte| **byte == b'\n').count() as u64)
+    std::fs::read(folder.join(RESUME_FILE)).map_or(0, |list| list.iter().filter(|byte| **byte == b'\n').count() as u64)
 }
 
 async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {

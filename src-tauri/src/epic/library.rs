@@ -3,7 +3,7 @@ use crate::library::{self, Game, InstallSize, Installed};
 use crate::paths::Paths;
 use crate::stores::Store;
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 pub async fn refresh(paths: &Paths) -> Result<(), String> {
     let list: Vec<Value> = cli::json(paths, &["list", "--json"]).await?;
@@ -20,6 +20,14 @@ pub fn installed(paths: &Paths) -> Value {
 
 pub fn is_installed(paths: &Paths, id: &str) -> bool {
     installed(paths).get(id).is_some()
+}
+
+pub fn folder_name(paths: &Paths, id: &str) -> Option<String> {
+    let data = std::fs::read(paths.epic().join("metadata").join(format!("{id}.json"))).ok()?;
+    let game: Value = serde_json::from_slice(&data).ok()?;
+    let name = text(&game["metadata"]["customAttributes"]["FolderName"]["value"]).unwrap_or_else(|| id.into()).trim().to_string();
+    let inside = !name.is_empty() && Path::new(&name).components().all(|part| matches!(part, Component::Normal(_)));
+    inside.then_some(name)
 }
 
 pub fn program(paths: &Paths, id: &str) -> Option<PathBuf> {

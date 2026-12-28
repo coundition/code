@@ -2,6 +2,7 @@ use super::{tell, updates, Answer, Update};
 use crate::downloads::{self, Cancel, Downloads, Job, Status};
 use crate::epic;
 use crate::gog;
+use crate::leftovers::{self, Leftovers};
 use crate::library;
 use crate::paths::{check_id, Paths};
 use crate::runner::Sessions;
@@ -44,10 +45,27 @@ async fn work(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn install_cancel(app: AppHandle, id: String) {
-    if let Cancel::Removed = app.state::<Downloads>().cancel(&id) {
+pub async fn install_cancel(app: AppHandle, id: String, delete: bool) -> Answer<()> {
+    check_id(&id)?;
+    let removed = match app.state::<Downloads>().cancel(&id, delete) {
+        Cancel::Stopping => return Ok(()),
+        Cancel::Removed => true,
+        Cancel::Unknown => false,
+    };
+    if delete {
+        let paths = app.state::<Paths>();
+        leftovers::delete(&paths, Store::of(&paths, &id), &id).await?;
+    }
+    if removed || delete {
         tell(&app, "install://status", &id, Status::Cancelled);
     }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn install_leftovers(paths: State<'_, Paths>, id: String) -> Answer<Option<Leftovers>> {
+    check_id(&id)?;
+    Ok(leftovers::find(&paths, Store::of(&paths, &id), &id))
 }
 
 #[tauri::command]

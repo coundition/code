@@ -75,6 +75,11 @@ export interface Disk {
   total: number
 }
 
+export interface Leftovers {
+  place: string
+  size: number
+}
+
 export interface InstallSize {
   download: number
   disk: number

@@ -12,6 +12,7 @@ mod html;
 mod icons;
 mod launch;
 mod launch_options;
+mod leftovers;
 mod library;
 mod lines;
 mod network;
@@ -104,6 +105,7 @@ pub fn run() {
             commands::app::disk_space,
             commands::install::install_start,
             commands::install::install_cancel,
+            commands::install::install_leftovers,
             commands::install::uninstall,
             commands::play::game_play,
             commands::play::game_stop,

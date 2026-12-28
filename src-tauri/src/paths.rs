@@ -67,6 +67,10 @@ impl Paths {
         self.data.join("games.json")
     }
 
+    pub fn unfinished(&self) -> PathBuf {
+        self.data.join("unfinished.json")
+    }
+
     pub fn settings(&self) -> PathBuf {
         self.data.join("settings.json")
     }
