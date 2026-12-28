@@ -98,7 +98,7 @@ aside {
 }
 
 strong {
-  font-weight: 600;
+  font: 700 16px/1 var(--logo);
 }
 
 nav {

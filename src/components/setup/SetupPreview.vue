@@ -96,7 +96,7 @@ aside {
 
 .brand {
   margin-bottom: 8px;
-  font-weight: 600;
+  font: 700 15px/1 var(--logo);
 }
 
 .brand svg {

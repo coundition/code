@@ -13,6 +13,7 @@
 
 ### Changed
 
+- The Coundition name next to the logo is set in the Urbanist typeface.
 - The tray menu's Downloads entry shows the current download and its progress.
 - Updates to the rpm and deb packages install without asking for your password.
 - A game you own in several stores has one cover in the Library, and Play or Install asks which copy to use.
