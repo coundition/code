@@ -28,7 +28,7 @@ const VERDICTS: Record<Reports['tier'], string> = {
 
 const props = defineProps<{ game: Game; full?: boolean }>()
 const { about } = useAbout()
-const { reports } = useReports()
+const { reports, failed } = useReports()
 const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { canInstall } = useSupport()
@@ -40,15 +40,20 @@ const size = computed(() => sizes.value[props.game.id])
 const installable = computed(() => !props.game.installed && canInstall(props.game))
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
-const found = computed(() => (props.game.linux === 'blocked' ? undefined : reports.value[props.game.id]))
+const found = computed(() => reports.value[props.game.id])
+
+const verdict = computed(() => {
+  if (found.value) return `${VERDICTS[found.value.tier]}, ${found.value.total.toLocaleString('en-GB')} reports`
+  if (found.value === null) return 'No reports found'
+  return failed.value[props.game.id] || !online.value ? 'Unknown' : CHECKING
+})
 
 const facts = computed(() => {
   const { installed, developer } = props.game
   const played = playedOf(props.game, merged.value)
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
-  if (found.value) list.push([PROTONDB, `${VERDICTS[found.value.tier]}, ${found.value.total.toLocaleString('en-GB')} reports`])
-  else if (found.value === null) list.push([PROTONDB, 'No reports found'])
+  if (props.game.linux !== 'blocked') list.push([PROTONDB, verdict.value])
   if (installable.value && (size.value || idle.value)) {
     const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])

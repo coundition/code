@@ -2,13 +2,16 @@ import { ref, type Ref } from 'vue'
 
 export function askOnce<T>(ask: (id: string) => Promise<T>) {
   const answers = ref({}) as Ref<Record<string, T>>
+  const failed = ref<Record<string, boolean>>({})
   const asked = new Map<string, Promise<void>>()
 
   async function save(id: string) {
+    failed.value[id] = false
     try {
       answers.value[id] = await ask(id)
     } catch (error) {
       asked.delete(id)
+      failed.value[id] = true
       throw error
     }
   }
@@ -19,5 +22,5 @@ export function askOnce<T>(ask: (id: string) => Promise<T>) {
     return answer
   }
 
-  return { answers, load }
+  return { answers, failed, load }
 }
