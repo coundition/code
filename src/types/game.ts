@@ -102,6 +102,12 @@ export interface About {
   videos: { id: string; name: string | null }[]
 }
 
+export interface Reports {
+  steam_id: number
+  tier: 'platinum' | 'gold' | 'silver' | 'bronze' | 'borked'
+  total: number
+}
+
 export type Download =
   | { state: 'queued' | 'preparing' | 'paused' }
   | { state: 'downloading'; percent: number; eta_seconds: number; bytes_per_second: number; disk_per_second: number; parts_done: number; parts: number; total: number; server: string | null }

@@ -64,6 +64,11 @@ pub fn open_video(id: String) -> Answer<()> {
 }
 
 #[tauri::command]
+pub fn open_reports(steam_id: u32) -> Answer<()> {
+    xdg_open(format!("https://www.protondb.com/app/{steam_id}"))
+}
+
+#[tauri::command]
 pub fn open_project_page(page: ProjectPage) -> Answer<()> {
     xdg_open(match page {
         ProjectPage::Home => PROJECT.into(),

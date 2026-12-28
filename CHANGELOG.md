@@ -11,6 +11,7 @@
 - Use OpenGL in Game settings, for games that stay black or graphics cards without Vulkan.
 - Delete files when you stop a download, or later in the Install window, so the game starts from the beginning.
 - Rockstar Games Launcher in the game menu, which opens the launcher of an installed Rockstar game for its settings.
+- ProtonDB in the game details, which shows how well a game runs for other Linux players and opens its reports.
 
 ### Changed
 

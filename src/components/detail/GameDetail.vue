@@ -4,6 +4,7 @@ import { ChevronRight, PanelRightClose } from '@lucide/vue'
 import { useAbout } from '../../composables/useAbout'
 import { useNetwork } from '../../composables/useNetwork'
 import { usePictures } from '../../composables/usePictures'
+import { useReports } from '../../composables/useReports'
 import { useView } from '../../composables/useView'
 import { sized } from '../../lib/format'
 import type { Game } from '../../types/game'
@@ -19,6 +20,7 @@ const LOAD_DELAY = 250
 const props = defineProps<{ game: Game }>()
 const { select, dialog } = useView()
 const { about, load } = useAbout()
+const { load: loadReports } = useReports()
 const { preload, stop } = usePictures()
 const { online } = useNetwork()
 const broken = ref(false)
@@ -34,6 +36,7 @@ watch(
     broken.value = false
     let current = true
     const timer = setTimeout(async () => {
+      loadReports(id).catch(() => {})
       await load(id).catch(() => {})
       const found = about.value[id]
       if (current && found && online.value) preload(found)

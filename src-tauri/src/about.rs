@@ -56,7 +56,7 @@ pub async fn load(paths: &Paths, game: &Game) -> Result<Option<About>, String> {
     }
 }
 
-fn is_fresh(file: &Path) -> bool {
+pub fn is_fresh(file: &Path) -> bool {
     let age = file.metadata().and_then(|info| info.modified()).ok().and_then(|time| time.elapsed().ok());
     age.is_some_and(|age| age < KEEP)
 }
@@ -119,7 +119,7 @@ pub fn steam_ids(release: &Value) -> Vec<&str> {
         .collect()
 }
 
-fn same_game(a: &str, b: &str) -> bool {
+pub fn same_game(a: &str, b: &str) -> bool {
     let plain = |title: &str| title.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect::<String>();
     let (a, b) = (plain(a), plain(b));
     !a.is_empty() && !b.is_empty() && (a.starts_with(&b) || b.starts_with(&a))

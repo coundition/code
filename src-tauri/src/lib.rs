@@ -19,6 +19,7 @@ mod network;
 mod paths;
 mod personal;
 mod progress;
+mod protondb;
 mod runner;
 mod settings;
 mod shortcuts;
@@ -84,9 +85,11 @@ pub fn run() {
             commands::open::open_game_log,
             commands::open::open_game_prefix,
             commands::open::open_video,
+            commands::open::open_reports,
             commands::library::video_page,
             commands::app::is_online,
             commands::library::game_about,
+            commands::library::game_reports,
             commands::library::library_cached,
             commands::library::library_refresh,
             commands::library::library_support,

@@ -5,6 +5,7 @@ use crate::gog;
 use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
 use crate::personal::{self, Personal};
+use crate::protondb::{self, Reports};
 use crate::stores::Store;
 use crate::support;
 use crate::videos::Videos;
@@ -30,6 +31,15 @@ pub async fn game_about(paths: State<'_, Paths>, id: String) -> Answer<Option<Ab
     check_id(&id)?;
     match library::cached(&paths).into_iter().find(|game| game.id == id) {
         Some(game) => about::load(&paths, &game).await,
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
+pub async fn game_reports(paths: State<'_, Paths>, id: String) -> Answer<Option<Reports>> {
+    check_id(&id)?;
+    match library::cached(&paths).into_iter().find(|game| game.id == id) {
+        Some(game) => protondb::load(&paths, &game).await,
         None => Ok(None),
     }
 }

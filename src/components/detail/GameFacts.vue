@@ -5,18 +5,30 @@ import { useDownloads } from '../../composables/useDownloads'
 import { useFaces } from '../../composables/useFaces'
 import { useInstallSizes } from '../../composables/useInstallSizes'
 import { useNetwork } from '../../composables/useNetwork'
+import { useReports } from '../../composables/useReports'
 import { statusOf } from '../../composables/useStatus'
 import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
+import { backend } from '../../lib/backend'
 import { bytes, date, day, playTime } from '../../lib/format'
-import type { Game } from '../../types/game'
+import type { Game, Reports } from '../../types/game'
 import LoadingText from '../ui/LoadingText.vue'
+import TextButton from '../ui/TextButton.vue'
 
 const CHECK_DELAY = 400
 const CHECKING = 'Checking'
+const PROTONDB = 'ProtonDB'
+const VERDICTS: Record<Reports['tier'], string> = {
+  platinum: 'Runs perfectly',
+  gold: 'Runs well',
+  silver: 'Small problems',
+  bronze: 'Often crashes',
+  borked: "Doesn't run",
+}
 
 const props = defineProps<{ game: Game; full?: boolean }>()
 const { about } = useAbout()
+const { reports } = useReports()
 const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { canInstall } = useSupport()
@@ -28,11 +40,14 @@ const size = computed(() => sizes.value[props.game.id])
 const installable = computed(() => !props.game.installed && canInstall(props.game))
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
+const found = computed(() => (props.game.linux === 'blocked' ? null : reports.value[props.game.id]))
+
 const facts = computed(() => {
   const { installed, developer } = props.game
   const played = playedOf(props.game, merged.value)
   const info = about.value[props.game.id]
   const list: [string, string | null | undefined][] = [['Status', statusOf(props.game)]]
+  if (found.value) list.push([PROTONDB, `${VERDICTS[found.value.tier]}, ${found.value.total.toLocaleString('en-GB')} reports`])
   if (installable.value && (size.value || idle.value)) {
     const missing = unknown.value || !online.value ? 'Unknown' : CHECKING
     list.push(['Download', size.value ? bytes(size.value.download) : missing], ['Disk space', size.value ? bytes(size.value.disk) : missing])
@@ -66,7 +81,8 @@ watch(
   <dl :class="{ full }">
     <template v-for="[label, value] in facts" :key="label">
       <dt>{{ label }}</dt>
-      <dd v-tip.cut="value"><LoadingText v-if="value === CHECKING">{{ value }}</LoadingText><template v-else>{{ value }}</template></dd>
+      <dd v-if="label === PROTONDB && found"><TextButton class="reports" @click="backend.openReports(found.steam_id)">{{ value }}</TextButton></dd>
+      <dd v-else v-tip.cut="value"><LoadingText v-if="value === CHECKING">{{ value }}</LoadingText><template v-else>{{ value }}</template></dd>
     </template>
   </dl>
 </template>
@@ -89,6 +105,10 @@ dd {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.reports {
+  white-space: normal;
 }
 
 .full dd {
