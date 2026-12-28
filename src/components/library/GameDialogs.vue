@@ -12,6 +12,7 @@ import ModalShell from '../ui/ModalShell.vue'
 import ChooseCopy from './ChooseCopy.vue'
 import CollectionDialogs from './CollectionDialogs.vue'
 import InstallDialog from './InstallDialog.vue'
+import RockstarDialog from './RockstarDialog.vue'
 import StopDownload from './StopDownload.vue'
 
 const { selected, starting, dialog } = useView()
@@ -35,6 +36,7 @@ function remove(game: Game) {
   <template v-if="selected">
     <GameSettings v-if="dialog === 'settings'" :game="selected" @close="dialog = null" />
     <AboutDialog v-if="dialog === 'about'" :key="selected.id" :game="selected" @close="dialog = null" />
+    <RockstarDialog v-if="dialog === 'rockstar'" :game="selected" @close="dialog = null" />
     <ModalShell v-if="dialog === 'uninstall'" :title="`Uninstall ${selected.title}?`" @close="dialog = null">
       <p>This deletes {{ copiesOf(selected).length > 1 ? `the ${storeNames[selected.store]} copy` : 'the game files' }} in {{ selected.installed?.folder }}. You can install it again from your library.</p>
       <template #footer>

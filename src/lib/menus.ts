@@ -68,7 +68,7 @@ function gameEntries(game: Game, x: number, y: number): MenuEntry[] {
     { label: 'Open game folder', icon: FolderOpen, run: () => actions.openFolder(game) },
     { label: shortcut ? 'Remove shortcut' : 'Add shortcut', icon: shortcut ? BookmarkMinus : BookmarkPlus, run: () => actions.setShortcut(game, !shortcut), disabled: removing },
     'line',
-    ...(isRockstar(game) ? [{ label: 'Rockstar Games Launcher', icon: RockstarIcon, run: () => actions.openRockstar(game), disabled: busy }] : []),
+    ...(isRockstar(game) ? [{ label: 'Rockstar Games Launcher', icon: RockstarIcon, run: () => (view.dialog.value = 'rockstar'), disabled: busy }] : []),
     { label: 'Open Proton folder', icon: FolderCog, run: () => actions.openPrefix(game) },
     { label: 'Open log', icon: FileText, run: () => actions.openLog(game) },
     'line',
