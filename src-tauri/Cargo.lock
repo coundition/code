@@ -541,10 +541,12 @@ dependencies = [
 
 [[package]]
 name = "coundition"
-version = "26.1228.1"
+version = "26.1228.2"
 dependencies = [
+ "base64 0.22.1",
  "dirs 6.0.0",
  "ico",
+ "minisign-verify",
  "nix",
  "pelite",
  "reqwest 0.12.28",

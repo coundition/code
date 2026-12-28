@@ -1,3 +1,13 @@
+## 26.1228.2 - 2026-12-28
+
+### Changed
+
+- Updates to the rpm and deb packages install without asking for your password.
+
+### Fixed
+
+- Fixed "does not verify: no signature" issue that stopped updates on Fedora 45.
+
 ## 26.1228.1 - 2026-12-28
 
 ### Fixed

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Coundition",
-  "version": "26.1228.1",
+  "version": "26.1228.2",
   "identifier": "com.coundition.launcher",
   "build": {
     "beforeDevCommand": "pnpm tools && pnpm dev",
@@ -44,8 +44,8 @@
     "icon": ["icons/32x32.png", "icons/64x64.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/512x512.png"],
     "resources": { "tools/legendary": "tools/legendary", "tools/gogdl": "tools/gogdl", "tools/umu-run": "tools/umu-run", "engine/epic_install.py": "tools/epic_install.py", "engine/epic_worker.py": "tools/epic_worker.py", "engine/epic_servers.py": "tools/epic_servers.py", "engine/LICENSE": "licenses/GPL-3.0.txt", "tools/LIBRARIES.txt": "licenses/LIBRARIES.txt", "../LICENSE": "licenses/LICENSE", "../THIRD_PARTY.md": "licenses/THIRD_PARTY.md" },
     "linux": {
-      "deb": { "depends": ["python3"] },
-      "rpm": { "depends": ["python3"] }
+      "deb": { "depends": ["python3", "pkexec | policykit-1"], "files": { "/usr/share/polkit-1/actions/com.coundition.launcher.policy": "linux/com.coundition.launcher.policy" } },
+      "rpm": { "depends": ["python3", "/usr/bin/pkexec"], "files": { "/usr/share/polkit-1/actions/com.coundition.launcher.policy": "linux/com.coundition.launcher.policy" } }
     }
   },
   "plugins": {

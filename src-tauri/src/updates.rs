@@ -1,15 +1,17 @@
 use crate::addresses;
 use crate::system;
 use serde::Serialize;
-use std::io::Write;
+use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::utils::{config::BundleType, platform::bundle_type};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
+use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
 const DISMISSED: i32 = 126;
+const HELPER: &str = "/usr/bin/coundition-update";
 
 #[derive(Default)]
 pub struct Updates {
@@ -38,18 +40,8 @@ pub enum Kind {
     Development,
 }
 
-struct Installer {
-    program: &'static str,
-    option: &'static str,
-    ending: &'static str,
-}
-
-fn installer(kind: Option<BundleType>) -> Option<Installer> {
-    match kind? {
-        BundleType::Rpm => Some(Installer { program: "rpm", option: "-U", ending: ".rpm" }),
-        BundleType::Deb => Some(Installer { program: "dpkg", option: "-i", ending: ".deb" }),
-        _ => None,
-    }
+fn is_package(kind: Option<BundleType>) -> bool {
+    matches!(kind, Some(BundleType::Rpm | BundleType::Deb))
 }
 
 pub fn kind() -> Option<Kind> {
@@ -58,7 +50,7 @@ pub fn kind() -> Option<Kind> {
     }
     match bundle_type() {
         Some(BundleType::AppImage) => std::env::var_os("APPIMAGE").map(|_| Kind::AppImage),
-        found => installer(found).map(|_| Kind::Package),
+        found => is_package(found).then_some(Kind::Package),
     }
 }
 
@@ -105,18 +97,23 @@ pub async fn install(app: &AppHandle) -> Result<bool, String> {
     let kind = kind().filter(|kind| *kind != Kind::Development).ok_or("This copy can't update itself.")?;
     let updates = app.state::<Updates>();
     let package = updates.package.lock().unwrap().clone().ok_or("The update isn't downloaded yet.")?;
-    let Some(installer) = installer(bundle_type()).filter(|_| kind == Kind::Package) else {
-        let update = updates.found.lock().unwrap().clone().ok_or("There is no update to install.")?;
+    let update = updates.found.lock().unwrap().clone().ok_or("There is no update to install.")?;
+    if kind == Kind::AppImage {
         return update.install(package).map(|_| true).map_err(|e| e.to_string());
+    }
+    let mut helper = Command::from(system::command("pkexec"))
+        .args([HELPER, &update.signature])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Couldn't start the installer: {e}"))?;
+    let mut input = helper.stdin.take().ok_or("Couldn't reach the installer.")?;
+    let send = async move {
+        let _ = input.write_all(&package).await;
     };
-    let mut file = tempfile::Builder::new().prefix("coundition-").suffix(installer.ending).tempfile().map_err(|e| e.to_string())?;
-    file.write_all(&package).map_err(|e| e.to_string())?;
-    let result = Command::from(system::command("pkexec"))
-        .args([installer.program, installer.option])
-        .arg(file.path())
-        .output()
-        .await
-        .map_err(|e| format!("Couldn't ask for your password: {e}"))?;
+    let (_, result) = tokio::join!(send, helper.wait_with_output());
+    let result = result.map_err(|e| e.to_string())?;
     outcome(result.status.success(), result.status.code(), &String::from_utf8_lossy(&result.stderr))
 }
 
@@ -148,10 +145,10 @@ mod tests {
 
     #[test]
     fn only_packages_can_update_themselves() {
-        assert_eq!(installer(Some(BundleType::Rpm)).map(|found| found.program), Some("rpm"));
-        assert_eq!(installer(Some(BundleType::Deb)).map(|found| found.program), Some("dpkg"));
-        assert!(installer(None).is_none());
-        assert!(installer(Some(BundleType::AppImage)).is_none());
+        assert!(is_package(Some(BundleType::Rpm)));
+        assert!(is_package(Some(BundleType::Deb)));
+        assert!(!is_package(None));
+        assert!(!is_package(Some(BundleType::AppImage)));
     }
 
     #[test]
