@@ -31,6 +31,10 @@ impl Paths {
         self.tools.join("umu_other_store.py")
     }
 
+    pub fn epic_launcher(&self) -> PathBuf {
+        self.tools.join("EpicGamesLauncher.exe")
+    }
+
     pub fn epic(&self) -> PathBuf {
         self.data.join("epic")
     }

@@ -16,5 +16,11 @@
     "version": "1.4.4",
     "url": "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar",
     "sha256": "eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851"
+  },
+  {
+    "name": "EpicGamesLauncher.exe",
+    "version": "0.4",
+    "url": "https://github.com/BananaWorks07/heroic-epic-integration/releases/download/v0.4/EpicGamesLauncher.exe",
+    "sha256": "1feb21e21e19cbb34e881791c8f2557769f59231e46850915d49a6d0c1ce4583"
   }
 ]

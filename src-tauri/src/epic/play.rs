@@ -1,5 +1,6 @@
 use super::cli;
-use crate::paths::Paths;
+use crate::fixes;
+use crate::paths::{write_file, Paths};
 use crate::runner::Launch;
 use crate::stores::Store;
 use serde::Deserialize;
@@ -26,7 +27,7 @@ pub async fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
         }
         Err(error) => return Err(error),
     };
-    Ok(Launch {
+    let launch = Launch {
         id: id.into(),
         store: Store::Epic,
         umu_store: Store::Epic.umu(),
@@ -35,5 +36,42 @@ pub async fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
         folder: parameters.working_directory,
         environment: parameters.environment,
         setup: None,
-    })
+    };
+    if fixes::other_store_id(paths, Store::Epic, id).is_some() { through_epic(paths, launch) } else { Ok(launch) }
+}
+
+fn through_epic(paths: &Paths, mut launch: Launch) -> Result<Launch, String> {
+    let launcher = paths.epic().join("EpicGamesLauncher.exe");
+    let data = std::fs::read(paths.epic_launcher()).map_err(|e| format!("Couldn't read {}: {e}", paths.epic_launcher().display()))?;
+    write_file(&launcher, &data)?;
+    let game = std::mem::replace(&mut launch.program, launcher).display().to_string();
+    let quoted = launch.args.into_iter().map(|arg| if arg.contains(' ') { format!("\"{arg}\"") } else { arg });
+    launch.args = std::iter::once(game).chain(quoted).collect();
+    Ok(launch)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rockstar_games_start_through_the_epic_launcher() {
+        let folder = tempfile::tempdir().unwrap();
+        let paths = Paths { data: folder.path().join("data"), tools: folder.path().into() };
+        std::fs::write(paths.epic_launcher(), "exe").unwrap();
+        let launch = Launch {
+            id: "a".into(),
+            store: Store::Epic,
+            umu_store: "egs",
+            program: "/my games/Play.exe".into(),
+            args: vec!["-EpicPortal".into(), "-epicusername=A B".into()],
+            folder: "/my games".into(),
+            environment: HashMap::new(),
+            setup: None,
+        };
+        let launch = through_epic(&paths, launch).unwrap();
+        assert_eq!(std::fs::read_to_string(&launch.program).unwrap(), "exe");
+        assert!(launch.program.ends_with("EpicGamesLauncher.exe"));
+        assert_eq!(launch.args, ["/my games/Play.exe", "-EpicPortal", "\"-epicusername=A B\""]);
+    }
 }

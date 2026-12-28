@@ -11,6 +11,7 @@ const tools = JSON.parse(readFileSync(new URL('tools.json', import.meta.url), 'u
 const unpack = {
   legendary: (data) => data,
   gogdl: (data) => data,
+  'EpicGamesLauncher.exe': (data) => data,
   'umu-run': (data) => execFileSync('tar', ['-xOf', '-', 'umu/umu-run'], { input: data, maxBuffer: 64 * 1024 * 1024 }),
 }
 
