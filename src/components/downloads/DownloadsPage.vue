@@ -31,6 +31,8 @@ const paused = computed(() => inState('paused').filter((game) => !waiting.value.
 const offline = computed(() => gamesOf(waiting.value))
 const done = computed(() => gamesOf(finished.value).filter((game) => game.installed))
 const outdated = computed(() => updates.value.filter((game) => !downloads.value[game.id]))
+const canUpdate = (game: Game) => online.value && !sessions.value[game.id] && !removing.value.includes(game.id)
+const ready = computed(() => outdated.value.filter(canUpdate))
 const bySize = computed(() => [...installed.value].sort((a, b) => b.installed!.size - a.installed!.size))
 
 function progressNote({ id }: Game) {
@@ -60,15 +62,18 @@ const idle = computed(() => !active.value && !groups.value.length && !outdated.v
   <div class="page" :class="{ idle }">
     <div class="column">
       <ActiveDownload v-if="active" :key="active.id" :game="active" />
-      <div v-else-if="!queued.length && !paused.length && !offline.length" class="none">
-        <p>{{ installed.length && !outdated.length ? 'Nothing is downloading, and your games are up to date.' : 'Nothing is downloading.' }}</p>
+      <div v-else-if="!queued.length && !paused.length && !offline.length && !outdated.length" class="none">
+        <p>{{ installed.length ? 'Nothing is downloading, and your games are up to date.' : 'Nothing is downloading.' }}</p>
         <BaseButton @click="place = 'all'">Browse games</BaseButton>
       </div>
 
       <section v-if="outdated.length">
-        <h2>Updates</h2>
+        <header>
+          <h2>Updates</h2>
+          <BaseButton v-if="outdated.length > 1" :disabled="!ready.length" @click="ready.forEach(update)">Update all</BaseButton>
+        </header>
         <GameRow v-for="game in outdated" :key="game.id" :game="game" :note="playedNote(game)">
-          <BaseButton look="main" :aria-label="`Update ${game.title}`" :disabled="!online || !!sessions[game.id] || removing.includes(game.id)" @click="update(game)">Update</BaseButton>
+          <BaseButton look="main" :aria-label="`Update ${game.title}`" :disabled="!canUpdate(game)" @click="update(game)">Update</BaseButton>
         </GameRow>
       </section>
 
@@ -122,6 +127,17 @@ const idle = computed(() => !active.value && !groups.value.length && !outdated.v
     border-radius: var(--large);
     background: var(--side);
   }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+header h2 {
+  margin: 0;
 }
 
 h2 {

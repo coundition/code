@@ -48,7 +48,7 @@ const stats = computed<[string, string][]>(() => {
       <div class="about">
         <TextButton v-tip.cut="game.title" class="name" @click="showGame(game)">{{ game.title }}</TextButton>
         <p v-if="stalled && progress">No data coming in. Still trying.</p>
-        <p v-else-if="progress">Downloading{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
+        <p v-else-if="progress">{{ game.installed ? 'Updating' : 'Downloading' }}{{ progress.server ? ` from ${serverName(progress.server)}` : '' }}</p>
       </div>
       <GameButton :game="game" />
       <CancelDownload :game="game" />
