@@ -17,6 +17,7 @@ import SettingsDialog from './components/settings/SettingsDialog.vue'
 import SetupPage from './components/setup/SetupPage.vue'
 import UpdateDialog from './components/updates/UpdateDialog.vue'
 import { useAccounts } from './composables/useAccounts'
+import { useAutoUpdate } from './composables/useAutoUpdate'
 import { useDownloads } from './composables/useDownloads'
 import { useLaunch } from './composables/useLaunch'
 import { useNetwork } from './composables/useNetwork'
@@ -53,6 +54,7 @@ onMounted(async () => {
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
     stops.push(await useLaunch().start())
     await start()
+    stops.push(useAutoUpdate().start())
     stops.push(await useUpdater().start())
   } catch (error) {
     fail(error)

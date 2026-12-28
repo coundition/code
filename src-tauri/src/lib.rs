@@ -11,6 +11,7 @@ mod history;
 mod html;
 mod icons;
 mod launch;
+mod launch_options;
 mod library;
 mod lines;
 mod network;

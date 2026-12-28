@@ -1,5 +1,6 @@
 use crate::compat;
 use crate::fixes;
+use crate::launch_options::LaunchOptions;
 use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::personal;
@@ -128,12 +129,13 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
         .open(&log_path)
         .map_err(|e| format!("Couldn't write {}: {e}", log_path.display()))?;
 
-    let options = personal::settings_for(paths, &launch.id);
+    let (options, own) = personal::for_game(paths, &launch.id);
+    let extra = LaunchOptions::read(&own.launch_options);
     let fix = fixes::umu_id(paths, launch.umu_store, &launch.id).await;
     if let Some(setup) = &launch.setup {
         tell(Session::Preparing);
         for step in &setup.steps {
-            let command = proton(paths, &options, &launch, &fix, &step.program, &step.args);
+            let command = proton(paths, &options, &launch, &fix, &[], &step.program, &step.args);
             set_up(sessions, &launch.id, command, &log).await?;
             if sessions.is_stopping(&launch.id) {
                 return Ok(Duration::ZERO);
@@ -141,11 +143,13 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
         }
         write_file(&setup.record, setup.state.as_bytes())?;
     }
-    let mut child = proton(paths, &options, &launch, &fix, &launch.program, &launch.args)
+    let mut child = proton(paths, &options, &launch, &fix, &extra.wrapper, &launch.program, &[launch.args.as_slice(), &extra.args].concat())
         .envs(options.overlay.then_some(("MANGOHUD", "1")))
+        .envs(own.opengl.then_some(("PROTON_USE_WINED3D", "1")))
+        .envs(extra.environment)
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("Couldn't start Proton: {e}"))?;
+        .map_err(|e| format!("Couldn't start {}: {e}", extra.wrapper.first().map_or("Proton", String::as_str)))?;
     if let Some(id) = child.id() {
         sessions.started(&launch.id, Pid::from_raw(id as i32));
         if options.game_mode {
@@ -174,8 +178,10 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
     Ok(time)
 }
 
-fn proton(paths: &Paths, options: &Settings, launch: &Launch, fix: &str, program: &Path, args: &[String]) -> Command {
-    let mut command = Command::from(system::command("python3"));
+fn proton(paths: &Paths, options: &Settings, launch: &Launch, fix: &str, wrapper: &[String], program: &Path, args: &[String]) -> Command {
+    let line = [wrapper, &["python3".to_string()]].concat();
+    let mut command = Command::from(system::command(&line[0]));
+    command.args(&line[1..]);
     if let Some(proton) = options.proton.as_ref().filter(|name| compat::has_proton(name)) {
         command.env("PROTONPATH", proton);
     }
@@ -246,6 +252,20 @@ mod tests {
         let seen = Mutex::new(Vec::new());
         play(&paths, &Sessions::default(), launch, |session| seen.lock().unwrap().push(session)).await.unwrap();
         assert_eq!(seen.into_inner().unwrap().last(), Some(&Session::Running));
+    }
+
+    #[tokio::test]
+    async fn starts_with_the_options_of_the_game() {
+        let (_keep, paths, mut launch) = fake(
+            "import os, sys\n\
+             open('seen', 'w').write('|'.join(sys.argv[2:] + [os.environ.get(name, '') for name in ['A', 'B', 'PROTON_USE_WINED3D']]))\n\
+             print('Proton: /x/Game.exe', file=sys.stderr, flush=True)\n",
+        );
+        launch.args = vec!["-own".into()];
+        let choices = personal::Choices { opengl: true, launch_options: "A=1 env B=2 %command% -novid".into(), ..Default::default() };
+        personal::save(&paths, personal::Personal { games: [("a".to_string(), choices)].into(), ..Default::default() }).unwrap();
+        play(&paths, &Sessions::default(), launch, |_| {}).await.unwrap();
+        assert_eq!(std::fs::read_to_string(paths.data.join("seen")).unwrap(), "-own|-novid|1|2|1");
     }
 
     #[test]

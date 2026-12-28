@@ -42,6 +42,9 @@ export interface Choices {
   proton: string | null
   overlay: boolean | null
   game_mode: boolean | null
+  opengl: boolean
+  auto_update: boolean
+  launch_options: string
 }
 
 export interface Collection {

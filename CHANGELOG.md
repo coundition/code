@@ -5,7 +5,10 @@
 - Favourites in the game menu, which stay at the top of every list and come first in the tray menu.
 - Collections in the game menu and the sidebar, for your own lists of games.
 - Hide in the game menu, which takes a game out of the library and keeps it under Hidden in the sidebar.
-- Game settings at the end of the game menu, with General, Playing, and Files for that one game, including its own Proton version, performance overlay, and GameMode.
+- Game settings at the end of the game menu, also for games you haven't installed yet, with their own Proton version, performance overlay, and GameMode.
+- Launch options in Game settings, including variables and programs in front of `%command%`.
+- Update automatically in Game settings, which updates that game as soon as a new version is out and it isn't running.
+- Use OpenGL in Game settings, for games that stay black or graphics cards without Vulkan.
 
 ### Changed
 

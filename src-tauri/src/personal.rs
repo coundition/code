@@ -19,6 +19,9 @@ pub struct Choices {
     pub proton: Option<String>,
     pub overlay: Option<bool>,
     pub game_mode: Option<bool>,
+    pub opengl: bool,
+    pub auto_update: bool,
+    pub launch_options: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -41,17 +44,15 @@ pub fn save(paths: &Paths, mut personal: Personal) -> Result<(), String> {
     write_file(&paths.personal(), &data)
 }
 
-pub fn settings_for(paths: &Paths, id: &str) -> Settings {
+pub fn for_game(paths: &Paths, id: &str) -> (Settings, Choices) {
     let mut settings = settings::load(paths);
-    let Some(choices) = load(paths).games.remove(id) else {
-        return settings;
-    };
-    if let Some(proton) = choices.proton {
-        settings.proton = Some(proton).filter(|name| !name.is_empty());
+    let choices = load(paths).games.remove(id).unwrap_or_default();
+    if let Some(proton) = &choices.proton {
+        settings.proton = Some(proton.clone()).filter(|name| !name.is_empty());
     }
     settings.overlay = choices.overlay.unwrap_or(settings.overlay);
     settings.game_mode = choices.game_mode.unwrap_or(settings.game_mode);
-    settings
+    (settings, choices)
 }
 
 #[cfg(test)]
@@ -82,7 +83,7 @@ mod tests {
         let other = Choices { proton: Some("Old".into()), game_mode: Some(true), ..Choices::default() };
         save(&paths, Personal { games: BTreeMap::from([("a".into(), own), ("b".into(), other)]), ..Personal::default() }).unwrap();
         let read = |id: &str| {
-            let found = settings_for(&paths, id);
+            let (found, _) = for_game(&paths, id);
             (found.proton, found.overlay, found.game_mode)
         };
         assert_eq!(read("a"), (None, false, false));

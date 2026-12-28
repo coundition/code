@@ -30,11 +30,14 @@ h3 {
 }
 
 .rows > :slotted(*) {
-  min-height: 56px;
   margin: 0;
   padding: 10px 16px;
   border-radius: var(--round);
   background: var(--row);
+}
+
+.rows:not(.dense) > :slotted(*) {
+  min-height: 56px;
 }
 
 .dense {
