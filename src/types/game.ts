@@ -1,6 +1,6 @@
-export type Store = 'epic' | 'gog' | 'steam'
+export type Store = 'epic' | 'gog' | 'itch'
 
-export type Connectable = Exclude<Store, 'steam'>
+export type Connectable = Exclude<Store, 'itch'>
 
 export interface Installed {
   folder: string

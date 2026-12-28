@@ -14,7 +14,7 @@ const { connected } = useAccounts()
       <StoreConnector v-if="connected.includes(store)" :store="store" />
       <StoreRow v-else :store="store"><SignIn :store="store" /></StoreRow>
     </template>
-    <StoreRow store="steam" note="Still in development" />
+    <StoreRow store="itch" note="Still in development" />
   </div>
 </template>
 
