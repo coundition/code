@@ -9,6 +9,7 @@ import { useNotice } from './useNotice'
 import { usePersonal } from './usePersonal'
 import { useSessions } from './useSessions'
 import { useSettings } from './useSettings'
+import { statusOf } from './useStatus'
 import { useSetup } from './useSetup'
 import { useView, type Place } from './useView'
 
@@ -17,7 +18,7 @@ const GAMES = 5
 const { running: settingUp } = useSetup()
 const { installed, find } = useLibrary()
 const { sessions, stop } = useSessions()
-const { downloads } = useDownloads()
+const { downloads, activeId, percentOf } = useDownloads()
 const { removing } = useGameActions()
 const { place, activate } = useView()
 const { open: settingsOpen } = useSettings()
@@ -43,6 +44,13 @@ const games = computed<TrayGame[] | null>(() => {
     })
 })
 
+const current = computed(() => {
+  const game = find(activeId.value ?? Object.keys(downloads.value)[0] ?? '')
+  if (!game) return ''
+  const downloading = downloads.value[game.id].state === 'downloading'
+  return `${game.title}, ${downloading ? `${Math.floor(percentOf(game.id))}%` : statusOf(game)}`
+})
+
 function choose(item: string) {
   const [kind, id] = item.split(':')
   if (kind === 'page') {
@@ -60,6 +68,7 @@ function choose(item: string) {
 }
 
 function start() {
+  watch(current, (value) => backend.setTrayDownload(value).catch(fail), { immediate: true })
   watch(() => JSON.stringify(games.value), () => backend.setTrayGames(games.value).catch(fail), { immediate: true })
   return onTray(choose)
 }

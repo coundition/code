@@ -13,6 +13,7 @@
 
 ### Changed
 
+- The tray menu's Downloads entry shows the current download and its progress.
 - Updates to the rpm and deb packages install without asking for your password.
 - A game you own in several stores has one cover in the Library, and Play or Install asks which copy to use.
 - Settings open in a window over the page you are on, with the sections General, Library, Shortcuts, About, Downloads, Storage, and Playing.

@@ -46,6 +46,7 @@ export const backend = {
   checkUpdate: () => invoke<Offer | null>('update_check'),
   downloadUpdate: () => invoke<void>('update_download'),
   installUpdate: () => invoke<boolean>('update_install'),
+  setTrayDownload: (current: string) => invoke<void>('set_tray_download', { current }),
   setTrayGames: (games: TrayGame[] | null) => invoke<void>('set_tray_games', { games }),
 }
 

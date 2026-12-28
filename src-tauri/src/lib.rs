@@ -50,6 +50,7 @@ pub fn run() {
         .manage(Updates::default())
         .manage(Videos::default())
         .manage(Wanted::default())
+        .manage(background::TrayDownloads::default())
         .setup(|app| {
             let data = dirs::data_dir().ok_or("Couldn't find your data folder")?.join("coundition");
             let tools = app.path().resource_dir()?.join("tools");
@@ -112,6 +113,7 @@ pub fn run() {
             commands::app::show_window,
             commands::app::quit,
             commands::app::set_tray_games,
+            commands::app::set_tray_download,
             commands::play::wanted_game,
             commands::install::set_shortcut,
             commands::update::update_kind,

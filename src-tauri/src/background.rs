@@ -3,7 +3,8 @@ use crate::paths::Paths;
 use crate::runner::Sessions;
 use crate::settings;
 use serde::{Deserialize, Serialize};
-use tauri::menu::{Menu, MenuBuilder, MenuEvent, MenuItemBuilder};
+use std::sync::Mutex;
+use tauri::menu::{Menu, MenuBuilder, MenuEvent, MenuItem, MenuItemBuilder};
 use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
@@ -22,6 +23,9 @@ pub struct TrayGame {
     label: String,
     enabled: bool,
 }
+
+#[derive(Default)]
+pub struct TrayDownloads(Mutex<(String, Option<MenuItem<Wry>>)>);
 
 fn obstacle(playing: bool, downloading: bool, stop_downloads: bool) -> Option<Obstacle> {
     if playing {
@@ -44,11 +48,30 @@ fn menu(app: &AppHandle, games: Option<Vec<TrayGame>>) -> tauri::Result<Menu<Wry
             if !games.is_empty() {
                 menu = menu.separator();
             }
-            menu = menu.text("page:all", "Library").text("page:downloads", "Downloads").text("page:settings", "Settings");
+            let state = app.state::<TrayDownloads>();
+            let label = state.0.lock().unwrap().0.clone();
+            let downloads = MenuItemBuilder::with_id("page:downloads", downloads_label(&label)).build(app)?;
+            menu = menu.text("page:all", "Library").item(&downloads).text("page:settings", "Settings");
+            state.0.lock().unwrap().1 = Some(downloads);
         }
         None => menu = menu.text("show", "Show Coundition"),
     }
     menu.separator().text("quit", "Quit Coundition").build()
+}
+
+fn downloads_label(current: &str) -> String {
+    if current.is_empty() { "Downloads".into() } else { format!("Downloads: {}", current.replace('&', "&&")) }
+}
+
+pub fn set_tray_download(app: &AppHandle, current: String) -> tauri::Result<()> {
+    let text = downloads_label(&current);
+    let item = {
+        let state = app.state::<TrayDownloads>();
+        let mut state = state.0.lock().unwrap();
+        state.0 = current;
+        state.1.clone()
+    };
+    item.map_or(Ok(()), |item| item.set_text(text))
 }
 
 pub fn set_tray_games(app: &AppHandle, games: Option<Vec<TrayGame>>) -> tauri::Result<()> {
@@ -130,6 +153,12 @@ pub fn quit(app: &AppHandle, stop_downloads: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_downloads_entry_names_the_current_download() {
+        assert_eq!(downloads_label(""), "Downloads");
+        assert_eq!(downloads_label("Sam & Max, 43%"), "Downloads: Sam && Max, 43%");
+    }
 
     #[test]
     fn a_running_game_always_keeps_the_app_open() {

@@ -62,6 +62,11 @@ pub fn quit(app: AppHandle, stop_downloads: bool) {
 }
 
 #[tauri::command]
+pub fn set_tray_download(app: AppHandle, current: String) -> Answer<()> {
+    background::set_tray_download(&app, current).map_err(|e| format!("Couldn't update the tray menu: {e}"))
+}
+
+#[tauri::command]
 pub fn set_tray_games(app: AppHandle, games: Option<Vec<TrayGame>>) -> Answer<()> {
     background::set_tray_games(&app, games).map_err(|e| format!("Couldn't update the tray menu: {e}"))
 }
