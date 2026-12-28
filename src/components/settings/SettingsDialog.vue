@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ArrowDownToLine, CircleArrowUp, Gamepad2, HardDrive, Keyboard, LayoutGrid, SlidersHorizontal, X } from '@lucide/vue'
+import { ArrowDownToLine, Gamepad2, HardDrive, Info, Keyboard, Library, SlidersHorizontal, X } from '@lucide/vue'
 import { useNotice } from '../../composables/useNotice'
 import { useSettings } from '../../composables/useSettings'
 import InfoBar from '../layout/InfoBar.vue'
@@ -8,22 +8,22 @@ import MenuPopup from '../layout/MenuPopup.vue'
 import SideItem from '../layout/SideItem.vue'
 import IconButton from '../ui/IconButton.vue'
 import ModalShell from '../ui/ModalShell.vue'
+import AboutSettings from './AboutSettings.vue'
 import DownloadSettings from './DownloadSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
 import LibrarySettings from './LibrarySettings.vue'
 import PlaySettings from './PlaySettings.vue'
 import ShortcutSettings from './ShortcutSettings.vue'
 import StorageSettings from './StorageSettings.vue'
-import UpdateSettings from './UpdateSettings.vue'
 
 const groups = [
   {
     title: 'Coundition',
     pages: [
       { label: 'General', icon: SlidersHorizontal, page: GeneralSettings },
-      { label: 'Library', icon: LayoutGrid, page: LibrarySettings },
+      { label: 'Library', icon: Library, page: LibrarySettings },
       { label: 'Shortcuts', icon: Keyboard, page: ShortcutSettings },
-      { label: 'Updates', icon: CircleArrowUp, page: UpdateSettings },
+      { label: 'About', icon: Info, page: AboutSettings },
     ],
   },
   {

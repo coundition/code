@@ -10,6 +10,6 @@ Three files of ours load parts of legendary, so they are GPL-3.0-only as well: `
 
 Which games don't support Linux comes from [Are We Anti-Cheat Yet](https://github.com/AreWeAntiCheatYet/AreWeAntiCheatYet) (MIT) and Valve's SteamOS reports. The app downloads both while it runs.
 
-The app is built with Tauri (MIT or Apache-2.0) and Vue (MIT). Icons come from Lucide (ISC), store logos from Simple Icons (CC0-1.0). Every other library is listed in `src-tauri/Cargo.lock` and `pnpm-lock.yaml`.
+The app is built with Tauri (MIT or Apache-2.0) and Vue (MIT). Icons come from Lucide (ISC), the store and GitHub logos from Simple Icons (CC0-1.0). Every other library is listed in `src-tauri/Cargo.lock` and `pnpm-lock.yaml`.
 
-The Epic Games, GOG and Steam logos are trademarks of their owners, who have nothing to do with this project. The Coundition name and logo belong to this project, so please pick your own if you publish a changed version.
+The Epic Games, GOG, Steam and GitHub logos are trademarks of their owners, who have nothing to do with this project. The Coundition name and logo belong to this project, so please pick your own if you publish a changed version.

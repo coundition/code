@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Bug, CodeXml, ScrollText } from '@lucide/vue'
+import { Bug, ScrollText } from '@lucide/vue'
 import { useNetwork } from '../../composables/useNetwork'
 import { useNotice } from '../../composables/useNotice'
 import { useUpdater } from '../../composables/useUpdater'
 import { backend } from '../../lib/backend'
 import BaseButton from '../ui/BaseButton.vue'
+import GithubIcon from '../ui/GithubIcon.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
 import SettingRow from '../ui/SettingRow.vue'
-import TileButton from '../ui/TileButton.vue'
+import LinkRow from './LinkRow.vue'
 import SettingGroup from './SettingGroup.vue'
 
 const { say, fail } = useNotice()
@@ -51,12 +52,10 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
       </BaseButton>
     </SettingRow>
   </div>
-  <SettingGroup tiles>
-    <TileButton :icon="ScrollText" label="Changelog" note="What changed in each version" @click="openPage('changelog')" />
-    <TileButton :icon="Bug" label="Report a problem" note="Something not working?" @click="openPage('issue')" />
-    <TileButton :icon="CodeXml" label="GitHub" note="The source of Coundition" @click="openPage('home')" />
-  </SettingGroup>
   <SettingGroup>
+    <LinkRow :icon="ScrollText" label="Changelog" @click="openPage('changelog')" />
+    <LinkRow :icon="Bug" label="Report a problem" @click="openPage('issue')" />
+    <LinkRow :icon="GithubIcon" label="GitHub" @click="openPage('home')" />
     <SettingRow title="Your system" :note="system"><BaseButton :disabled="!system" @click="copy">Copy</BaseButton></SettingRow>
   </SettingGroup>
 </template>

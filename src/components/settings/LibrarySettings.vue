@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { LayoutGrid, List } from '@lucide/vue'
+import { useSupport } from '../../composables/useSupport'
 import { useView, type CoverSize, type Sort } from '../../composables/useView'
 import { sortNames } from '../../lib/listMenus'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SelectButton from '../ui/SelectButton.vue'
 import SettingRow from '../ui/SettingRow.vue'
 import TileButton from '../ui/TileButton.vue'
+import LayoutPreview from './LayoutPreview.vue'
 import SettingGroup from './SettingGroup.vue'
 
 const { layout, coverSize, sort } = useView()
+const { visible } = useSupport()
 const sizes: { value: CoverSize; label: string }[] = [
   { value: 'small', label: 'Small' },
   { value: 'medium', label: 'Medium' },
@@ -19,8 +21,8 @@ const sorts = (Object.keys(sortNames) as Sort[]).map((value) => ({ value, label:
 
 <template>
   <SettingGroup title="Show games as" tiles>
-    <TileButton :icon="LayoutGrid" label="Covers" :chosen="layout === 'covers'" @click="layout = 'covers'" />
-    <TileButton :icon="List" label="List" :chosen="layout === 'table'" @click="layout = 'table'" />
+    <TileButton label="Covers" :chosen="layout === 'covers'" @click="layout = 'covers'"><LayoutPreview :games="visible" layout="covers" /></TileButton>
+    <TileButton label="List" :chosen="layout === 'table'" @click="layout = 'table'"><LayoutPreview :games="visible" layout="table" /></TileButton>
   </SettingGroup>
   <SettingGroup>
     <SettingRow v-if="layout === 'covers'" title="Cover size"><ChoiceGroup v-model="coverSize" label="Cover size" :choices="sizes" /></SettingRow>

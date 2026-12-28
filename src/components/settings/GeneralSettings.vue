@@ -14,7 +14,7 @@ const pages = [
 
 <template>
   <SettingGroup>
-    <SettingRow title="First page" note="The list you see when Coundition opens.">
+    <SettingRow title="First page">
       <ChoiceGroup :model-value="settings!.start_page" label="First page" :choices="pages" @update:model-value="change({ start_page: $event })" />
     </SettingRow>
     <SwitchRow title="Run in the background" note="Closing the window leaves Coundition open. Ctrl+Q quits." :model-value="settings!.keep_running" @update:model-value="change({ keep_running: $event })" />
