@@ -1,37 +1,39 @@
 <script setup lang="ts">
 import { shortcuts } from '../../lib/shortcuts'
+import SettingRow from '../ui/SettingRow.vue'
+import SettingGroup from './SettingGroup.vue'
 
-const keys = [
-  ...shortcuts.map(({ key, label }) => ({ keys: `Ctrl+${key.toUpperCase()}`, label })),
-  { keys: 'Arrow keys', label: 'Move between games' },
-  { keys: 'Enter', label: 'Play or install the selected game' },
+const named = (group: string) => shortcuts.filter((shortcut) => shortcut.group === group).map(({ key, label }) => ({ keys: ['Ctrl', key.toUpperCase()], label }))
+const groups = [
+  { title: 'Go to', rows: named('Go to') },
+  {
+    title: 'Games',
+    rows: [...named('Games'), { keys: ['Arrow keys'], label: 'Move between games' }, { keys: ['Enter'], label: 'Play or install the selected game' }],
+  },
+  { title: 'App', rows: named('App') },
 ]
 </script>
 
 <template>
-  <dl>
-    <template v-for="entry in keys" :key="entry.keys">
-      <dt>{{ entry.label }}</dt>
-      <dd>{{ entry.keys }}</dd>
-    </template>
-  </dl>
+  <SettingGroup v-for="group in groups" :key="group.title" :title="group.title" dense>
+    <SettingRow v-for="{ keys, label } in group.rows" :key="label" :title="label">
+      <span class="keys"><kbd v-for="key in keys" :key="key">{{ key }}</kbd></span>
+    </SettingRow>
+  </SettingGroup>
 </template>
 
 <style scoped>
-dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px 24px;
-  margin: 0;
+.keys {
+  display: flex;
+  gap: 4px;
 }
 
-dt {
-  font-weight: 500;
-}
-
-dd {
-  margin: 0;
-  text-align: right;
-  color: var(--dim);
+kbd {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--small);
+  background: var(--raised);
+  font: inherit;
+  text-align: center;
 }
 </style>

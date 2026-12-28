@@ -9,6 +9,7 @@ import DiskMeter from '../downloads/DiskMeter.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import LoadingText from '../ui/LoadingText.vue'
 import SettingRow from '../ui/SettingRow.vue'
+import SettingGroup from './SettingGroup.vue'
 
 const { say, fail } = useNotice()
 const { settings } = useSettings()
@@ -17,7 +18,6 @@ const usage = ref<Usage | null>(null)
 const kinds: { title: string; size: keyof Usage; note?: string }[] = [
   { title: 'Proton data', size: 'prefixes', note: 'Windows files your games need, sometimes with your saves.' },
   { title: 'Library data', size: 'library' },
-  { title: 'Logs', size: 'logs' },
 ]
 
 const measure = () => backend.storageUsage().then((found) => (usage.value = found)).catch(fail)
@@ -36,23 +36,22 @@ onMounted(measure)
 </script>
 
 <template>
-  <DiskMeter :key="settings!.install_folder" />
-  <SettingRow v-for="{ title, size, note } in kinds" :key="title" :title="title" :note="note">
-    <span class="size"><template v-if="usage">{{ bytes(usage[size]) }}</template><LoadingText v-else>Checking</LoadingText></span>
-  </SettingRow>
-  <div class="actions">
-    <BaseButton @click="backend.openDataFolder().catch(fail)">Open data folder</BaseButton>
-    <BaseButton :disabled="!usage?.logs" @click="deleteLogs">Delete logs</BaseButton>
-  </div>
+  <SettingGroup title="Disk space">
+    <DiskMeter :key="settings!.install_folder" />
+    <SettingRow v-for="{ title, size, note } in kinds" :key="title" :title="title" :note="note">
+      <span v-if="usage" class="size">{{ bytes(usage[size]) }}</span><LoadingText v-else>Checking</LoadingText>
+    </SettingRow>
+    <SettingRow title="Logs">
+      <span v-if="usage" class="size">{{ bytes(usage.logs) }}</span><LoadingText v-else>Checking</LoadingText>
+      <BaseButton :disabled="!usage?.logs" @click="deleteLogs">Delete</BaseButton>
+    </SettingRow>
+    <SettingRow title="Data folder"><BaseButton @click="backend.openDataFolder().catch(fail)">Open</BaseButton></SettingRow>
+  </SettingGroup>
 </template>
 
 <style scoped>
 .size {
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
 }
 </style>

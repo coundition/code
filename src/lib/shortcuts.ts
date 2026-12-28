@@ -12,15 +12,15 @@ export async function focusSearch() {
   document.querySelector<HTMLInputElement>('#search')?.select()
 }
 
-export const shortcuts: { key: string; label: string; run: () => void }[] = [
-  { key: '1', label: 'All games', run: () => (place.value = 'all') },
-  { key: '2', label: 'Installed games', run: () => (place.value = 'installed') },
-  { key: '3', label: 'Downloads', run: () => (place.value = 'downloads') },
-  { key: '4', label: 'Connectors', run: () => (place.value = 'connectors') },
-  { key: ',', label: 'Settings', run: () => (place.value = 'settings') },
-  { key: 'f', label: 'Search games', run: focusSearch },
-  { key: 'r', label: 'Refresh the library', run: refreshList },
-  { key: 'q', label: 'Quit Coundition', run: () => useQuit().quit() },
+export const shortcuts: { key: string; group: 'Go to' | 'Games' | 'App'; label: string; run: () => void }[] = [
+  { key: '1', group: 'Go to', label: 'All games', run: () => (place.value = 'all') },
+  { key: '2', group: 'Go to', label: 'Installed games', run: () => (place.value = 'installed') },
+  { key: '3', group: 'Go to', label: 'Downloads', run: () => (place.value = 'downloads') },
+  { key: '4', group: 'Go to', label: 'Connectors', run: () => (place.value = 'connectors') },
+  { key: ',', group: 'Go to', label: 'Settings', run: () => (place.value = 'settings') },
+  { key: 'f', group: 'Games', label: 'Search games', run: focusSearch },
+  { key: 'r', group: 'Games', label: 'Refresh the library', run: refreshList },
+  { key: 'q', group: 'App', label: 'Quit Coundition', run: () => useQuit().quit() },
 ]
 
 export function onShortcut(event: KeyboardEvent) {

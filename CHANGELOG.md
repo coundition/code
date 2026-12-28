@@ -3,6 +3,8 @@
 ### Changed
 
 - Updates to the rpm and deb packages install without asking for your password.
+- Settings are sorted into named groups and use more of the window.
+- Disk space, logs, and the data folder are in Settings > Downloads. The Storage tab is gone.
 
 ### Fixed
 

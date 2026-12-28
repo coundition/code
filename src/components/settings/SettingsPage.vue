@@ -7,14 +7,12 @@ import DownloadSettings from './DownloadSettings.vue'
 import GeneralSettings from './GeneralSettings.vue'
 import PlaySettings from './PlaySettings.vue'
 import ShortcutSettings from './ShortcutSettings.vue'
-import StorageSettings from './StorageSettings.vue'
 import UpdateSettings from './UpdateSettings.vue'
 
 const groups = [
   { label: 'General', page: GeneralSettings },
   { label: 'Downloads', page: DownloadSettings },
   { label: 'Games', page: PlaySettings },
-  { label: 'Storage', page: StorageSettings },
   { label: 'Shortcuts', page: ShortcutSettings },
   { label: 'Updates', page: UpdateSettings },
 ]
@@ -49,12 +47,13 @@ nav {
   min-height: 0;
   overflow-y: auto;
   padding: 24px 20px 32px;
+  container-type: inline-size;
 }
 
 .page > div {
   display: grid;
-  gap: 24px;
-  max-width: 640px;
+  gap: 32px;
+  max-width: 1040px;
 }
 
 .tab {

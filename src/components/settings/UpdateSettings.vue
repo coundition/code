@@ -8,6 +8,7 @@ import BaseButton from '../ui/BaseButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import LogoMark from '../ui/LogoMark.vue'
 import SettingRow from '../ui/SettingRow.vue'
+import SettingGroup from './SettingGroup.vue'
 
 const { say, fail } = useNotice()
 const { online } = useNetwork()
@@ -39,19 +40,23 @@ onMounted(() => backend.systemDetails().then((found) => (system.value = found)).
 </script>
 
 <template>
-  <div class="app">
-    <LogoMark />
-    <SettingRow :title="`Coundition ${version}`" :note="status">
-      <BaseButton v-if="waiting" look="main" @click="open = true">Show update</BaseButton>
-      <BaseButton v-else-if="kind" :disabled="phase === 'checking' || !online" @click="check(true)">
-        <LoaderMark v-if="phase === 'checking'" :size="14" />{{ phase === 'checking' ? 'Checking' : 'Check for updates' }}
-      </BaseButton>
-    </SettingRow>
-  </div>
-  <SettingRow title="Changelog" note="What changed in each version."><BaseButton @click="openPage('changelog')">Open</BaseButton></SettingRow>
-  <SettingRow title="Your system" :note="system"><BaseButton :disabled="!system" @click="copy">Copy</BaseButton></SettingRow>
-  <SettingRow title="Something not working?"><BaseButton @click="openPage('issue')">Report</BaseButton></SettingRow>
-  <SettingRow title="Coundition on GitHub"><BaseButton @click="openPage('home')">Open</BaseButton></SettingRow>
+  <SettingGroup title="Version">
+    <div class="app">
+      <LogoMark />
+      <SettingRow :title="`Coundition ${version}`" :note="status">
+        <BaseButton v-if="waiting" look="main" @click="open = true">Show update</BaseButton>
+        <BaseButton v-else-if="kind" :disabled="phase === 'checking' || !online" @click="check(true)">
+          <LoaderMark v-if="phase === 'checking'" :size="14" />{{ phase === 'checking' ? 'Checking' : 'Check for updates' }}
+        </BaseButton>
+      </SettingRow>
+    </div>
+    <SettingRow title="Changelog" note="What changed in each version."><BaseButton @click="openPage('changelog')">Open</BaseButton></SettingRow>
+  </SettingGroup>
+  <SettingGroup title="Help">
+    <SettingRow title="Your system" :note="system"><BaseButton :disabled="!system" @click="copy">Copy</BaseButton></SettingRow>
+    <SettingRow title="Something not working?"><BaseButton @click="openPage('issue')">Report</BaseButton></SettingRow>
+    <SettingRow title="Coundition on GitHub"><BaseButton @click="openPage('home')">Open</BaseButton></SettingRow>
+  </SettingGroup>
 </template>
 
 <style scoped>
