@@ -31,7 +31,7 @@ const download = computed(() => downloads.value[props.game.id])
     <GameButton v-if="game.installed || download || canInstall(game)" class="big" progress :game="game" />
     <CancelDownload v-if="download" :game="game" />
     <BaseButton v-else-if="hasUpdate(game) && !session" :icon="CircleArrowUp" :disabled="!online" @click="update(game)">Update</BaseButton>
-    <IconButton v-if="game.installed && !plain" look="filled" label="More actions" :icon="Ellipsis" aria-haspopup="menu" @click="openGameMenu(game, $event)" />
+    <IconButton v-if="!plain" look="filled" label="More actions" :icon="Ellipsis" aria-haspopup="menu" @click="openGameMenu(game, $event)" />
     <span v-if="game.linux === 'blocked'" class="note">Its anti-cheat blocks Linux, so you can't play it here.</span>
     <span v-else-if="game.needs_launcher && !game.installed" class="note">Installs through {{ launcherOf(game) }}, so Coundition can't download it.</span>
     <span v-else-if="game.linux === 'unsupported'" class="note">It may not run on Linux, but you can try.</span>

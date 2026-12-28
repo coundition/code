@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSupport } from '../../composables/useSupport'
-import { useView, type CoverSize, type Sort } from '../../composables/useView'
+import type { CoverSize, Sort } from '../../composables/useLook'
+import { useView } from '../../composables/useView'
 import { sortNames } from '../../lib/listMenus'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SelectButton from '../ui/SelectButton.vue'

@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { Star } from '@lucide/vue'
+import { usePersonal } from '../../composables/usePersonal'
 import { statusOf } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import { bytes } from '../../lib/format'
 import { openGameMenu } from '../../lib/menus'
-import { storeNames } from '../../lib/stores'
-import StoreIcon from '../ui/StoreIcon.vue'
 import Cover from './Cover.vue'
+import StoreNames from './StoreNames.vue'
 
 const { shown, selected, select, activate } = useView()
+const { isFavourite } = usePersonal()
 
 function move(event: KeyboardEvent, step: number) {
   const row = (event.currentTarget as HTMLElement)[step > 0 ? 'nextElementSibling' : 'previousElementSibling']
@@ -40,8 +42,8 @@ function move(event: KeyboardEvent, step: number) {
         @keydown.up.prevent="move($event, -1)"
         @contextmenu.prevent.stop="openGameMenu(game, $event)"
       >
-        <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}</span></td>
-        <td><span class="cell"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span></td>
+        <td v-tip.cut="game.title"><span class="cell"><Cover small :game="game" /> {{ game.title }}<Star v-if="isFavourite(game)" class="star" :size="13" fill="currentColor" role="img" aria-label="Favourite" :aria-hidden="false" /></span></td>
+        <td><StoreNames :game="game" /></td>
         <td :class="{ live: game.installed }">{{ statusOf(game) === 'Not installed' ? '' : statusOf(game) }}</td>
         <td class="number">{{ game.installed ? bytes(game.installed.size) : '' }}</td>
       </tr>
@@ -104,6 +106,10 @@ tbody tr.on {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.star {
+  flex: none;
 }
 
 .cell :deep(.cover) {

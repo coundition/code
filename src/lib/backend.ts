@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
+import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -13,6 +13,8 @@ export const backend = {
   checkSupport: (store: Connectable) => invoke<boolean>('library_support', { store }),
   installSize: (id: string) => invoke<InstallSize>('install_size', { id }),
   about: (id: string) => invoke<About | null>('game_about', { id }),
+  personal: () => invoke<Personal>('personal_get'),
+  savePersonal: (personal: Personal) => invoke<void>('personal_save', { personal }),
   settings: () => invoke<Settings>('settings_get'),
   saveSettings: (settings: Settings) => invoke<void>('settings_save', { settings }),
   playTools: () => invoke<PlayTools>('play_tools'),

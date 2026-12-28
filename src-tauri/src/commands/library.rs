@@ -4,6 +4,7 @@ use crate::epic;
 use crate::gog;
 use crate::library::{self, Game, InstallSize};
 use crate::paths::{check_id, Paths};
+use crate::personal::{self, Personal};
 use crate::stores::Store;
 use crate::support;
 use crate::videos::Videos;
@@ -40,6 +41,16 @@ pub async fn install_size(paths: State<'_, Paths>, id: String) -> Answer<Install
         Store::Epic => epic::library::install_size(&paths, &id).await,
         Store::Gog => gog::install::install_size(&paths, &id).await,
     }
+}
+
+#[tauri::command]
+pub fn personal_get(paths: State<Paths>) -> Personal {
+    personal::load(&paths)
+}
+
+#[tauri::command]
+pub fn personal_save(paths: State<Paths>, personal: Personal) -> Answer<()> {
+    personal::save(&paths, personal)
 }
 
 #[tauri::command]

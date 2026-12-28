@@ -1,7 +1,8 @@
 import { FunnelX, LayoutGrid, List, RefreshCw, Search } from '@lucide/vue'
 import { under, useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
-import { useView, type CoverSize, type Filter, type Sort } from '../composables/useView'
+import type { CoverSize, Sort } from '../composables/useLook'
+import { useView, type Filter } from '../composables/useView'
 import { useSupport, type Way } from '../composables/useSupport'
 import { focusSearch } from './shortcuts'
 
@@ -71,7 +72,7 @@ export function openCoverMenu(event: MouseEvent) {
 
 export function openFilterMenu(event: MouseEvent) {
   const [x, y] = under(event)
-  const { filters, scope } = view
+  const { filters, scope, hidden } = view
   const show = () => useMenu().show(entries(), x, y)
   const entry = (value: Filter, label: string): MenuEntry => ({
     label,
@@ -84,8 +85,10 @@ export function openFilterMenu(event: MouseEvent) {
   })
   const entries = (): MenuEntry[] => {
     return [
+      entry('favourite', 'Favourites'),
       ...(scope.value === 'installed' ? [] : [entry('missing', 'Not installed')]),
       entry('unplayed', 'Not played yet'),
+      ...(hidden.value.length ? [entry('hidden', 'Hidden games')] : []),
       'line',
       { label: 'Clear filters', disabled: !filters.value.length, run: view.clearFilters },
     ]

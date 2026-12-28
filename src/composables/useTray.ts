@@ -1,10 +1,12 @@
 import { computed, watch } from 'vue'
 import { backend, onTray } from '../lib/backend'
-import type { TrayGame } from '../types/game'
+import type { Game, TrayGame } from '../types/game'
 import { useDownloads } from './useDownloads'
 import { useGameActions } from './useGameActions'
+import { useFaces } from './useFaces'
 import { useLibrary } from './useLibrary'
 import { useNotice } from './useNotice'
+import { usePersonal } from './usePersonal'
 import { useSessions } from './useSessions'
 import { useSettings } from './useSettings'
 import { useSetup } from './useSetup'
@@ -20,12 +22,16 @@ const { removing } = useGameActions()
 const { place, activate } = useView()
 const { open: settingsOpen } = useSettings()
 const { fail } = useNotice()
+const { isFavourite, isHidden } = usePersonal()
+const { isFace, mustAsk } = useFaces()
 
 const games = computed<TrayGame[] | null>(() => {
   if (settingUp.value) return null
   const running = (id: string) => Number(id in sessions.value)
-  return [...installed.value]
-    .sort((a, b) => running(b.id) - running(a.id) || (b.played?.last ?? 0) - (a.played?.last ?? 0) || a.title.localeCompare(b.title))
+  const favourite = (game: Game) => Number(isFavourite(game))
+  return installed.value
+    .filter((game) => isFace(game) && !isHidden(game))
+    .sort((a, b) => running(b.id) - running(a.id) || favourite(b) - favourite(a) || (b.played?.last ?? 0) - (a.played?.last ?? 0) || a.title.localeCompare(b.title))
     .slice(0, GAMES)
     .map(({ id, title }) => {
       const session = sessions.value[id]
@@ -47,7 +53,10 @@ function choose(item: string) {
   const game = find(id)
   if (!game) return
   if (sessions.value[id]) stop(id)
-  else activate(game)
+  else {
+    if (mustAsk(game)) backend.showWindow().catch(fail)
+    activate(game, true)
+  }
 }
 
 function start() {

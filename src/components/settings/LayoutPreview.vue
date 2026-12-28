@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Game } from '../../types/game'
-import type { Layout } from '../../composables/useView'
+import type { Layout } from '../../composables/useLook'
 
 defineProps<{ games: Game[]; layout: Layout }>()
 </script>

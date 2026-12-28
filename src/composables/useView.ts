@@ -1,19 +1,21 @@
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { Game, Store } from '../types/game'
+import { inOrder } from '../lib/order'
 import { connectable, storeNames } from '../lib/stores'
+import { useCollections } from './useCollections'
 import { useDownloads } from './useDownloads'
+import { useFaces } from './useFaces'
 import { useGameActions } from './useGameActions'
 import { useLibrary } from './useLibrary'
+import { useLook } from './useLook'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
+import { usePersonal } from './usePersonal'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
-export type Place = 'all' | 'downloads' | 'connectors' | Store
-export type Sort = 'name' | 'played' | 'size'
-export type Layout = 'covers' | 'table'
-export type CoverSize = 'small' | 'medium' | 'large'
-export type Filter = 'missing' | 'unplayed'
+export type Place = 'all' | 'downloads' | 'connectors' | Store | `in:${string}`
+export type Filter = 'favourite' | 'missing' | 'unplayed' | 'hidden'
 export type Scope = 'all' | 'installed'
 
 const { games, refreshing, refresh, find } = useLibrary()
@@ -23,22 +25,19 @@ const { removing } = useGameActions()
 const { online } = useNetwork()
 const { say } = useNotice()
 const { sessions, play } = useSessions()
+const { layout, sort, reversed, coverSize } = useLook()
+const { isFavourite, isHidden } = usePersonal()
+const { collections, isIn } = useCollections()
+const { faceOf, isFace, mustAsk } = useFaces()
 
 const place = ref<Place>('all')
 const scope = ref<Scope>('all')
-const layout = ref<Layout>(localStorage.getItem('layout') === 'table' ? 'table' : 'covers')
-const sort = ref((localStorage.getItem('sort') as Sort | null) ?? 'name')
-const reversed = ref(localStorage.getItem('reversed') === 'true')
-const coverSize = ref((localStorage.getItem('cover-size') as CoverSize | null) ?? 'medium')
 const filters = ref<Filter[]>([])
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
-const dialog = ref<'install' | 'uninstall' | 'about' | null>(null)
+const dialog = ref<'choose' | 'install' | 'uninstall' | 'about' | 'settings' | null>(null)
+const startingId = ref('')
 
-watch(layout, (value) => localStorage.setItem('layout', value))
-watch(sort, (value) => localStorage.setItem('sort', value))
-watch(reversed, (value) => localStorage.setItem('reversed', String(value)))
-watch(coverSize, (value) => localStorage.setItem('cover-size', value))
 watch(place, () => {
   clearFilters()
   leaveOnly()
@@ -50,6 +49,11 @@ watch(search, (value) => {
 })
 
 const isList = computed(() => !['downloads', 'connectors'].includes(place.value))
+const merged = computed(() => isList.value && !(place.value in storeNames))
+const collection = computed(() => collections.value.find(({ id }) => place.value === `in:${id}`))
+watch(collection, (now, before) => {
+  if (before && !now && place.value === `in:${before.id}`) place.value = 'all'
+})
 
 const stores = computed(() =>
   (Object.keys(storeNames) as Store[])
@@ -65,13 +69,14 @@ const listRefreshing = computed(() => listStores.value.some((store) => refreshin
 const refreshList = () => Promise.all(listStores.value.map(refresh))
 
 const list = computed(() => {
-  if (place.value === 'all' || !isList.value) return games.value
-  return games.value.filter((game) => game.store === place.value)
+  if (place.value in storeNames) return games.value.filter((game) => game.store === place.value)
+  const faces = games.value.filter(isFace)
+  return collection.value ? faces.filter((game) => isIn(collection.value!, game)) : faces
 })
 
 const scopes = computed(() => [
   { value: 'all' as const, label: `All ${list.value.filter((game) => visible.value.includes(game)).length}` },
-  { value: 'installed' as const, label: `Installed ${list.value.filter((game) => game.installed).length}` },
+  { value: 'installed' as const, label: `Installed ${list.value.filter((game) => game.installed && !isHidden(game)).length}` },
 ])
 
 function openScope(next: Scope) {
@@ -96,14 +101,18 @@ function clearFilters() {
 
 function passes(game: Game) {
   const on = filters.value
+  if (isHidden(game) !== on.includes('hidden')) return false
+  if (on.includes('favourite') && !isFavourite(game)) return false
   if (scope.value === 'installed' && showing.value !== 'only' && !game.installed) return false
   if (on.includes('missing') && game.installed) return false
   return !(on.includes('unplayed') && game.played)
 }
 
-const weight = (game: Game) => (sort.value === 'size' ? (game.installed?.size ?? 0) : (game.played?.last ?? 0))
-
-const unsupported = computed(() => list.value.filter(isUnsupported))
+const unsupported = computed(() => list.value.filter((game) => isUnsupported(game) && !isHidden(game)))
+const hidden = computed(() => list.value.filter(isHidden))
+watch(hidden, (found) => {
+  if (!found.length) filters.value = filters.value.filter((filter) => filter !== 'hidden')
+})
 watch(unsupported, (found) => {
   if (!found.length) leaveOnly()
 })
@@ -112,40 +121,48 @@ const matches = (game: Game) => passes(game) && game.title.toLowerCase().include
 const hidesMatches = computed(() => showing.value === 'none' && unsupported.value.some(matches))
 
 const shown = computed(() => {
-  const found = list.value.filter((game) => (showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')) && matches(game))
-  const way = reversed.value ? -1 : 1
-  return found.sort((a, b) => {
-    const byTitle = a.title.localeCompare(b.title)
-    if (sort.value === 'name') return way * byTitle
-    const [first, second] = [weight(a), weight(b)]
-    if (!first || !second) return second - first || byTitle
-    return way * (second - first) || byTitle
-  })
+  const fits = (game: Game) => filters.value.includes('hidden') || showing.value === 'mixed' || isUnsupported(game) === (showing.value === 'only')
+  const found = list.value.filter((game) => fits(game) && matches(game))
+  return inOrder(found)
 })
 
-const selected = computed(() => find(selectedId.value ?? ''))
+const selected = computed(() => {
+  const game = find(selectedId.value ?? '')
+  return game && merged.value ? faceOf(game) : game
+})
+const starting = computed(() => find(startingId.value))
 
 function select(game: Game | null) {
   selectedId.value = game?.id ?? null
 }
 
-function showGame(game: Game) {
+async function showGame(game: Game) {
   select(game)
   leaveOnly()
   clearFilters()
   search.value = ''
   if (!game.installed) scope.value = 'all'
-  place.value = 'all'
+  place.value = isFace(game) ? 'all' : game.store
+  await nextTick()
+  if (isHidden(game)) filters.value = ['hidden']
 }
 
-function activate(game: Game) {
+function begin(game: Game) {
+  startingId.value = game.id
+  if (game.installed) play(game.id)
+  else dialog.value = 'install'
+}
+
+function activate(game: Game, anyCopy = merged.value) {
   select(game)
   const paused = downloads.value[game.id]?.state === 'paused' && !waiting.value.includes(game.id)
   if (sessions.value[game.id] || removing.value.includes(game.id) || (downloads.value[game.id] && !paused)) return
   if (!online.value && (paused || !(game.installed || !canInstall(game)))) return say("You're offline. Try again once you're back online.")
   if (paused) return resume(game.id)
-  if (game.installed) play(game.id)
-  else if (canInstall(game)) dialog.value = 'install'
+  if (anyCopy && mustAsk(game)) {
+    startingId.value = game.id
+    dialog.value = 'choose'
+  } else if (game.installed || canInstall(game)) begin(game)
 }
 
 export const useView = () => ({
@@ -155,6 +172,8 @@ export const useView = () => ({
   scopes,
   openScope,
   isList,
+  merged,
+  collection,
   layout,
   coverSize,
   sort,
@@ -168,9 +187,12 @@ export const useView = () => ({
   listRefreshing,
   refreshList,
   unsupported,
+  hidden,
   hidesMatches,
   shown,
   selected,
+  starting,
+  begin,
   select,
   showGame,
   activate,

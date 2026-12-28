@@ -63,6 +63,10 @@ impl Paths {
         self.data.join("history.json")
     }
 
+    pub fn personal(&self) -> PathBuf {
+        self.data.join("games.json")
+    }
+
     pub fn settings(&self) -> PathBuf {
         self.data.join("settings.json")
     }

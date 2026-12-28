@@ -8,7 +8,7 @@ defineProps<{ label: string; icon?: Component; count?: number; current: boolean 
 <template>
   <PressArea class="item" :aria-current="current ? 'page' : undefined">
     <slot name="icon"><component :is="icon" :size="15" /></slot>
-    <span>{{ label }}</span>
+    <span v-tip.cut="label">{{ label }}</span>
     <slot name="end"><small v-if="count">{{ count }}</small></slot>
   </PressArea>
 </template>
@@ -34,7 +34,10 @@ defineProps<{ label: string; icon?: Component; count?: number; current: boolean 
 
 span {
   flex: 1;
+  overflow: hidden;
   min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 small {

@@ -35,6 +35,26 @@ export interface Settings {
   start_page: 'all' | 'installed'
 }
 
+export interface Choices {
+  favourite: boolean
+  hidden: boolean
+  preferred: boolean
+  proton: string | null
+  overlay: boolean | null
+  game_mode: boolean | null
+}
+
+export interface Collection {
+  id: string
+  name: string
+  games: string[]
+}
+
+export interface Personal {
+  games: Record<string, Partial<Choices>>
+  collections: Collection[]
+}
+
 export interface PlayTools {
   protons: string[]
   overlay: boolean

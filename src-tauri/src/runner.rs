@@ -2,7 +2,8 @@ use crate::compat;
 use crate::fixes;
 use crate::lines;
 use crate::paths::{write_file, Paths};
-use crate::settings::{self, Settings};
+use crate::personal;
+use crate::settings::Settings;
 use crate::stores::Store;
 use crate::system;
 use nix::sys::signal::{killpg, Signal};
@@ -127,7 +128,7 @@ pub async fn play(paths: &Paths, sessions: &Sessions, launch: Launch, tell: impl
         .open(&log_path)
         .map_err(|e| format!("Couldn't write {}: {e}", log_path.display()))?;
 
-    let options = settings::load(paths);
+    let options = personal::settings_for(paths, &launch.id);
     let fix = fixes::umu_id(paths, launch.umu_store, &launch.id).await;
     if let Some(setup) = &launch.setup {
         tell(Session::Preparing);

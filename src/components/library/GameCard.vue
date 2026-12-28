@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Star } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { hasUpdate } from '../../composables/useLibrary'
+import { usePersonal } from '../../composables/usePersonal'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
 import { useSupport } from '../../composables/useSupport'
@@ -9,14 +11,15 @@ import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
 import PressArea from '../ui/PressArea.vue'
-import StoreIcon from '../ui/StoreIcon.vue'
 import Cover from './Cover.vue'
+import StoreNames from './StoreNames.vue'
 
 const props = defineProps<{ game: Game; selected: boolean }>()
 const { downloads, leaving, waiting, percentOf } = useDownloads()
 const { sessions } = useSessions()
 const { showing, isUnsupported } = useSupport()
 const { stores, place } = useView()
+const { isFavourite } = usePersonal()
 
 const mixed = computed(() => stores.value.length > 1 && place.value !== props.game.store)
 
@@ -32,11 +35,14 @@ const status = computed(() => {
 </script>
 
 <template>
-  <PressArea class="card" :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}`" :aria-pressed="selected">
+  <PressArea class="card" :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}${isFavourite(game) ? ', favourite' : ''}`" :aria-pressed="selected">
     <Cover :game="game" />
-    <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
+    <span class="head">
+      <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
+      <Star v-if="isFavourite(game)" class="star" :size="13" fill="currentColor" />
+    </span>
     <span class="line">
-      <span v-if="mixed" v-tip="storeNames[game.store]" class="store"><StoreIcon :store="game.store" :size="14" /></span>
+      <StoreNames v-if="mixed" short :game="game" />
       <span v-if="!downloads[game.id] || downloads[game.id].state === 'downloading'" class="maker">{{ game.developer }}</span>
       <span v-if="status" class="status" :class="{ live: game.installed }">{{ status }}</span>
     </span>
@@ -44,10 +50,19 @@ const status = computed(() => {
 </template>
 
 <style scoped>
-.title {
-  display: block;
-  overflow: hidden;
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 8px;
+}
+
+.star {
+  flex: none;
+}
+
+.title {
+  overflow: hidden;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -61,12 +76,6 @@ const status = computed(() => {
   white-space: nowrap;
   min-height: 18px;
   line-height: 18px;
-}
-
-.store {
-  display: flex;
-  flex: none;
-  align-items: center;
 }
 
 .maker {

@@ -1,8 +1,16 @@
 ## 26.1228.2 - 2026-12-28
 
+### Added
+
+- Favourites in the game menu, which stay at the top of every list and come first in the tray menu.
+- Collections in the game menu and the sidebar, for your own lists of games.
+- Hide in the game menu, which takes a game out of the library until you bring it back under Filter > Hidden games.
+- Game settings at the end of the game menu, with the Proton version, performance overlay, and GameMode of that one game.
+
 ### Changed
 
 - Updates to the rpm and deb packages install without asking for your password.
+- A game you own in several stores has one cover in the Library, and Play or Install asks which copy to use.
 - Settings open in a window over the page you are on, with the sections General, Library, Shortcuts, About, Downloads, Storage, and Playing.
 - The sidebar has Library and Downloads in place of All games, Installed, Updates, and Downloads.
 - All and Installed are a switch above the games, on the Library page and on every store's page.

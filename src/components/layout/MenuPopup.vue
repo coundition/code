@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import { Check } from '@lucide/vue'
+import { Check, ChevronRight } from '@lucide/vue'
 import { useMenu, type MenuItem } from '../../composables/useMenu'
 import PressArea from '../ui/PressArea.vue'
 
@@ -50,6 +50,7 @@ function step(by: number) {
           <span>{{ entry.label }}</span>
           <small v-if="entry.keys">{{ entry.keys }}</small>
           <Check v-if="entry.checked" :size="14" />
+          <ChevronRight v-if="entry.more" class="icon" :size="14" />
         </PressArea>
       </template>
     </div>
@@ -66,6 +67,9 @@ function step(by: number) {
 .menu {
   position: absolute;
   min-width: 220px;
+  max-width: 320px;
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
   padding: 5px;
   border-radius: var(--large);
   outline: 0;
@@ -105,6 +109,9 @@ function step(by: number) {
 
 span {
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 svg {

@@ -11,11 +11,11 @@ import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, isList, search, listRefreshing, refreshList, selected, shown } = useView()
+const { place, collection, isList, search, listRefreshing, refreshList, selected, shown } = useView()
 const { showing } = useSupport()
 const { online } = useNetwork()
-const titles = { all: 'Library', downloads: 'Downloads', connectors: 'Connectors', ...storeNames }
-const title = computed(() => titles[place.value])
+const titles: Record<string, string> = { all: 'Library', downloads: 'Downloads', connectors: 'Connectors', ...storeNames }
+const title = computed(() => collection.value?.name ?? titles[place.value])
 const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${title.value}` : 'Refresh all stores'))
 </script>
 

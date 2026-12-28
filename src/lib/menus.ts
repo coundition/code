@@ -1,4 +1,4 @@
-import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, CircleArrowUp, Download, FileText, FolderCog, FolderOpen, LayoutGrid, Pause, Play, Square, Trash2, X } from '@lucide/vue'
+import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, CircleArrowUp, Download, FileText, FolderCog, FolderOpen, LayoutGrid, Pause, Play, SlidersHorizontal, Square, Trash2, X } from '@lucide/vue'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
 import { hasUpdate } from '../composables/useLibrary'
@@ -8,6 +8,7 @@ import { useSessions } from '../composables/useSessions'
 import { launcherOf, waitingFor } from '../composables/useStatus'
 import { useView } from '../composables/useView'
 import type { Game } from '../types/game'
+import { personalEntries } from './personalMenus'
 
 const view = useView()
 const actions = useGameActions()
@@ -50,9 +51,10 @@ function placeEntries(game: Game): MenuEntry[] {
   return [{ label: 'Show in Downloads', icon: ArrowDownToLine, run: () => (view.place.value = 'downloads') }]
 }
 
-function gameEntries(game: Game): MenuEntry[] {
-  const first = [...mainEntries(game), ...placeEntries(game)]
-  if (!game.installed) return first
+function gameEntries(game: Game, x: number, y: number): MenuEntry[] {
+  const first: MenuEntry[] = [...mainEntries(game), ...placeEntries(game), 'line', ...personalEntries(game, x, y)]
+  const last: MenuEntry[] = ['line', { label: 'Game settings', icon: SlidersHorizontal, run: () => (view.dialog.value = 'settings') }]
+  if (!game.installed) return [...first, ...last]
   const { shortcut } = game.installed
   const removing = actions.removing.value.includes(game.id)
   const busy = removing || !!sessions.value[game.id] || !!downloads.value[game.id]
@@ -66,11 +68,12 @@ function gameEntries(game: Game): MenuEntry[] {
     { label: 'Open log', icon: FileText, run: () => actions.openLog(game) },
     'line',
     { label: 'Uninstall', icon: Trash2, run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
+    ...last,
   ]
 }
 
 export function openGameMenu(game: Game, event: MouseEvent) {
   view.select(game)
   const [x, y] = event.type === 'click' ? under(event) : [event.clientX, event.clientY]
-  useMenu().show(gameEntries(game), x, y)
+  useMenu().show(gameEntries(game, x, y), x, y)
 }

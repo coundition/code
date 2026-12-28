@@ -6,11 +6,10 @@ import { useNetwork } from '../../composables/useNetwork'
 import { usePictures } from '../../composables/usePictures'
 import { useView } from '../../composables/useView'
 import { sized } from '../../lib/format'
-import { storeNames } from '../../lib/stores'
 import type { Game } from '../../types/game'
 import WindowControls from '../layout/WindowControls.vue'
+import StoreNames from '../library/StoreNames.vue'
 import IconButton from '../ui/IconButton.vue'
-import StoreIcon from '../ui/StoreIcon.vue'
 import TextButton from '../ui/TextButton.vue'
 import GameActions from './GameActions.vue'
 import GameFacts from './GameFacts.vue'
@@ -61,7 +60,7 @@ watch(
     <div class="body">
       <div>
         <h2><TextButton class="title" aria-haspopup="dialog" @click="dialog = 'about'">{{ game.title }}<ChevronRight :size="15" /></TextButton></h2>
-        <span class="store"><StoreIcon :store="game.store" :size="13" /> {{ storeNames[game.store] }}</span>
+        <StoreNames class="store" :game="game" />
       </div>
       <GameActions :game="game" />
       <GameFacts :game="game" />

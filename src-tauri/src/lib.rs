@@ -15,6 +15,7 @@ mod library;
 mod lines;
 mod network;
 mod paths;
+mod personal;
 mod progress;
 mod runner;
 mod settings;
@@ -87,6 +88,8 @@ pub fn run() {
             commands::library::library_refresh,
             commands::library::library_support,
             commands::library::install_size,
+            commands::library::personal_get,
+            commands::library::personal_save,
             commands::app::settings_get,
             commands::app::settings_save,
             commands::app::play_tools,

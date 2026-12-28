@@ -21,6 +21,7 @@ import { useDownloads } from './composables/useDownloads'
 import { useLaunch } from './composables/useLaunch'
 import { useNetwork } from './composables/useNetwork'
 import { useNotice } from './composables/useNotice'
+import { usePersonal } from './composables/usePersonal'
 import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
@@ -32,7 +33,7 @@ import { onShortcut } from './lib/shortcuts'
 
 const { ready, start } = useAccounts()
 const { running: settingUp } = useSetup()
-const { place, scope, isList, selected } = useView()
+const { place, scope, isList, selected, dialog } = useView()
 const { settings, open: settingsOpen, load } = useSettings()
 const { fail } = useNotice()
 
@@ -47,7 +48,7 @@ onMounted(async () => {
   addEventListener('keydown', onShortcut)
   useNetwork().start()
   try {
-    await load()
+    await Promise.all([load(), usePersonal().load()])
     scope.value = settings.value!.start_page
     stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
     stops.push(await useLaunch().start())
@@ -80,7 +81,7 @@ onMounted(async () => {
     <GameDialogs />
     <QuitDialog />
     <UpdateDialog />
-    <MenuPopup v-if="!settingsOpen" />
+    <MenuPopup v-if="!settingsOpen && dialog !== 'settings'" />
     <TipPopup />
   </div>
 </template>
