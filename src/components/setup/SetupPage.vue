@@ -1,57 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useAccounts } from '../../composables/useAccounts'
 import { useSettings } from '../../composables/useSettings'
-import { useSetup, type Step } from '../../composables/useSetup'
+import { useSetup } from '../../composables/useSetup'
 import { useView } from '../../composables/useView'
+import { backend } from '../../lib/backend'
+import { bytes } from '../../lib/format'
 import { connectable } from '../../lib/stores'
+import type { Disk } from '../../types/game'
 import SignIn from '../connectors/SignIn.vue'
-import StoreRow from '../connectors/StoreRow.vue'
+import StoreBanner from '../connectors/StoreBanner.vue'
+import StoreCovers from '../connectors/StoreCovers.vue'
 import BaseButton from '../ui/BaseButton.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
-import SetupPreview from './SetupPreview.vue'
+import SettingRow from '../ui/SettingRow.vue'
 
 const { accounts, connected } = useAccounts()
 const { settings, chooseFolder } = useSettings()
-const { step, move, finish } = useSetup()
+const { finish } = useSetup()
 const { layout } = useView()
+const disk = ref<Disk | null>(null)
 
-const texts: Record<Step, { title: string; note: string; next: string }> = {
-  welcome: { title: 'Welcome to Coundition', note: 'Choose a folder and a look, then add your stores.', next: 'Start' },
-  folder: { title: 'Where should your games go?', note: 'You can change this later in Settings.', next: 'Next' },
-  look: { title: 'How should your library look?', note: 'Covers show the art, a list fits more games.', next: 'Next' },
-  stores: { title: 'Add your stores', note: 'Sign in and your games show up here.', next: 'Open library' },
-}
-const text = computed(() => texts[step.value])
 const layouts = [
   { value: 'covers' as const, label: 'Covers' },
   { value: 'table' as const, label: 'List' },
 ]
+
+watch(
+  () => settings.value!.install_folder,
+  async (folder) => (disk.value = await backend.diskSpace(folder).catch(() => null)),
+  { immediate: true },
+)
 </script>
 
 <template>
   <div class="setup">
-    <section>
-      <div class="step">
-        <h1>{{ text.title }}</h1>
-        <p>{{ text.note }}</p>
-        <div v-if="step === 'folder'" class="folder">
-          <span>{{ settings!.install_folder }}</span>
-          <BaseButton @click="chooseFolder">Change</BaseButton>
-        </div>
-        <ChoiceGroup v-else-if="step === 'look'" v-model="layout" class="look" label="Library look" :choices="layouts" />
-        <div v-else-if="step === 'stores'" class="stores">
-          <StoreRow v-for="store in connectable" :key="store" :store="store" :note="accounts[store] && `Signed in as ${accounts[store]}`">
-            <SignIn v-if="!accounts[store]" :store="store" />
-          </StoreRow>
-        </div>
-      </div>
-      <footer>
-        <BaseButton v-if="step !== 'welcome'" @click="move(-1)">Back</BaseButton>
-        <BaseButton look="main" :disabled="step === 'stores' && !connected.length" @click="step === 'stores' ? finish() : move(1)">{{ text.next }}</BaseButton>
-      </footer>
-    </section>
-    <SetupPreview />
+    <h1>Add your stores</h1>
+    <div class="stores">
+      <StoreBanner v-for="store in connectable" :key="store" :store="store" :notes="accounts[store] ? [`Signed in as ${accounts[store]}`] : []">
+        <StoreCovers v-if="accounts[store]" still :store="store" />
+        <SignIn v-else :store="store" />
+      </StoreBanner>
+    </div>
+    <div class="choices">
+      <SettingRow title="Install games in">
+        <span class="folder">{{ settings!.install_folder }}</span>
+        <BaseButton @click="chooseFolder">Change</BaseButton>
+        <span v-if="disk" class="free">{{ bytes(disk.free) }} free</span>
+      </SettingRow>
+      <SettingRow title="Show games as"><ChoiceGroup v-model="layout" label="Library look" :choices="layouts" /></SettingRow>
+    </div>
+    <BaseButton look="main" :disabled="!connected.length" @click="finish">Open library</BaseButton>
   </div>
 </template>
 
@@ -59,22 +58,13 @@ const layouts = [
 .setup {
   display: grid;
   flex: 1;
-  grid-template-columns: 420px minmax(0, 1fr);
-  gap: 48px;
-  min-height: 0;
-  padding-left: 32px;
-}
-
-section {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.step {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
+  justify-items: start;
+  gap: 24px;
   overflow-y: auto;
   min-height: 0;
-  margin-top: 20vh;
+  padding: 0 clamp(24px, 8vw, 160px) 52px;
 }
 
 h1 {
@@ -82,46 +72,26 @@ h1 {
   font-weight: 500;
 }
 
-p {
-  margin: 4px 0 24px;
-  color: var(--dim);
-  font-size: 15px;
+.stores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.choices {
+  display: grid;
+  gap: 12px;
+  width: 100%;
 }
 
 .folder {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 8px 8px 12px;
-  border-radius: var(--round);
-  background: var(--side);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.folder span {
-  min-width: 0;
-}
-
-.look {
-  width: fit-content;
-}
-
-.stores {
-  display: grid;
-  gap: 12px;
-}
-
-footer {
-  display: flex;
-  gap: 8px;
-  padding: 24px 0;
-}
-
-@media (min-width: 1100px) {
-  .setup {
-    gap: 96px;
-    padding-left: 64px;
-  }
+.free {
+  flex: none;
+  color: var(--dim);
 }
 </style>

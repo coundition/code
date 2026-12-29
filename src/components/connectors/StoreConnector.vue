@@ -8,8 +8,9 @@ import { storeNames } from '../../lib/stores'
 import type { Connectable } from '../../types/game'
 import BaseButton from '../ui/BaseButton.vue'
 import ModalShell from '../ui/ModalShell.vue'
+import TextButton from '../ui/TextButton.vue'
+import StoreBanner from './StoreBanner.vue'
 import StoreCovers from './StoreCovers.vue'
-import StoreRow from './StoreRow.vue'
 
 const props = defineProps<{ store: Connectable }>()
 const { accounts, signOut } = useAccounts()
@@ -32,32 +33,16 @@ function disconnect() {
 </script>
 
 <template>
-  <section>
-    <StoreRow :store="store" :note="`Signed in as ${accounts[store]}`">
-      <span>{{ facts }}</span>
-      <BaseButton :aria-label="`Show ${storeNames[store]} games`" @click="place = store">Show games</BaseButton>
-      <BaseButton :aria-label="`Disconnect ${storeNames[store]}`" @click="asking = true">Disconnect</BaseButton>
-      <ModalShell v-if="asking" :title="`Disconnect ${storeNames[store]}?`" @close="asking = false">
-        <p>Your {{ storeNames[store] }} games will disappear from the library until you sign in again. Installed games stay on your disk.</p>
-        <template #footer>
-          <BaseButton @click="asking = false">Cancel</BaseButton>
-          <BaseButton look="danger" @click="disconnect">Disconnect</BaseButton>
-        </template>
-      </ModalShell>
-    </StoreRow>
+  <StoreBanner :store="store" :notes="[`Signed in as ${accounts[store]}`, facts]">
+    <template #title><TextButton :aria-label="`Show ${storeNames[store]} games`" @click="place = store">{{ storeNames[store] }}</TextButton></template>
     <StoreCovers :store="store" />
-  </section>
+    <BaseButton :aria-label="`Disconnect ${storeNames[store]}`" @click="asking = true">Disconnect</BaseButton>
+    <ModalShell v-if="asking" :title="`Disconnect ${storeNames[store]}?`" @close="asking = false">
+      <p>Your {{ storeNames[store] }} games will disappear from the library until you sign in again. Installed games stay on your disk.</p>
+      <template #footer>
+        <BaseButton @click="asking = false">Cancel</BaseButton>
+        <BaseButton look="danger" @click="disconnect">Disconnect</BaseButton>
+      </template>
+    </ModalShell>
+  </StoreBanner>
 </template>
-
-<style scoped>
-section {
-  display: grid;
-  gap: 12px;
-}
-
-span {
-  margin-right: 4px;
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-}
-</style>

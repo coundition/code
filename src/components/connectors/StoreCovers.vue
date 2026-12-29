@@ -6,9 +6,9 @@ import type { Connectable } from '../../types/game'
 import Cover from '../library/Cover.vue'
 import PressArea from '../ui/PressArea.vue'
 
-const MOST = 24
+const MOST = 16
 
-const props = defineProps<{ store: Connectable }>()
+const props = defineProps<{ store: Connectable; still?: boolean }>()
 const { visible } = useSupport()
 const { showGame } = useView()
 
@@ -22,18 +22,20 @@ const first = computed(() =>
 
 <template>
   <div v-if="first.length" class="covers">
-    <PressArea v-for="game in first" :key="game.id" v-tip class="game" tabindex="-1" :aria-label="game.title" @click="showGame(game)"><Cover :game="game" /></PressArea>
+    <PressArea v-for="game in first" :key="game.id" v-tip class="game" tabindex="-1" :disabled="still" :aria-label="game.title" @click="showGame(game)"><Cover :game="game" /></PressArea>
   </div>
 </template>
 
 <style scoped>
 .covers {
   display: grid;
+  flex: 100 1 160px;
   grid-template-rows: auto;
-  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  grid-template-columns: repeat(auto-fill, 78px);
   grid-auto-rows: 0;
-  column-gap: 12px;
+  column-gap: 8px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .game {
@@ -42,11 +44,11 @@ const first = computed(() =>
   min-width: 0;
 }
 
-.game:hover {
+.game:enabled:hover {
   opacity: 0.85;
 }
 
-.game:active {
+.game:enabled:active {
   opacity: 0.7;
 }
 </style>

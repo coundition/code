@@ -2,8 +2,8 @@
 import { useAccounts } from '../../composables/useAccounts'
 import { connectable } from '../../lib/stores'
 import SignIn from './SignIn.vue'
+import StoreBanner from './StoreBanner.vue'
 import StoreConnector from './StoreConnector.vue'
-import StoreRow from './StoreRow.vue'
 
 const { connected } = useAccounts()
 </script>
@@ -12,9 +12,9 @@ const { connected } = useAccounts()
   <div class="page">
     <template v-for="store in connectable" :key="store">
       <StoreConnector v-if="connected.includes(store)" :store="store" />
-      <StoreRow v-else :store="store"><SignIn :store="store" /></StoreRow>
+      <StoreBanner v-else :store="store"><SignIn :store="store" /></StoreBanner>
     </template>
-    <StoreRow store="itch" note="Still in development" />
+    <StoreBanner store="itch" :notes="['Still in development']" />
   </div>
 </template>
 
@@ -25,7 +25,7 @@ const { connected } = useAccounts()
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: max-content;
   align-content: start;
-  gap: 24px;
+  gap: 8px;
   min-height: 0;
   overflow-y: auto;
   padding: 4px 20px 24px;

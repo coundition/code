@@ -11,8 +11,8 @@ import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { openCollectionMenu } from '../../lib/personalMenus'
 import LoaderMark from '../ui/LoaderMark.vue'
-import LogoMark from '../ui/LogoMark.vue'
 import StoreIcon from '../ui/StoreIcon.vue'
+import BrandName from './BrandName.vue'
 import DownloadStatus from './DownloadStatus.vue'
 import SideItem from './SideItem.vue'
 import UpdateItem from '../updates/UpdateItem.vue'
@@ -36,7 +36,7 @@ const places = computed(() => [
 
 <template>
   <aside>
-    <div class="brand" data-tauri-drag-region><LogoMark /> <strong>Coundition</strong></div>
+    <BrandName class="brand" />
     <nav aria-label="Library">
       <SideItem v-for="item in places" :key="item.id" :label="item.label" :icon="item.icon" :count="item.count" :current="place === item.id" @click="open(item.id)" />
     </nav>
@@ -82,25 +82,7 @@ aside {
 }
 
 .brand {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
   margin-bottom: -20px;
-  padding: 0 10px;
-}
-
-.brand > * {
-  pointer-events: none;
-}
-
-.brand svg {
-  width: 22px;
-}
-
-strong {
-  font: 700 16px/1 var(--logo);
 }
 
 aside :deep(nav) {
