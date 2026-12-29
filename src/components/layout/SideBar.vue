@@ -21,7 +21,7 @@ const { downloadCount } = useDownloadCount()
 const { refreshing } = useLibrary()
 const { open: settingsOpen } = useSettings()
 const { visible } = useSupport()
-const { current, enter } = usePlace()
+const { current } = usePlace()
 const { place, open, stores } = useView()
 const { collections, isIn } = useCollections()
 const { isFace, hidden } = useFaces()
@@ -42,7 +42,7 @@ const places = computed(() => [
     </nav>
     <nav aria-label="Stores">
       <h2>Stores</h2>
-      <SideItem v-for="store in stores" :key="store.id" :label="store.name" :count="store.count" :current="current === store.id" @click="enter(store.id)">
+      <SideItem v-for="store in stores" :key="store.id" :label="store.name" :count="store.count" :current="current === store.id" @click="open(store.id)">
         <template #icon><StoreIcon :store="store.id" /></template>
         <template v-if="refreshing.includes(store.id)" #end><LoaderMark :size="13" role="img" aria-label="Refreshing" :aria-hidden="false" /></template>
       </SideItem>

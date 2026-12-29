@@ -14,6 +14,11 @@ pub fn shop_open(app: AppHandle, store: Store, section: Section, area: Area, go:
 }
 
 #[tauri::command]
+pub fn shop_prepare(app: AppHandle, store: Store) -> Answer<()> {
+    answer(shop::prepare(&app, store))
+}
+
+#[tauri::command]
 pub fn shop_resize(app: AppHandle, store: Store, area: Area) -> Answer<()> {
     answer(shop::resize(&app, store, area))
 }

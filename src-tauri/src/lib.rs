@@ -126,6 +126,7 @@ pub fn run() {
             commands::app::set_tray_download,
             commands::play::wanted_game,
             commands::shop::shop_open,
+            commands::shop::shop_prepare,
             commands::shop::shop_resize,
             commands::shop::shop_hide,
             commands::shop::shop_close,

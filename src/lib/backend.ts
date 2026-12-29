@@ -52,6 +52,7 @@ export const backend = {
   downloadUpdate: () => invoke<void>('update_download'),
   installUpdate: () => invoke<boolean>('update_install'),
   openShop: (store: Connectable, section: Section, area: Area, go: boolean) => invoke<void>('shop_open', { store, section, area, go }),
+  prepareShop: (store: Connectable) => invoke<void>('shop_prepare', { store }),
   resizeShop: (store: Connectable, area: Area) => invoke<void>('shop_resize', { store, area }),
   hideShop: (store: Connectable) => invoke<void>('shop_hide', { store }),
   closeShop: (store: Connectable) => invoke<void>('shop_close', { store }),

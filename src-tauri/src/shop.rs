@@ -11,6 +11,7 @@ use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Rect, Url
 
 const LAUNCHER_SCHEMES: [&str; 2] = ["com.epicgames.launcher", "goggalaxy"];
 const BACKGROUND: Color = Color(23, 22, 20, 255);
+const UNSEEN: Area = Area { x: 0.0, y: 0.0, width: 1.0, height: 1.0 };
 const PAUSE: &str = "document.querySelectorAll('video, audio').forEach((media) => media.pause())";
 
 const LINK_HOST: &str = "coundition.invalid";
@@ -134,6 +135,21 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
         webview.set_bounds(area.into())?;
         return webview.show();
     }
+    add(app, store, url, area, true)
+}
+
+pub fn prepare(app: &AppHandle, store: Store) -> tauri::Result<()> {
+    let Some(url) = address(store, Section::Store).and_then(|address| address.parse().ok()) else {
+        return Ok(());
+    };
+    if find(app, store).is_some() {
+        return Ok(());
+    }
+    add(app, store, url, UNSEEN, false)?;
+    hide(app, store)
+}
+
+fn add(app: &AppHandle, store: Store, url: Url, area: Area, focused: bool) -> tauri::Result<()> {
     let Some(window) = app.get_window("main") else {
         return Ok(());
     };
@@ -142,6 +158,7 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
     let first = if enters { "about:blank".parse().unwrap_or_else(|_| url.clone()) } else { url.clone() };
     let page = WebviewBuilder::new(label(store), WebviewUrl::External(first))
         .background_color(BACKGROUND)
+        .focused(focused)
         .data_directory(folder(&app.state::<Paths>(), store)?)
         .initialization_script(OPEN_LINKS)
         .on_navigation(move |url| {

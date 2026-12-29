@@ -3,6 +3,7 @@ import { backend, onShop } from '../lib/backend'
 import { shopAt } from '../lib/shops'
 import { connectable } from '../lib/stores'
 import type { Area, Connectable } from '../types/game'
+import { useAccounts } from './useAccounts'
 import { useDialogs } from './useDialogs'
 import { useLibrary } from './useLibrary'
 import { useMenu } from './useMenu'
@@ -10,7 +11,8 @@ import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 import { usePlace, type Place } from './usePlace'
 
-const { place, shop, inside } = usePlace()
+const { place, shop, current, inside } = usePlace()
+const { connected } = useAccounts()
 const { anyOpen } = useDialogs()
 const { menu } = useMenu()
 const { online } = useNetwork()
@@ -31,6 +33,13 @@ function show(go: boolean) {
   shownPlace[store] = place.value
   visited.add(store)
   backend.openShop(store, section, area.value!, go).catch(fail)
+}
+
+function prepare() {
+  const store = current.value
+  if (!store || shop.value || shownPlace[store] || !online.value || !connected.value.includes(store)) return
+  shownPlace[store] = `${store}:store`
+  backend.prepareShop(store).catch(fail)
 }
 
 function hideOthers() {
@@ -78,13 +87,17 @@ async function start() {
     if (visible.value && now) backend.resizeShop(shop.value!.store, now).catch(fail)
   })
   watch(place, refreshVisited)
+  watch([place, online, connected], prepare)
   watch(online, (now) => {
     if (now && page.value?.loading) step('reload')
   })
   return onShop((update) => {
     if (update.event === 'library') place.value = update.store
     else if (update.event === 'download') say("Store pages can't download files here. Install your games from the Library.")
-    else pages.value[update.store] = { host: update.host, loading: update.event === 'loading' }
+    else {
+      pages.value[update.store] = { host: update.host, loading: update.event === 'loading' }
+      if (update.event === 'loaded' && shopAt(visible.value ?? '')?.store !== update.store) backend.hideShop(update.store).catch(fail)
+    }
   })
 }
 
