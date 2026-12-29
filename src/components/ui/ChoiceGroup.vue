@@ -15,30 +15,26 @@ const chosen = defineModel<T>({ required: true })
 .choice {
   display: flex;
   flex: none;
-  padding: 3px;
-  border-radius: var(--round);
-  background: var(--side);
+  gap: 16px;
 }
 
 button {
-  height: 26px;
-  padding: 0 11px;
-  border-radius: var(--small);
+  height: 32px;
+  padding: 0;
   color: var(--dim);
 }
 
 button:hover {
-  background: var(--hover);
   color: var(--fg);
 }
 
 button:active {
-  background: var(--press);
+  color: var(--faint);
 }
 
 [aria-pressed='true'],
 [aria-pressed='true']:hover {
-  background: var(--over);
+  box-shadow: inset 0 -2px var(--light);
   color: var(--fg);
 }
 </style>

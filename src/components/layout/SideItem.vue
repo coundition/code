@@ -15,12 +15,31 @@ defineProps<{ label: string; icon?: Component; count?: number; current: boolean 
 
 <style scoped>
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   height: 32px;
   padding: 0 10px;
+}
+
+.item[aria-current]:enabled:not(:hover) {
+  background: none;
+}
+
+.item[aria-current] {
+  font-weight: 600;
+}
+
+.item[aria-current]::before {
+  position: absolute;
+  left: -1px;
+  width: 8px;
+  height: 8px;
+  background: var(--light);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .item :deep(svg) {
