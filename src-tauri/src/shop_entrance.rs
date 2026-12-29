@@ -6,12 +6,15 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager, Url, Webview};
 
 const EXCHANGE: &str = "https://www.epicgames.com/id/exchange";
+const GOG_SIGN_IN: &str = "https://auth.gog.com/auth";
+const GOG_RETURN: &str = "https://www.gog.com/on_login_success";
+const GOG_WEBSITE: &str = "46755278331571209";
 const TRIES: usize = 40;
 const PAUSE: Duration = Duration::from_millis(250);
 
 #[derive(Default)]
 struct State {
-    signed_in: bool,
+    entered: Vec<Store>,
     target: Option<Url>,
 }
 
@@ -20,7 +23,21 @@ pub struct Entrance(Mutex<State>);
 
 impl Entrance {
     pub fn needed(&self, store: Store) -> bool {
-        store == Store::Epic && !self.0.lock().unwrap().signed_in
+        !self.0.lock().unwrap().entered.contains(&store)
+    }
+
+    pub fn first_page(&self, store: Store, target: &Url) -> Url {
+        if !self.needed(store) {
+            return target.clone();
+        }
+        let page = match store {
+            Store::Epic => "about:blank".parse().ok(),
+            Store::Gog => {
+                self.0.lock().unwrap().entered.push(store);
+                through_gog(target)
+            }
+        };
+        page.unwrap_or_else(|| target.clone())
     }
 
     pub fn redirect(&self, store: Store, url: &Url) -> bool {
@@ -33,8 +50,10 @@ impl Entrance {
     }
 
     pub fn forget(&self, store: Store) {
+        let mut state = self.0.lock().unwrap();
+        state.entered.retain(|entered| *entered != store);
         if store == Store::Epic {
-            *self.0.lock().unwrap() = State::default();
+            state.target = None;
         }
     }
 
@@ -44,13 +63,20 @@ impl Entrance {
 
     fn finish(&self, signed_in: bool) -> Option<Url> {
         let mut state = self.0.lock().unwrap();
-        state.signed_in = signed_in;
+        if signed_in {
+            state.entered.push(Store::Epic);
+        }
         state.target.take()
     }
 }
 
 fn exchange(code: &str, target: &Url) -> Option<Url> {
     Url::parse_with_params(EXCHANGE, [("exchangeCode", code), ("redirectUrl", target.as_str())]).ok()
+}
+
+fn through_gog(target: &Url) -> Option<Url> {
+    let back = Url::parse_with_params(GOG_RETURN, [("returnTo", target.path())]).ok()?;
+    Url::parse_with_params(GOG_SIGN_IN, [("client_id", GOG_WEBSITE), ("response_type", "code"), ("redirect_uri", back.as_str())]).ok()
 }
 
 fn waits(url: &Url) -> bool {
@@ -126,6 +152,19 @@ mod tests {
         assert_eq!(entrance.finish(true), Some(wishlist));
         assert!(!entrance.needed(Store::Epic));
         entrance.forget(Store::Epic);
-        assert!(entrance.needed(Store::Epic) && !entrance.needed(Store::Gog));
+        assert!(entrance.needed(Store::Epic));
+    }
+
+    #[test]
+    fn gog_asks_for_the_sign_in_once_and_again_after_disconnecting() {
+        let entrance = Entrance::default();
+        let wishlist = url("https://www.gog.com/account/wishlist");
+        let page = entrance.first_page(Store::Gog, &wishlist);
+        let (_, back) = page.query_pairs().find(|(key, _)| key == "redirect_uri").unwrap();
+        assert_eq!(page.host_str(), Some("auth.gog.com"));
+        assert_eq!(url(&back).query_pairs().next().unwrap().1, "/account/wishlist");
+        assert_eq!(entrance.first_page(Store::Gog, &wishlist), wishlist);
+        entrance.forget(Store::Gog);
+        assert!(entrance.needed(Store::Gog));
     }
 }
