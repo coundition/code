@@ -2,6 +2,17 @@ export type Store = 'epic' | 'gog' | 'itch'
 
 export type Connectable = Exclude<Store, 'itch'>
 
+export type Section = 'store' | 'wishlist' | 'free' | 'dreamlist' | 'account'
+
+export interface Area {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export type ShopUpdate = { store: Connectable } & ({ event: 'loading' | 'loaded'; host: string } | { event: 'library' } | { event: 'download' })
+
 export interface Installed {
   folder: string
   size: number

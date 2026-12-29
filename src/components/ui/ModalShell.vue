@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import { useDialogs } from '../../composables/useDialogs'
 
 defineProps<{ title: string; wide?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
+const { count } = useDialogs()
 const box = ref<HTMLDialogElement>()
 
-onMounted(() => box.value?.showModal())
-onUnmounted(() => box.value?.close())
+onMounted(() => {
+  count.value++
+  box.value?.showModal()
+})
+onUnmounted(() => {
+  count.value--
+  box.value?.close()
+})
 </script>
 
 <template>

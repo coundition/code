@@ -2,6 +2,7 @@
 
 ### Added
 
+- Store, wishlist, and account pages of each connected store inside Coundition, with a sidebar of their own.
 - "On disk" label in the Library, for games that are in your install folder but not installed in Coundition yet.
 
 ### Changed

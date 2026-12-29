@@ -1,4 +1,5 @@
 use crate::paths::Paths;
+use crate::shop;
 use crate::stores::Store;
 use crate::{epic, gog};
 use serde::Serialize;
@@ -41,12 +42,13 @@ pub fn open_window(app: &AppHandle, store: Store) -> Result<(), String> {
     }
     let page = page(store);
     let url: Url = page.address.parse().map_err(|_| "The sign-in address is broken.".to_string())?;
+    let folder = shop::folder(&app.state::<Paths>(), store).map_err(|e| format!("Couldn't create the sign-in folder: {e}"))?;
     let handle = app.clone();
     WebviewWindowBuilder::new(app, &label, WebviewUrl::External(url))
         .title(page.title)
         .inner_size(560.0, 780.0)
         .center()
-        .incognito(true)
+        .data_directory(folder)
         .initialization_script(page.script)
         .on_new_window(|_, _| NewWindowResponse::Allow)
         .on_navigation(move |url| {

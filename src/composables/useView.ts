@@ -11,13 +11,14 @@ import { useLook } from './useLook'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 import { usePersonal } from './usePersonal'
+import { usePlace, type Place } from './usePlace'
 import { useSessions } from './useSessions'
 import { useSupport } from './useSupport'
 
-export type Place = 'all' | 'downloads' | 'connectors' | 'hidden' | Store | `in:${string}`
 export type Filter = 'favourite' | 'missing' | 'unplayed'
 export type Scope = 'all' | 'installed'
 
+const { place, shop, inside } = usePlace()
 const { games, refreshing, refresh, find } = useLibrary()
 const { showing, canInstall, isUnsupported, visible, leaveOnly } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
@@ -30,7 +31,6 @@ const { isFavourite, isHidden } = usePersonal()
 const { collections, isIn } = useCollections()
 const { faceOf, isFace, hidden, playedOf, mustAsk } = useFaces()
 
-const place = ref<Place>('all')
 const scope = ref<Scope>('all')
 const filters = ref<Filter[]>([])
 const search = ref('')
@@ -45,10 +45,10 @@ watch(place, () => {
 watch(scope, () => (filters.value = filters.value.filter((filter) => filter !== 'missing')))
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
-  if (value && !isList.value) place.value = 'all'
+  if (value && !isList.value) place.value = inside.value ?? 'all'
 })
 
-const isList = computed(() => !['downloads', 'connectors'].includes(place.value))
+const isList = computed(() => !shop.value && !['downloads', 'connectors'].includes(place.value))
 const merged = computed(() => isList.value && !(place.value in storeNames))
 const collection = computed(() => collections.value.find(({ id }) => place.value === `in:${id}`))
 watch(collection, (now, before) => {

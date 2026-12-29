@@ -11,7 +11,8 @@ import { useSessions } from './useSessions'
 import { useSettings } from './useSettings'
 import { statusOf } from './useStatus'
 import { useSetup } from './useSetup'
-import { useView, type Place } from './useView'
+import type { Place } from './usePlace'
+import { useView } from './useView'
 
 const GAMES = 5
 

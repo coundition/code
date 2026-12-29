@@ -47,6 +47,10 @@ impl Paths {
         self.data.join("gog")
     }
 
+    pub fn web(&self, store: &str) -> PathBuf {
+        self.data.join("web").join(store)
+    }
+
     pub fn redist(&self) -> PathBuf {
         self.data.join("redist")
     }

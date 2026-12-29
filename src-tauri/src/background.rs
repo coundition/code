@@ -114,7 +114,7 @@ pub fn show_tray(app: &AppHandle, visible: bool) {
 }
 
 pub fn show(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
@@ -126,13 +126,13 @@ pub fn close(app: &AppHandle) {
     if !settings::load(&app.state::<Paths>()).keep_running {
         return quit(app, false);
     }
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         let _ = window.hide();
     }
 }
 
 pub fn game_ended(app: &AppHandle) {
-    let hidden = app.get_webview_window("main").is_some_and(|window| !window.is_visible().unwrap_or(true));
+    let hidden = app.get_window("main").is_some_and(|window| !window.is_visible().unwrap_or(true));
     if hidden && !settings::load(&app.state::<Paths>()).keep_running {
         quit(app, false);
     }

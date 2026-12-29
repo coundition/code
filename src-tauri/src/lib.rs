@@ -22,6 +22,7 @@ mod progress;
 mod protondb;
 mod runner;
 mod settings;
+mod shop;
 mod shortcuts;
 mod sign_in;
 mod storage;
@@ -121,6 +122,12 @@ pub fn run() {
             commands::app::set_tray_games,
             commands::app::set_tray_download,
             commands::play::wanted_game,
+            commands::shop::shop_open,
+            commands::shop::shop_resize,
+            commands::shop::shop_hide,
+            commands::shop::shop_close,
+            commands::shop::shop_step,
+            commands::shop::shop_browser,
             commands::install::set_shortcut,
             commands::update::update_kind,
             commands::update::update_check,

@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Connectable, Disk, DownloadUpdate, Game, InstallSize, Leftovers, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, Reports, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
+import type { About, Area, Connectable, Disk, DownloadUpdate, Game, InstallSize, Leftovers, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, Reports, Section, ShopUpdate, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -51,6 +51,12 @@ export const backend = {
   checkUpdate: () => invoke<Offer | null>('update_check'),
   downloadUpdate: () => invoke<void>('update_download'),
   installUpdate: () => invoke<boolean>('update_install'),
+  openShop: (store: Connectable, section: Section, area: Area, go: boolean) => invoke<void>('shop_open', { store, section, area, go }),
+  resizeShop: (store: Connectable, area: Area) => invoke<void>('shop_resize', { store, area }),
+  hideShop: (store: Connectable) => invoke<void>('shop_hide', { store }),
+  closeShop: (store: Connectable) => invoke<void>('shop_close', { store }),
+  stepShop: (store: Connectable, step: 'back' | 'forward' | 'reload') => invoke<void>('shop_step', { store, step }),
+  openShopInBrowser: (store: Connectable) => invoke<void>('shop_browser', { store }),
   setTrayDownload: (current: string) => invoke<void>('set_tray_download', { current }),
   setTrayGames: (games: TrayGame[] | null) => invoke<void>('set_tray_games', { games }),
 }
@@ -71,6 +77,9 @@ export const onTray = (run: (item: string) => void) =>
   listen<string>('app://tray', (event) => run(event.payload))
 
 export const onPlay = (run: () => void) => listen('app://play', run)
+
+export const onShop = (run: (update: ShopUpdate) => void) =>
+  listen<ShopUpdate>('shop://page', (event) => run(event.payload))
 
 export const onUpdateProgress = (run: (progress: UpdateProgress) => void) =>
   listen<UpdateProgress>('app://update', (event) => run(event.payload))

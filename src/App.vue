@@ -13,6 +13,8 @@ import TopBar from './components/layout/TopBar.vue'
 import WindowControls from './components/layout/WindowControls.vue'
 import GameDialogs from './components/library/GameDialogs.vue'
 import LibraryPage from './components/library/LibraryPage.vue'
+import ShopBar from './components/shop/ShopBar.vue'
+import ShopPage from './components/shop/ShopPage.vue'
 import SettingsDialog from './components/settings/SettingsDialog.vue'
 import SetupPage from './components/setup/SetupPage.vue'
 import UpdateDialog from './components/updates/UpdateDialog.vue'
@@ -23,10 +25,12 @@ import { useLaunch } from './composables/useLaunch'
 import { useNetwork } from './composables/useNetwork'
 import { useNotice } from './composables/useNotice'
 import { usePersonal } from './composables/usePersonal'
+import { usePlace } from './composables/usePlace'
 import { useQuit } from './composables/useQuit'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
 import { useSetup } from './composables/useSetup'
+import { useShop } from './composables/useShop'
 import { useTray } from './composables/useTray'
 import { useUpdater } from './composables/useUpdater'
 import { useView } from './composables/useView'
@@ -34,6 +38,7 @@ import { onShortcut } from './lib/shortcuts'
 
 const { ready, start } = useAccounts()
 const { running: settingUp } = useSetup()
+const { shop } = usePlace()
 const { place, scope, isList, selected, dialog } = useView()
 const { settings, open: settingsOpen, load } = useSettings()
 const { fail } = useNotice()
@@ -51,7 +56,7 @@ onMounted(async () => {
   try {
     await Promise.all([load(), usePersonal().load()])
     scope.value = settings.value!.start_page
-    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start()])))
+    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start(), useShop().start()])))
     stops.push(await useLaunch().start())
     await start()
     stops.push(useAutoUpdate().start())
@@ -67,8 +72,10 @@ onMounted(async () => {
     <template v-if="!settingUp">
       <SideBar />
       <main>
-        <TopBar />
-        <DownloadsPage v-if="place === 'downloads'" />
+        <ShopBar v-if="shop" />
+        <TopBar v-else />
+        <ShopPage v-if="shop" />
+        <DownloadsPage v-else-if="place === 'downloads'" />
         <ConnectorsPage v-else-if="place === 'connectors'" />
         <LibraryPage v-else :key="place" />
       </main>
