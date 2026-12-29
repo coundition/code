@@ -1,7 +1,9 @@
 import logging
+import os
 import time
 
 import requests
+from found_files import Found, write_list
 from legendary.downloader.mp import manager
 from legendary.downloader.mp.workers import DLWorker
 from urllib3.exceptions import HTTPError
@@ -79,6 +81,16 @@ class Manager(manager.DLManager):
         super().__init__(download_dir, base_url, *args, **options)
         others = [server for server in self.found if server != base_url]
         self.servers = [base_url, *others] if base_url in self.found else []
+
+    def run_analysis(self, manifest, old_manifest=None, **options):
+        if self.resume_file and not old_manifest and not os.path.exists(self.resume_file):
+            files = []
+            for file in manifest.file_manifest_list.elements:
+                checksum = file.sha_hash.hex()
+                pieces = [(file.file_size, checksum)] if file.file_size else []
+                files.append(Found(f'{checksum}:{file.filename}', os.path.join(self.dl_dir, file.filename), pieces))
+            write_list(self.resume_file, files, 'sha1')
+        return super().run_analysis(manifest, old_manifest, **options)
 
     def run_real(self):
         Worker.servers = self.servers

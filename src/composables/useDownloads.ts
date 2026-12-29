@@ -39,10 +39,12 @@ const { online, check, checkSometimes } = useNetwork()
 watch(jobs, (value) => localStorage.setItem('downloads', JSON.stringify(value)), { deep: true })
 
 const activeId = computed(() =>
-  Object.keys(downloads.value).find((id) => ['preparing', 'downloading'].includes(downloads.value[id].state)),
+  Object.keys(downloads.value).find((id) => ['preparing', 'checking', 'downloading'].includes(downloads.value[id].state)),
 )
 
 function percentOf(id: string) {
+  const download = downloads.value[id]
+  if (download?.state === 'checking') return download.percent
   const job = jobs.value[id]
   return job?.size ? Math.min(100, (job.done / job.size) * 100) : 0
 }
@@ -92,7 +94,7 @@ async function explain(id: string, text: string) {
 
 async function onUpdate(update: DownloadUpdate) {
   const { id, state } = update
-  if (state === 'queued' || state === 'preparing' || state === 'downloading') {
+  if (state === 'queued' || state === 'preparing' || state === 'checking' || state === 'downloading') {
     downloads.value[id] = update
     if (state === 'downloading') measure(id, update)
     return

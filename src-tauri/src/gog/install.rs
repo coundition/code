@@ -5,7 +5,7 @@ use crate::leftovers;
 use crate::library::InstallSize;
 use crate::lines;
 use crate::paths::{write_file, Paths};
-use crate::progress::Progress;
+use crate::progress::{self, Progress};
 use crate::settings;
 use nix::unistd::Pid;
 use serde_json::Value;
@@ -109,7 +109,8 @@ fn files_done(folder: &Path) -> u64 {
 }
 
 async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
-    let mut child = cli::command(paths, args)
+    let program = if args[0] == "download" { paths.gog_install() } else { paths.gogdl() };
+    let mut child = cli::python(paths, &program, args)
         .stdout(Stdio::null())
         .process_group(0)
         .spawn()
@@ -124,6 +125,9 @@ async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path,
         while let Some(line) = lines::next(&mut reader).await {
             record.push_str(line.split('?').next().unwrap_or_default());
             record.push('\n');
+            if let Some(percent) = progress::checked(&line) {
+                tell(Status::Checking { percent });
+            }
             if progress.read(&line) {
                 progress.parts_done = files_done(folder).min(progress.parts);
                 tell(Status::Downloading(progress.clone()));
@@ -193,7 +197,9 @@ elif args[0] in ('download', 'update'):
     fn fake(helper: &str) -> (tempfile::TempDir, Paths, Job) {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path().to_path_buf();
-        std::fs::write(root.join("gogdl"), helper).unwrap();
+        for name in ["gogdl", "gog_install.py"] {
+            std::fs::write(root.join(name), helper).unwrap();
+        }
         std::fs::write(root.join("build"), "1").unwrap();
         let paths = Paths { data: root.join("data"), tools: root.clone() };
         (folder, paths, Job { store: Store::Gog, id: "7".into(), folder: root.join("games") })

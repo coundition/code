@@ -12,6 +12,7 @@ export function statusOf(game: Game): string {
   if (session) return session === 'running' ? 'Running' : 'Starting'
   if (leaving.value[game.id]) return leaving.value[game.id]
   if (download?.state === 'downloading') return `${game.installed ? 'Updating' : 'Downloading'} ${Math.floor(percentOf(game.id))}%`
+  if (download?.state === 'checking') return `Checking files ${Math.floor(download.percent)}%`
   if (waiting.value.includes(game.id)) return 'Waiting for internet'
   if (download?.state === 'paused') return 'Paused'
   if (download) return download.state === 'queued' ? 'Waiting' : 'Getting ready'

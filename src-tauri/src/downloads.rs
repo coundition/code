@@ -21,6 +21,7 @@ pub struct Job {
 pub enum Status {
     Queued,
     Preparing,
+    Checking { percent: f64 },
     Downloading(Progress),
     Done,
     Cancelled,

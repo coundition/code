@@ -20,6 +20,7 @@ const waiting = computed(() => (game.value ? waitingFor(game.value) : null))
 const line = computed(() => {
   if (!game.value) return ''
   if (offline.value.includes(game.value.id)) return 'No internet'
+  if (download.value?.state === 'checking' && !waiting.value) return 'Checking files'
   if (waiting.value || download.value?.state !== 'downloading') return statusOf(game.value)
   return `${bytes(download.value.bytes_per_second)}/s`
 })

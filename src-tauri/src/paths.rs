@@ -15,6 +15,10 @@ impl Paths {
         self.tools.join("gogdl")
     }
 
+    pub fn gog_install(&self) -> PathBuf {
+        self.tools.join("gog_install.py")
+    }
+
     pub fn epic_install(&self) -> PathBuf {
         self.tools.join("epic_install.py")
     }

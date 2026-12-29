@@ -3,7 +3,7 @@ use crate::downloads::{Downloads, Job, Status};
 use crate::leftovers;
 use crate::lines;
 use crate::paths::{write_file, Paths};
-use crate::progress::Progress;
+use crate::progress::{self, Progress};
 use crate::settings;
 use nix::unistd::Pid;
 use std::path::{Path, PathBuf};
@@ -78,6 +78,10 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
         while let Some(line) = lines::next(&mut reader).await {
             record.push_str(line.split('?').next().unwrap_or_default());
             record.push('\n');
+            if let Some(percent) = progress::checked(&line) {
+                tell(Status::Checking { percent });
+                continue;
+            }
             if progress.read(&line) {
                 tell(Status::Downloading(progress.clone()));
                 continue;

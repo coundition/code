@@ -69,6 +69,12 @@ pub async fn install_leftovers(paths: State<'_, Paths>, id: String) -> Answer<Op
 }
 
 #[tauri::command]
+pub async fn install_already_there(paths: State<'_, Paths>, id: String, folder: PathBuf) -> Answer<Option<Leftovers>> {
+    check_id(&id)?;
+    Ok(leftovers::already_there(&paths, Store::of(&paths, &id), &id, &folder))
+}
+
+#[tauri::command]
 pub async fn uninstall(paths: State<'_, Paths>, sessions: State<'_, Sessions>, downloads: State<'_, Downloads>, id: String) -> Answer<()> {
     check_id(&id)?;
     if downloads.active().iter().any(|(active, _)| *active == id) {

@@ -26,10 +26,13 @@ const size = computed(() => sizes.value[props.game.id])
 const shortcut = ref(localStorage.getItem('shortcut') !== 'false')
 const problem = ref<string | null>(null)
 const found = ref<Leftovers | null>(null)
+const there = ref<Leftovers | null>(null)
 const here = computed(() => (found.value?.place === folder.value ? found.value : null))
-const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk - (here.value?.size ?? 0) > free.value)
+const tooSmall = computed(() => !!size.value && free.value !== null && size.value.disk - ((here.value ?? there.value)?.size ?? 0) > free.value)
 
 async function useFolder(path: string) {
+  there.value = await backend.alreadyThere(props.game.id, path)
+  path = there.value?.place ?? path
   folder.value = path
   free.value = (await backend.diskSpace(path))?.free ?? null
 }
@@ -75,10 +78,17 @@ onMounted(() => {
       <BaseButton look="danger" :disabled="!!leaving[game.id]" @click="discard(game.id)">{{ leaving[game.id] ?? 'Delete files' }}</BaseButton>
     </div>
 
+    <div v-else-if="there" class="row">
+      <div>
+        <small>Already in this folder</small>
+        <span>{{ bytes(there.size) }}. Only files that are missing or different get downloaded.</span>
+      </div>
+    </div>
+
     <p v-if="problem" class="bad">{{ problem }}</p>
     <dl v-else>
       <dt>Download</dt>
-      <dd><template v-if="size">{{ bytes(size.download) }}</template><LoadingText v-else>Checking</LoadingText></dd>
+      <dd><template v-if="size">{{ there && !here ? 'Up to ' : '' }}{{ bytes(size.download) }}</template><LoadingText v-else>Checking</LoadingText></dd>
       <dt>Needed on disk</dt>
       <dd><template v-if="size">{{ bytes(size.disk) }}</template><LoadingText v-else>Checking</LoadingText></dd>
       <dt>Free in this folder</dt>

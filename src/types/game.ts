@@ -110,6 +110,7 @@ export interface Reports {
 
 export type Download =
   | { state: 'queued' | 'preparing' | 'paused' }
+  | { state: 'checking'; percent: number }
   | { state: 'downloading'; percent: number; eta_seconds: number; bytes_per_second: number; disk_per_second: number; parts_done: number; parts: number; total: number; server: string | null }
 
 export type DownloadUpdate = { id: string } & (Download | { state: 'done' | 'cancelled' } | { state: 'failed'; error: string })

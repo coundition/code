@@ -34,10 +34,11 @@ pub fn remember(paths: &Paths, id: &str, folder: &Path, started_before: bool) ->
     if records.get(id).is_some_and(|known| known == folder) {
         return Ok(());
     }
-    if started_before || is_empty(folder) {
+    let was_there = records.get(id).is_some_and(|known| known.as_os_str().is_empty());
+    if is_empty(folder) || (started_before && !was_there) {
         records.insert(id.into(), folder.into());
-    } else if records.remove(id).is_none() {
-        return Ok(());
+    } else {
+        records.insert(id.into(), PathBuf::new());
     }
     save(paths, &records)
 }
@@ -65,11 +66,27 @@ pub fn find(paths: &Paths, store: Store, id: &str) -> Option<Leftovers> {
     Some(Leftovers { place: folder.parent()?.into(), size: storage::size(&folder) })
 }
 
+pub fn already_there(paths: &Paths, store: Store, id: &str, place: &Path) -> Option<Leftovers> {
+    if is_installed(paths, store, id) {
+        return None;
+    }
+    let inside: Vec<PathBuf> = match store {
+        Store::Epic => vec![place.join(epic::library::folder_name(paths, id)?)],
+        Store::Gog => std::fs::read_dir(place).ok()?.flatten().map(|entry| entry.path()).collect(),
+    };
+    let is_game = |folder: &PathBuf| match store {
+        Store::Epic => folder.file_name() == inside[0].file_name() && folder.is_dir() && !is_empty(folder),
+        Store::Gog => folder.join(gog::install::info_file(id)).is_file(),
+    };
+    let folder = std::iter::once(&place.to_path_buf()).chain(&inside).find(|folder| is_game(folder))?.clone();
+    Some(Leftovers { place: folder.parent()?.into(), size: storage::size(&folder) })
+}
+
 pub async fn delete(paths: &Paths, store: Store, id: &str) -> Result<(), String> {
     if is_installed(paths, store, id) {
         return Err("The download had already finished. Uninstall the game to delete its files.".into());
     }
-    let folder = load(paths).remove(id).ok_or("Coundition didn't make this game's folder, so nothing was deleted.")?;
+    let folder = load(paths).remove(id).filter(|folder| folder.is_absolute()).ok_or("Coundition didn't make this game's folder, so nothing was deleted.")?;
     let used = library::cached(paths).into_iter().filter_map(|game| game.installed).any(|installed| {
         let other = Path::new(&installed.folder);
         other.starts_with(&folder) || folder.starts_with(other)
@@ -122,9 +139,32 @@ mod tests {
         remember(&paths, "a", &folder, false).unwrap();
         assert_eq!(find(&paths, Store::Epic, "a"), None);
         assert!(delete(&paths, Store::Epic, "a").await.is_err());
-        assert!(folder.join("holiday.jpg").exists());
         remember(&paths, "a", &folder, true).unwrap();
-        assert!(find(&paths, Store::Epic, "a").is_some());
+        assert_eq!(find(&paths, Store::Epic, "a"), None);
+        assert!(delete(&paths, Store::Epic, "a").await.is_err());
+        assert!(folder.join("holiday.jpg").exists());
+        remember(&paths, "b", &folder, true).unwrap();
+        assert!(find(&paths, Store::Epic, "b").is_some());
+    }
+
+    #[test]
+    fn finds_a_game_that_is_on_the_disk() {
+        let (root, paths, folder) = fake();
+        let games = root.path().join("Games");
+        let name = json!({ "metadata": { "customAttributes": { "FolderName": { "value": "Celeste" } } } }).to_string();
+        write_file(&paths.epic().join("metadata/a.json"), name.as_bytes()).unwrap();
+        let epic = |place: &Path| already_there(&paths, Store::Epic, "a", place).map(|found| found.place);
+        assert_eq!(epic(&games), None);
+        write_file(&folder.join("game.exe"), b"1").unwrap();
+        assert_eq!(epic(&games), Some(games.clone()));
+        assert_eq!(epic(&folder), Some(games.clone()));
+        let gog = |place: &Path| already_there(&paths, Store::Gog, "7", place).map(|found| found.place);
+        assert_eq!(gog(&games), None);
+        write_file(&games.join("Any Name").join(gog::install::info_file("7")), b"{}").unwrap();
+        assert_eq!(gog(&games), Some(games.clone()));
+        assert_eq!(gog(&games.join("Any Name")), Some(games));
+        write_file(&paths.epic().join("installed.json"), b"{\"a\":{}}").unwrap();
+        assert_eq!(epic(&folder), None);
     }
 
     #[tokio::test]

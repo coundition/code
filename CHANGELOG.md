@@ -1,3 +1,9 @@
+## 26.1229.3 - 2026-12-29
+
+### Added
+
+- Install finds a game that is already in the chosen folder, checks its files, and downloads only what is missing or changed.
+
 ## 26.1229.2 - 2026-12-29
 
 ### Changed

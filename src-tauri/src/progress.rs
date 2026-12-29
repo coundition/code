@@ -50,6 +50,10 @@ impl Progress {
     }
 }
 
+pub fn checked(line: &str) -> Option<f64> {
+    line.split_once("[Check] INFO: Checked: ")?.1.trim().strip_suffix('%')?.parse().ok()
+}
+
 fn mebibytes(text: &str) -> Option<f64> {
     text.split_once(" MiB").and_then(|(n, _)| n.parse::<f64>().ok()).map(|n| n * MIB)
 }
@@ -61,6 +65,12 @@ fn seconds(time: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_how_much_is_checked() {
+        assert_eq!(checked("[Check] INFO: Checked: 42%\n"), Some(42.0));
+        assert_eq!(checked("[DLManager] INFO: = Progress: 42.50% (425/1000)"), None);
+    }
 
     #[test]
     fn reads_download_lines() {
