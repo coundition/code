@@ -6,6 +6,7 @@ use crate::leftovers::{self, Leftovers};
 use crate::library;
 use crate::paths::{check_id, Paths};
 use crate::runner::Sessions;
+use crate::settings;
 use crate::shortcuts::Shortcuts;
 use crate::stores::Store;
 use std::path::PathBuf;
@@ -72,6 +73,11 @@ pub async fn install_leftovers(paths: State<'_, Paths>, id: String) -> Answer<Op
 pub async fn install_already_there(paths: State<'_, Paths>, id: String, folder: PathBuf) -> Answer<Option<Leftovers>> {
     check_id(&id)?;
     Ok(leftovers::already_there(&paths, Store::of(&paths, &id), &id, &folder))
+}
+
+#[tauri::command]
+pub async fn games_on_disk(paths: State<'_, Paths>) -> Answer<Vec<String>> {
+    Ok(leftovers::on_disk(&paths, &settings::load(&paths).install_folder))
 }
 
 #[tauri::command]

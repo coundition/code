@@ -1,6 +1,6 @@
 import type { Game } from '../types/game'
 import { useDownloads } from './useDownloads'
-import { hasUpdate } from './useLibrary'
+import { hasUpdate, isOnDisk } from './useLibrary'
 import { useSessions } from './useSessions'
 
 const { downloads, leaving, waiting, percentOf } = useDownloads()
@@ -19,6 +19,7 @@ export function statusOf(game: Game): string {
   if (hasUpdate(game)) return 'Update available'
   if (game.installed) return 'Installed'
   if (game.linux === 'blocked' || game.linux === 'unsupported') return 'Not supported'
+  if (isOnDisk(game)) return 'On disk'
   return game.needs_launcher ? `Needs ${launcherOf(game)}` : 'Not installed'
 }
 

@@ -1,3 +1,9 @@
+## 26.1229.4 - 2026-12-29
+
+### Added
+
+- "On disk" label in the Library, for games that are in your install folder but not installed in Coundition yet.
+
 ## 26.1229.3 - 2026-12-29
 
 ### Added

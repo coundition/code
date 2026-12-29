@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Star } from '@lucide/vue'
+import { HardDrive, Star } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
-import { hasUpdate } from '../../composables/useLibrary'
+import { hasUpdate, isOnDisk } from '../../composables/useLibrary'
 import { usePersonal } from '../../composables/usePersonal'
 import { useSessions } from '../../composables/useSessions'
 import { statusOf } from '../../composables/useStatus'
@@ -36,7 +36,10 @@ const status = computed(() => {
 
 <template>
   <PressArea class="card" :aria-label="`${game.title}, ${storeNames[game.store]}, ${statusOf(game)}${isFavourite(game) ? ', favourite' : ''}`" :aria-pressed="selected">
-    <Cover :game="game" />
+    <span class="picture">
+      <Cover :game="game" />
+      <span v-if="isOnDisk(game) && !downloads[game.id]" class="disk"><HardDrive :size="12" />On disk</span>
+    </span>
     <span class="head">
       <span v-tip.cut="game.title" class="title">{{ game.title }}</span>
       <Star v-if="isFavourite(game)" class="star" :size="13" fill="currentColor" />
@@ -50,6 +53,24 @@ const status = computed(() => {
 </template>
 
 <style scoped>
+.picture {
+  position: relative;
+  display: block;
+}
+
+.disk {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 22px 8px 7px;
+  border-radius: 0 0 var(--small) var(--small);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 88%, transparent));
+  color: var(--fg);
+  font-size: 11px;
+}
+
 .head {
   display: flex;
   align-items: center;

@@ -111,6 +111,7 @@ pub fn run() {
             commands::install::install_cancel,
             commands::install::install_leftovers,
             commands::install::install_already_there,
+            commands::install::games_on_disk,
             commands::install::uninstall,
             commands::play::game_play,
             commands::play::rockstar_launcher,

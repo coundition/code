@@ -30,6 +30,7 @@ export const backend = {
   install: (id: string, folder: string) => invoke<void>('install_start', { id, folder }),
   cancelInstall: (id: string, remove: boolean) => invoke<void>('install_cancel', { id, delete: remove }),
   leftovers: (id: string) => invoke<Leftovers | null>('install_leftovers', { id }),
+  gamesOnDisk: () => invoke<string[]>('games_on_disk'),
   alreadyThere: (id: string, folder: string) => invoke<Leftovers | null>('install_already_there', { id, folder }),
   uninstall: (id: string) => invoke<void>('uninstall', { id }),
   openRockstar: (id: string) => invoke<void>('rockstar_launcher', { id }),

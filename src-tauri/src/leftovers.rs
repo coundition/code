@@ -82,6 +82,24 @@ pub fn already_there(paths: &Paths, store: Store, id: &str, place: &Path) -> Opt
     Some(Leftovers { place: folder.parent()?.into(), size: storage::size(&folder) })
 }
 
+fn has_program(folder: &Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return false;
+    };
+    let (folders, files): (Vec<_>, Vec<_>) = entries.flatten().map(|entry| entry.path()).partition(|path| path.is_dir() && !path.is_symlink());
+    let is_program = |path: &PathBuf| path.extension().is_some_and(|kind| kind.eq_ignore_ascii_case("exe"));
+    files.iter().any(is_program) || folders.iter().any(|folder| has_program(folder))
+}
+
+pub fn on_disk(paths: &Paths, place: &Path) -> Vec<String> {
+    let inside: Vec<PathBuf> = std::fs::read_dir(place).map(|entries| entries.flatten().map(|entry| entry.path()).collect()).unwrap_or_default();
+    let is_there = |game: &library::Game| match game.store {
+        Store::Epic => epic::library::folder_name(paths, &game.id).is_some_and(|name| has_program(&place.join(name))),
+        Store::Gog => inside.iter().any(|folder| folder.join(gog::install::info_file(&game.id)).is_file()),
+    };
+    library::cached(paths).into_iter().filter(|game| game.installed.is_none() && is_there(game)).map(|game| game.id).collect()
+}
+
 pub async fn delete(paths: &Paths, store: Store, id: &str) -> Result<(), String> {
     if is_installed(paths, store, id) {
         return Err("The download had already finished. Uninstall the game to delete its files.".into());
@@ -165,6 +183,22 @@ mod tests {
         assert_eq!(gog(&games.join("Any Name")), Some(games));
         write_file(&paths.epic().join("installed.json"), b"{\"a\":{}}").unwrap();
         assert_eq!(epic(&folder), None);
+    }
+
+    #[test]
+    fn lists_only_games_with_a_program() {
+        let (root, paths, folder) = fake();
+        let games = root.path().join("Games");
+        let game = |id: &str, store: &str| json!({ "id": id, "store": store, "title": id });
+        write_file(&paths.cache("epic-library.json"), json!([game("a", "epic")]).to_string().as_bytes()).unwrap();
+        write_file(&paths.cache("gog-library.json"), json!([game("7", "gog")]).to_string().as_bytes()).unwrap();
+        let name = json!({ "metadata": { "customAttributes": { "FolderName": { "value": "Celeste" } } } }).to_string();
+        write_file(&paths.epic().join("metadata/a.json"), name.as_bytes()).unwrap();
+        write_file(&folder.join("Saves/one.sav"), b"1").unwrap();
+        assert!(on_disk(&paths, &games).is_empty());
+        write_file(&folder.join("bin/Game.EXE"), b"1").unwrap();
+        write_file(&games.join("Other").join(gog::install::info_file("7")), b"{}").unwrap();
+        assert_eq!(on_disk(&paths, &games), ["a", "7"]);
     }
 
     #[tokio::test]

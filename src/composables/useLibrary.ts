@@ -6,6 +6,7 @@ import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
 
 const games = ref<Game[]>([])
+const onDisk = ref<string[]>([])
 const refreshing = ref<Store[]>([])
 const problems = ref<Partial<Record<Connectable, string>>>({})
 const problem = computed(() => [...new Set(Object.values(problems.value))].join(' '))
@@ -21,6 +22,7 @@ const OFFLINE = "You're offline. Your games will load once you're back online."
 
 async function reload() {
   games.value = await backend.cachedLibrary()
+  onDisk.value = await backend.gamesOnDisk().catch(() => [])
 }
 
 async function report(store: Connectable, text: string) {
@@ -65,6 +67,8 @@ async function start() {
 }
 
 const find = (id: string) => games.value.find((game) => game.id === id)
+
+export const isOnDisk = (game: Game) => !game.installed && onDisk.value.includes(game.id)
 
 export const hasUpdate = (game: Game) => !!game.installed?.outdated
 
