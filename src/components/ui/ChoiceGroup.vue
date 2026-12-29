@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends string | number">
-defineProps<{ label: string; tabs?: boolean; choices: { value: T; label: string }[] }>()
+defineProps<{ label: string; choices: { value: T; label: string }[] }>()
 const chosen = defineModel<T>({ required: true })
 </script>
 
 <template>
-  <div class="choice" :class="{ tabs }" role="group" :aria-label="label">
+  <div class="choice" role="group" :aria-label="label">
     <button v-for="choice in choices" :key="choice.value" :aria-pressed="chosen === choice.value" @click="chosen = choice.value">
       {{ choice.label }}
     </button>
@@ -40,26 +40,5 @@ button:active {
 [aria-pressed='true']:hover {
   background: var(--over);
   color: var(--fg);
-}
-
-.tabs {
-  gap: 16px;
-  padding: 0;
-  background: none;
-}
-
-.tabs button {
-  height: 32px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.tabs button:active {
-  color: var(--faint);
-}
-
-.tabs [aria-pressed='true'] {
-  box-shadow: inset 0 -2px var(--light);
 }
 </style>

@@ -35,7 +35,7 @@ async function move(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div v-if="games.length && showing !== 'only' && place !== 'hidden' && !current" class="scope"><ChoiceGroup v-model="scope" tabs label="Which games to show" :choices="scopes" /></div>
+  <div v-if="games.length && showing !== 'only' && place !== 'hidden' && !current" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">
