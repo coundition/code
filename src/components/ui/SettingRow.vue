@@ -4,34 +4,37 @@ defineProps<{ title: string; note?: string }>()
 
 <template>
   <div class="setting">
+    <h3>{{ title }}</h3>
     <div>
-      <h3>{{ title }}</h3>
+      <slot />
       <p v-if="note">{{ note }}</p>
     </div>
-    <slot />
   </div>
 </template>
 
 <style scoped>
 .setting {
-  display: flex;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
   align-items: center;
   gap: 24px;
-  min-height: 34px;
-}
-
-.setting > div:first-child {
-  flex: 1;
-  min-width: 0;
 }
 
 h3 {
   margin: 0;
+  color: var(--dim);
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 400;
+}
+
+div > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 p {
+  min-width: 0;
   color: var(--dim);
   overflow-wrap: anywhere;
 }
