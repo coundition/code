@@ -13,7 +13,7 @@ import StoreNames from '../library/StoreNames.vue'
 import IconButton from '../ui/IconButton.vue'
 import TextButton from '../ui/TextButton.vue'
 import GameActions from './GameActions.vue'
-import GameSummary from './GameSummary.vue'
+import GameFacts from './GameFacts.vue'
 
 const LOAD_DELAY = 250
 
@@ -66,7 +66,7 @@ watch(
         <StoreNames class="store" :game="game" />
       </div>
       <GameActions :game="game" />
-      <GameSummary :game="game" />
+      <GameFacts :game="game" />
       <p v-if="summary">{{ summary }}</p>
     </div>
   </aside>
