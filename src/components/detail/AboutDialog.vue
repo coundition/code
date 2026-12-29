@@ -62,7 +62,7 @@ watch(online, () => info.value === undefined && get(), { immediate: true })
       </div>
       <aside>
         <GameActions plain :game="game" />
-        <GameFacts full :game="game" />
+        <GameFacts :game="game" />
       </aside>
     </div>
   </ModalShell>
