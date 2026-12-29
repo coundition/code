@@ -69,12 +69,17 @@ function look() {
   else check()
 }
 
+async function updateAtStart() {
+  await check()
+  if (phase.value === 'ready' && open.value && !playing.value.length && kind.value !== 'development') await install()
+}
+
 async function start() {
   ;[version.value, kind.value] = await Promise.all([getVersion(), backend.updateKind()])
   const stopProgress = await onUpdateProgress((update) => (progress.value = update))
   const timer = setInterval(look, EVERY)
   const stopWatching = watch(() => online.value && !playing.value.length, look)
-  look()
+  if (online.value && !playing.value.length) updateAtStart()
   return () => {
     stopProgress()
     stopWatching()

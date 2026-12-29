@@ -1,3 +1,9 @@
+## 26.1229.2 - 2026-12-29
+
+### Changed
+
+- Coundition installs a new version by itself when you open it, then restarts.
+
 ## 26.1229.1 - 2026-12-29
 
 ### Added
