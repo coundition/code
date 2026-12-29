@@ -6,6 +6,7 @@ use crate::stores::Store;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::os::unix::fs::DirBuilderExt;
+use tauri::webview::Cookie;
 use tauri::Url;
 
 pub const PAGE: Page = Page {
@@ -14,6 +15,9 @@ pub const PAGE: Page = Page {
     script: "",
     code_in,
 };
+
+const ACCOUNT_CHECK: &str = "https://www.gog.com/userData.json";
+const SESSION: &str = "gog-al";
 
 #[derive(Deserialize)]
 pub struct Credentials {
@@ -35,6 +39,28 @@ pub fn account(paths: &Paths) -> Option<String> {
 pub async fn credentials(paths: &Paths) -> Result<Credentials, String> {
     let found: Option<Credentials> = cli::json(paths, &["auth"]).await?;
     found.ok_or_else(|| "Your GOG sign-in has expired. Connect your account again.".into())
+}
+
+pub async fn web_cookies(paths: &Paths) -> Result<Vec<Cookie<'static>>, String> {
+    let token = credentials(paths).await?.access_token;
+    let answer = client()?.get(ACCOUNT_CHECK).bearer_auth(token).send().await.map_err(|_| cli::UNREACHABLE)?;
+    let lines = answer.headers().get_all("set-cookie").iter().filter_map(|line| line.to_str().ok());
+    let cookies: Vec<_> = lines.filter_map(cookie).collect();
+    if cookies.iter().any(|cookie| cookie.name() == SESSION) {
+        Ok(cookies)
+    } else {
+        Err("GOG didn't sign in to its website.".into())
+    }
+}
+
+fn cookie(line: &str) -> Option<Cookie<'static>> {
+    let mut cookie = Cookie::parse(line.to_string()).ok()?;
+    if cookie.max_age().is_some_and(|age| age.whole_seconds() <= 0) {
+        return None;
+    }
+    let every_gog_site = format!("..{}", cookie.domain().filter(|domain| *domain == "gog.com")?);
+    cookie.set_domain(every_gog_site);
+    Some(cookie)
 }
 
 pub async fn sign_in(paths: &Paths, text: &str) -> Result<String, String> {
@@ -100,6 +126,15 @@ mod tests {
         assert_eq!(code("https://embed.gog.com/on_login_success?origin=client&code=a-b_1").as_deref(), Some("a-b_1"));
         assert!(code("https://login.gog.com/auth?code=abc").is_none());
         assert!(code(PAGE.address).is_none());
+    }
+
+    #[test]
+    fn website_cookies_reach_every_gog_site() {
+        let found = cookie("gog-al=abc; Max-Age=23670000; path=/; domain=.gog.com; secure; httponly").unwrap();
+        assert_eq!((found.name(), found.value(), found.domain()), ("gog-al", "abc", Some(".gog.com")));
+        assert!(found.secure() == Some(true) && found.http_only() == Some(true));
+        assert!(cookie("gog_pn=x; Max-Age=0; path=/; domain=.gog.com").is_none());
+        assert!(cookie("gog-al=abc; path=/; domain=.example.org").is_none());
     }
 
     #[test]

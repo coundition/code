@@ -138,8 +138,8 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
         return Ok(());
     };
     let handle = app.clone();
-    let first = app.state::<Entrance>().first_page(store, &url);
-    let enters = first.scheme() == "about";
+    let enters = app.state::<Entrance>().needed(store);
+    let first = if enters { "about:blank".parse().unwrap_or_else(|_| url.clone()) } else { url.clone() };
     let page = WebviewBuilder::new(label(store), WebviewUrl::External(first))
         .background_color(BACKGROUND)
         .data_directory(folder(&app.state::<Paths>(), store)?)
@@ -181,7 +181,7 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
     window.add_child(page, position, size)?;
     if enters {
         tell(app, store, News::Loading { host });
-        shop_entrance::enter(app, label(store), url);
+        shop_entrance::enter(app, store, label(store), url);
     }
     Ok(())
 }
