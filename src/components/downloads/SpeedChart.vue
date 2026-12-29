@@ -43,8 +43,7 @@ function hover(event: PointerEvent) {
         <path v-if="samples.length > 1" class="line" :d="line" />
       </svg>
       <template v-if="point && hovered !== null">
-        <i class="cross" :style="{ left: `${x(hovered)}%`, top: `${y(point.network)}%` }" />
-        <i class="dot" :style="{ left: `${x(hovered)}%`, top: `${y(point.network)}%` }" />
+        <i class="later" :style="{ left: `${x(hovered)}%` }" />
         <p :class="{ flip: x(hovered) > 60 }" :style="{ left: `${x(hovered)}%` }">
           <b>{{ bytes(point.network) }}/s</b>
           <span>Disk {{ bytes(point.disk) }}/s</span>
@@ -108,40 +107,24 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
-.cross {
+.later {
   position: absolute;
-  bottom: 0;
-  width: 1px;
-  background: color-mix(in srgb, var(--load) 40%, transparent);
-}
-
-.dot {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  margin: -3px;
-  border-radius: 50%;
-  background: var(--fg);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--load) 35%, transparent);
+  inset: -2px -2px 0 0;
+  border-left: 1px solid var(--dim);
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
 }
 
 p {
   position: absolute;
-  z-index: 1;
   bottom: calc(100% + 4px);
   display: flex;
   gap: 12px;
-  margin-left: -10px;
-  padding: 3px 10px;
-  border-radius: var(--round);
-  background: var(--raised);
-  box-shadow: var(--shadow-small);
+  line-height: 16px;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .flip {
-  margin-left: 10px;
   transform: translateX(-100%);
 }
 
