@@ -1,7 +1,12 @@
-name: release
+name: Release
+run-name: Release ${{ inputs.version }}
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: The version to release, for example 26.1229.3
+        required: true
 
 permissions:
   contents: read
@@ -12,28 +17,46 @@ concurrency:
 
 jobs:
   versions:
+    name: Check the version
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      statuses: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Show the release on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            -f state=pending -f context=Release -f description="Releasing $VERSION" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       - run: node scripts/release.mjs
       - name: Stop when this version is already out
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
           version=$(jq -r .version src-tauri/tauri.conf.json)
+          if [ "$VERSION" != "$version" ]; then
+            echo "::error::You asked for $VERSION, but the code is at $version"
+            exit 1
+          fi
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "::error::$version is already released"
             exit 1
           fi
 
   build:
-    name: build (${{ matrix.kind }})
+    name: Build the ${{ matrix.kind }}
     needs: versions
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
         kind: [rpm, deb, AppImage]
     steps:
@@ -72,6 +95,7 @@ jobs:
           retention-days: 3
 
   publish:
+    name: Publish
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
@@ -113,3 +137,27 @@ jobs:
           else
             curl -fsS -X POST "$HOOK" > /dev/null
           fi
+
+  report:
+    name: Show the result on the commit
+    if: always()
+    needs: [versions, build, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          RESULT: ${{ needs.publish.result }}
+        run: |
+          state=failure
+          text="$VERSION was not released"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$RESULT" = success ]; then
+            state=success
+            text="$VERSION is out"
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+            -f state="$state" -f context=Release -f description="$text" -f target_url="$url"
