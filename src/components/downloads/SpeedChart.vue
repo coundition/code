@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { SAMPLES, type Sample } from '../../composables/useDownloads'
+import type { Sample } from '../../composables/useDownloads'
+import { curve } from '../../lib/curve'
 import { bytes } from '../../lib/format'
 
 const props = defineProps<{ samples: Sample[] }>()
 const hovered = ref<number | null>(null)
 
+const FEWEST = 11
 const MIB = 1024 * 1024
 const top = computed(() => {
   const peak = Math.max(MIB, ...props.samples.map((sample) => sample.network)) / MIB
   const unit = 10 ** Math.floor(Math.log10(peak))
   return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((step) => step * unit).find((step) => step >= peak * 1.05)! * MIB
 })
-const slots = computed(() => [30, 60, SAMPLES].find((count) => count >= props.samples.length)!)
+const slots = computed(() => Math.max(FEWEST, props.samples.length))
 const x = (index: number) => ((slots.value - props.samples.length + index) / (slots.value - 1)) * 100
 const y = (value: number) => 100 - (value / top.value) * 100
-const line = computed(() => props.samples.map((sample, index) => `${x(index)},${y(sample.network)}`).join(' '))
+const line = computed(() => curve(props.samples.map((sample, index) => [x(index), y(sample.network)])))
+const span = computed(() => (slots.value < 120 ? `${slots.value - 1} s` : `${Math.round(slots.value / 60)} min`))
 const point = computed(() => (hovered.value === null ? undefined : props.samples[hovered.value]))
 const ago = computed(() => props.samples.length - 1 - (hovered.value ?? 0))
 
@@ -36,11 +39,11 @@ function hover(event: PointerEvent) {
     <div class="plot" @pointermove="hover" @pointerleave="hovered = null">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download speed over time">
         <path class="grid" d="M0 100H100" />
-        <polygon v-if="samples.length > 1" :points="`${x(0)},100 ${line} 100,100`" />
-        <polyline v-if="samples.length > 1" :points="line" />
+        <path v-if="samples.length > 1" class="area" :d="`${line}V100H${x(0)}Z`" />
+        <path v-if="samples.length > 1" class="line" :d="line" />
       </svg>
       <template v-if="point && hovered !== null">
-        <i class="cross" :style="{ left: `${x(hovered)}%` }" />
+        <i class="cross" :style="{ left: `${x(hovered)}%`, top: `${y(point.network)}%` }" />
         <i class="dot" :style="{ left: `${x(hovered)}%`, top: `${y(point.network)}%` }" />
         <p :class="{ flip: x(hovered) > 60 }" :style="{ left: `${x(hovered)}%` }">
           <b>{{ bytes(point.network) }}/s</b>
@@ -49,7 +52,7 @@ function hover(event: PointerEvent) {
         </p>
       </template>
     </div>
-    <figcaption><span>{{ slots === 30 ? '30 s' : `${slots / 60} min` }} ago</span><span>Now</span></figcaption>
+    <figcaption><span>{{ span }} ago</span><span>Now</span></figcaption>
   </figure>
 </template>
 
@@ -92,13 +95,14 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
-polygon {
-  fill: color-mix(in srgb, var(--load) 22%, transparent);
+.area {
+  fill: color-mix(in srgb, var(--load) 16%, transparent);
 }
 
-polyline {
+.line {
   fill: none;
   stroke: var(--load);
+  stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
@@ -106,28 +110,29 @@ polyline {
 
 .cross {
   position: absolute;
-  top: 0;
   bottom: 0;
   width: 1px;
-  background: var(--dim);
+  background: color-mix(in srgb, var(--load) 40%, transparent);
 }
 
 .dot {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px;
-  border: 2px solid var(--bg);
+  width: 6px;
+  height: 6px;
+  margin: -3px;
   border-radius: 50%;
-  background: var(--load);
+  background: var(--fg);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--load) 35%, transparent);
 }
 
 p {
   position: absolute;
-  top: 6px;
-  display: grid;
-  margin-left: 10px;
-  padding: 7px 10px;
+  z-index: 1;
+  bottom: calc(100% + 4px);
+  display: flex;
+  gap: 12px;
+  margin-left: -10px;
+  padding: 3px 10px;
   border-radius: var(--round);
   background: var(--raised);
   box-shadow: var(--shadow-small);
@@ -136,7 +141,7 @@ p {
 }
 
 .flip {
-  margin-left: -10px;
+  margin-left: 10px;
   transform: translateX(-100%);
 }
 
