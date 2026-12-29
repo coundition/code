@@ -1,4 +1,4 @@
-## 26.1228.2 - 2026-12-28
+## 26.1229.1 - 2026-12-29
 
 ### Added
 
@@ -29,6 +29,7 @@
 - Settings > Shortcuts lists the keys in compact blocks, and the Settings window is less tall.
 - Storage on the Downloads page and the Uninstall window name the store of a game you own in several stores.
 - The first start asks for the install folder and Covers or List, then for your stores, with a preview that fills in as you go.
+- The Connectors page lists itch.io in place of Steam as the store still in development.
 
 ### Fixed
 
