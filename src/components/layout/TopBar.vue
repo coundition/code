@@ -26,7 +26,7 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
 
 <template>
   <header :class="{ store: current }" data-tauri-drag-region>
-    <div v-if="current && games.length && showing !== 'only'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
+    <div v-if="current && games.length && showing !== 'only'" class="scope"><ChoiceGroup v-model="scope" tabs label="Which games to show" :choices="scopes" /></div>
     <h1 v-else>{{ showing === 'only' ? 'Unsupported' : title }} <small v-if="isList && showing === 'only'">{{ shown.length }}</small></h1>
     <IconButton
       v-if="isList && online"

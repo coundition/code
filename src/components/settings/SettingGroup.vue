@@ -1,11 +1,11 @@
 <script setup lang="ts">
-defineProps<{ title?: string; dense?: boolean }>()
+defineProps<{ title?: string; tiles?: boolean; dense?: boolean }>()
 </script>
 
 <template>
   <section>
     <h3 v-if="title">{{ title }}</h3>
-    <div class="rows" :class="{ dense }"><slot /></div>
+    <div :class="[tiles ? 'tiles' : 'rows', { dense }]"><slot /></div>
   </section>
 </template>
 
@@ -22,14 +22,21 @@ h3 {
   margin: 0 -12px;
 }
 
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
 .rows > :slotted(*) {
   margin: 0;
-  padding: 6px 12px;
+  padding: 10px 12px;
   border-radius: var(--round);
 }
 
 .rows:not(.dense) > :slotted(*) {
-  min-height: 42px;
+  min-height: 52px;
 }
 
 .dense > :slotted(*) {

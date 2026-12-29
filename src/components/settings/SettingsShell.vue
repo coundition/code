@@ -50,7 +50,7 @@ const current = computed(() => pages.value.find((entry) => entry.label === chose
 .settings[open] {
   grid-template: minmax(0, 1fr) / 216px minmax(0, 1fr);
   width: min(1000px, 100vw - 48px);
-  height: min(628px, 100vh - 48px);
+  height: min(592px, 100vh - 48px);
   overflow: hidden;
   background: var(--bg);
 }
