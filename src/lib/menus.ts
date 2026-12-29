@@ -55,8 +55,8 @@ function placeEntries(game: Game): MenuEntry[] {
   return [{ label: 'Show in Downloads', icon: ArrowDownToLine, run: () => (view.place.value = 'downloads') }]
 }
 
-function gameEntries(game: Game, x: number, y: number): MenuEntry[] {
-  const first: MenuEntry[] = [...mainEntries(game), ...placeEntries(game), 'line', ...personalEntries(game, x, y)]
+function gameEntries(game: Game): MenuEntry[] {
+  const first: MenuEntry[] = [...mainEntries(game), ...placeEntries(game), 'line', ...personalEntries(game)]
   const last: MenuEntry[] = ['line', { label: 'Game settings', icon: SlidersHorizontal, run: () => (view.dialog.value = 'settings') }]
   if (!game.installed) return [...first, ...last]
   const { shortcut } = game.installed
@@ -80,5 +80,5 @@ function gameEntries(game: Game, x: number, y: number): MenuEntry[] {
 export function openGameMenu(game: Game, event: MouseEvent) {
   view.select(game)
   const [x, y] = event.type === 'click' ? under(event) : [event.clientX, event.clientY]
-  useMenu().show(gameEntries(game, x, y), x, y)
+  useMenu().show(gameEntries(game), x, y)
 }

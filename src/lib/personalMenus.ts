@@ -11,23 +11,16 @@ const { collections, dialog, isIn, toggle } = useCollections()
 const { say } = useNotice()
 const view = useView()
 
-function openCollections(game: Game, x: number, y: number) {
-  const show = () => useMenu().show(entries(), x, y)
-  const entries = (): MenuEntry[] => [
-    ...collections.value.map((collection) => ({
-      label: collection.name,
-      checked: isIn(collection, game),
-      stay: true,
-      run: () => {
-        toggle(collection, game)
-        show()
-      },
-    })),
-    ...(collections.value.length ? ['line' as const] : []),
-    { label: 'New collection', icon: Plus, run: () => (dialog.value = { kind: 'new', game }) },
-  ]
-  show()
-}
+const collectionEntries = (game: Game): MenuEntry[] => [
+  ...collections.value.map((collection) => ({
+    label: collection.name,
+    checked: isIn(collection, game),
+    stay: true,
+    run: () => toggle(collection, game),
+  })),
+  ...(collections.value.length ? ['line' as const] : []),
+  { label: 'New collection', icon: Plus, run: () => (dialog.value = { kind: 'new', game }) },
+]
 
 function setHidden(game: Game, hidden: boolean) {
   change(game, { hidden })
@@ -35,11 +28,11 @@ function setHidden(game: Game, hidden: boolean) {
   say(hidden ? `${game.title} is now under Hidden in the sidebar` : `${game.title} is back in your library`)
 }
 
-export function personalEntries(game: Game, x: number, y: number): MenuEntry[] {
+export function personalEntries(game: Game): MenuEntry[] {
   const [favourite, hidden] = [isFavourite(game), isHidden(game)]
   return [
     { label: favourite ? 'Remove from favourites' : 'Add to favourites', icon: favourite ? StarOff : Star, run: () => change(game, { favourite: !favourite }) },
-    { label: 'Collections', icon: Layers, more: true, run: () => openCollections(game, x, y) },
+    { label: 'Collections', icon: Layers, sub: () => collectionEntries(game) },
     { label: hidden ? 'Show in library again' : 'Hide', icon: hidden ? Eye : EyeOff, run: () => setHidden(game, !hidden) },
   ]
 }

@@ -3,13 +3,13 @@ import { ref, type Component } from 'vue'
 export interface MenuItem {
   label: string
   icon?: Component
-  run: () => void
+  run?: () => void
   keys?: string
   disabled?: boolean
   danger?: boolean
   checked?: boolean
   stay?: boolean
-  more?: boolean
+  sub?: () => MenuEntry[]
 }
 
 export type MenuEntry = MenuItem | 'line'

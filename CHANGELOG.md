@@ -4,6 +4,10 @@
 
 - "On disk" label in the Library, for games that are in your install folder but not installed in Coundition yet.
 
+### Changed
+
+- Collections in the game menu opens beside the menu when you point at it, and the menu stays open.
+
 ## 26.1229.3 - 2026-12-29
 
 ### Added
