@@ -8,7 +8,7 @@ import PressArea from '../ui/PressArea.vue'
 
 const MOST = 16
 
-const props = defineProps<{ store: Connectable; still?: boolean }>()
+const props = defineProps<{ store: Connectable }>()
 const { visible } = useSupport()
 const { showGame } = useView()
 
@@ -22,7 +22,7 @@ const first = computed(() =>
 
 <template>
   <div v-if="first.length" class="covers">
-    <PressArea v-for="game in first" :key="game.id" v-tip class="game" tabindex="-1" :disabled="still" :aria-label="game.title" @click="showGame(game)"><Cover :game="game" /></PressArea>
+    <PressArea v-for="game in first" :key="game.id" v-tip class="game" tabindex="-1" :aria-label="game.title" @click="showGame(game)"><Cover :game="game" /></PressArea>
   </div>
 </template>
 
@@ -44,11 +44,11 @@ const first = computed(() =>
   min-width: 0;
 }
 
-.game:enabled:hover {
+.game:hover {
   opacity: 0.85;
 }
 
-.game:enabled:active {
+.game:active {
   opacity: 0.7;
 }
 </style>

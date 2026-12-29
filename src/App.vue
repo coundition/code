@@ -3,7 +3,6 @@ import { onMounted, onUnmounted } from 'vue'
 import GameDetail from './components/detail/GameDetail.vue'
 import DownloadsPage from './components/downloads/DownloadsPage.vue'
 import ConnectorsPage from './components/connectors/ConnectorsPage.vue'
-import BrandName from './components/layout/BrandName.vue'
 import InfoBar from './components/layout/InfoBar.vue'
 import MenuPopup from './components/layout/MenuPopup.vue'
 import OfflineBadge from './components/layout/OfflineBadge.vue'
@@ -85,7 +84,7 @@ onMounted(async () => {
       <GameDetail v-if="selected && isList" :game="selected" />
     </template>
     <main v-else>
-      <header class="bare" data-tauri-drag-region><BrandName class="brand" /><OfflineBadge /><WindowControls /></header>
+      <header class="bare" data-tauri-drag-region><OfflineBadge /><WindowControls /></header>
       <SetupPage v-if="ready" />
     </main>
     <SettingsDialog v-if="settingsOpen" />
@@ -114,10 +113,6 @@ onMounted(async () => {
 .app > .corner {
   right: 16px;
   left: auto;
-}
-
-.bare .brand {
-  margin-right: auto;
 }
 
 .bare {
