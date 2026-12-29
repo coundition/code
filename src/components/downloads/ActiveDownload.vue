@@ -57,23 +57,20 @@ const stats = computed<[string, string][]>(() => {
           <GameButton :game="game" />
           <CancelDownload :game="game" />
         </header>
+        <SpeedChart v-if="progress" :samples="samples" />
         <div class="numbers">
           <strong>{{ Math.floor(percentOf(game.id)) }}%</strong>
           <span v-if="job?.size && !checking">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
           <span v-if="progress && !stalled" class="left">{{ timeLeft(progress.eta_seconds) }}</span>
         </div>
         <ProgressBar :percent="percentOf(game.id)" />
+        <dl v-if="progress">
+          <div v-for="[label, value] in stats" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
       </div>
-    </div>
-
-    <div v-if="progress" class="speed">
-      <SpeedChart :samples="samples" />
-      <dl>
-        <div v-for="[label, value] in stats" :key="label">
-          <dt>{{ label }}</dt>
-          <dd>{{ value }}</dd>
-        </div>
-      </dl>
     </div>
   </article>
 </template>
@@ -107,7 +104,8 @@ header {
 
 img {
   flex: none;
-  width: clamp(200px, 24vw, 320px);
+  align-self: start;
+  width: clamp(200px, 26vw, 360px);
   aspect-ratio: 16 / 9;
   border-radius: var(--round);
   object-fit: cover;
@@ -140,28 +138,20 @@ dt {
   margin-left: auto;
 }
 
-.speed {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 24px;
-}
-
 dl {
-  display: grid;
-  align-content: space-between;
-  height: 104px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
   margin: 0;
 }
 
 dl div {
   display: flex;
-  justify-content: space-between;
   gap: 8px;
 }
 
 dd {
   margin: 0;
-  font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
