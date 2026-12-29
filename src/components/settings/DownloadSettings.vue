@@ -4,6 +4,7 @@ import BaseButton from '../ui/BaseButton.vue'
 import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import SettingRow from '../ui/SettingRow.vue'
 import SettingGroup from './SettingGroup.vue'
+import StorageSettings from './StorageSettings.vue'
 
 const { settings, change, chooseFolder } = useSettings()
 const speeds = [
@@ -20,4 +21,5 @@ const speeds = [
       <ChoiceGroup :model-value="settings!.parts_at_once" label="Speed" :choices="speeds" @update:model-value="change({ parts_at_once: $event })" />
     </SettingRow>
   </SettingGroup>
+  <StorageSettings />
 </template>

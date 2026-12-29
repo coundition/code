@@ -54,6 +54,11 @@ onBeforeUnmount(saveOptions)
 </template>
 
 <style scoped>
+.input {
+  width: auto;
+  margin: 0 12px !important;
+}
+
 .input:hover {
   background: var(--raised);
 }

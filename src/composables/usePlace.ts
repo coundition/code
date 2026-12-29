@@ -10,12 +10,13 @@ const { online } = useNetwork()
 
 const place = ref<Place>('all')
 const shop = computed(() => shopAt(place.value))
+const current = computed(() => shop.value?.store ?? connectable.find((id) => id === place.value) ?? null)
 const inside = ref<Connectable | null>(null)
 const lastInside: Partial<Record<Connectable, Place>> = {}
 watch(place, (now) => {
-  const store = shop.value?.store ?? connectable.find((id) => id === now)
+  const store = current.value
   if (store) lastInside[store] = now
-  if (store || now !== 'downloads') inside.value = store ?? null
+  if (store || now !== 'downloads') inside.value = store
 }, { flush: 'sync' })
 
 function enter(store: Store) {
@@ -23,4 +24,4 @@ function enter(store: Store) {
   place.value = online.value ? last : store
 }
 
-export const usePlace = () => ({ place, shop, inside, enter })
+export const usePlace = () => ({ place, shop, current, inside, enter })

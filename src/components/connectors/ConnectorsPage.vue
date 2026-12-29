@@ -22,6 +22,8 @@ const { connected } = useAccounts()
 .page {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 24px;
   min-height: 0;

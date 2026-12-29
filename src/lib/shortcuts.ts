@@ -5,13 +5,13 @@ import { useSettings } from '../composables/useSettings'
 import { useSetup } from '../composables/useSetup'
 import { useView } from '../composables/useView'
 
-const { inside } = usePlace()
+const { current } = usePlace()
 const { place, isList, openScope, refreshList } = useView()
 const { running: settingUp } = useSetup()
 const { open: settingsOpen } = useSettings()
 
 export async function focusSearch() {
-  if (!isList.value) place.value = inside.value ?? 'all'
+  if (!isList.value) place.value = current.value ?? 'all'
   await nextTick()
   document.querySelector<HTMLInputElement>('#search')?.select()
 }

@@ -18,7 +18,7 @@ import { useSupport } from './useSupport'
 export type Filter = 'favourite' | 'missing' | 'unplayed'
 export type Scope = 'all' | 'installed'
 
-const { place, shop, inside } = usePlace()
+const { place, shop, current } = usePlace()
 const { games, refreshing, refresh, find } = useLibrary()
 const { showing, canInstall, isUnsupported, visible, leaveOnly } = useSupport()
 const { downloads, waiting, resume } = useDownloads()
@@ -45,7 +45,7 @@ watch(place, () => {
 watch(scope, () => (filters.value = filters.value.filter((filter) => filter !== 'missing')))
 watch(selectedId, (value) => localStorage.setItem('selected', value ?? ''))
 watch(search, (value) => {
-  if (value && !isList.value) place.value = inside.value ?? 'all'
+  if (value && !isList.value) place.value = current.value ?? 'all'
 })
 
 const isList = computed(() => !shop.value && !['downloads', 'connectors'].includes(place.value))
@@ -131,7 +131,7 @@ const shown = computed(() => {
 
 const selected = computed(() => {
   const game = find(selectedId.value ?? '')
-  return game && merged.value ? faceOf(game) : game
+  return game && merged.value ? faceOf(game) : current.value && game?.store !== current.value ? undefined : game
 })
 const starting = computed(() => find(startingId.value))
 

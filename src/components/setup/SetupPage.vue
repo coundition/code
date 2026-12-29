@@ -72,9 +72,9 @@ section {
 }
 
 .step {
-  flex: 1;
   overflow-y: auto;
-  padding-top: 16vh;
+  min-height: 0;
+  margin-top: 20vh;
 }
 
 h1 {
@@ -115,7 +115,7 @@ p {
 footer {
   display: flex;
   gap: 8px;
-  padding: 24px 0 48px;
+  padding: 24px 0;
 }
 
 @media (min-width: 1100px) {

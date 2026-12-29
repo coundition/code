@@ -2,6 +2,7 @@
 import { computed, ref, type Component } from 'vue'
 import { X } from '@lucide/vue'
 import type { Game } from '../../types/game'
+import { sized } from '../../lib/format'
 import InfoBar from '../layout/InfoBar.vue'
 import MenuPopup from '../layout/MenuPopup.vue'
 import SideItem from '../layout/SideItem.vue'
@@ -22,9 +23,10 @@ const current = computed(() => pages.value.find((entry) => entry.label === chose
 </script>
 
 <template>
-  <ModalShell class="settings" :title="title" wide @close="emit('close')">
+  <ModalShell class="settings" :class="{ game }" :title="title" wide @close="emit('close')">
     <template #header>
       <aside>
+        <img v-if="game?.cover" :src="sized(game.cover, 360)" alt="" draggable="false" />
         <h1 data-tauri-drag-region>{{ title }}</h1>
         <nav v-for="(group, index) in groups" :key="index" :aria-label="group.title ?? title">
           <h3 v-if="group.title">{{ group.title }}</h3>
@@ -51,6 +53,19 @@ const current = computed(() => pages.value.find((entry) => entry.label === chose
   height: min(592px, 100vh - 48px);
   overflow: hidden;
   background: var(--bg);
+}
+
+.settings.game[open] {
+  height: min(520px, 100vh - 48px);
+}
+
+img {
+  flex: none;
+  width: calc(100% + 16px);
+  height: 220px;
+  margin: 0 -8px -24px;
+  object-fit: cover;
+  object-position: top;
 }
 
 aside {

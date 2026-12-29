@@ -31,12 +31,12 @@ function hover(event: PointerEvent) {
   <figure>
     <div class="scale" aria-hidden="true">
       <span>{{ bytes(top) }}/s</span>
-      <span>{{ bytes(top / 2) }}/s</span>
       <span>0</span>
     </div>
     <div class="plot" @pointermove="hover" @pointerleave="hovered = null">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Download speed over time">
-        <path class="grid" d="M0 0H100M0 50H100M0 100H100" />
+        <path class="grid" d="M0 100H100" />
+        <polygon v-if="samples.length > 1" :points="`${x(0)},100 ${line} 100,100`" />
         <polyline v-if="samples.length > 1" :points="line" />
       </svg>
       <template v-if="point && hovered !== null">
@@ -92,6 +92,10 @@ svg {
   vector-effect: non-scaling-stroke;
 }
 
+polygon {
+  fill: color-mix(in srgb, var(--load) 22%, transparent);
+}
+
 polyline {
   fill: none;
   stroke: var(--load);
@@ -113,7 +117,7 @@ polyline {
   width: 10px;
   height: 10px;
   margin: -5px;
-  border: 2px solid var(--side);
+  border: 2px solid var(--bg);
   border-radius: 50%;
   background: var(--load);
 }

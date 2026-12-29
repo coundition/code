@@ -2,12 +2,18 @@
 
 ### Added
 
-- Store, wishlist, and account pages of each connected store inside Coundition, with a sidebar of their own.
+- Store, wishlist, and account pages of each connected store inside Coundition, as tabs in a bar in the store's colour.
 - "On disk" label in the Library, for games that are in your install folder but not installed in Coundition yet.
 
 ### Changed
 
+- Settings has five sections: General, Playing, Downloads, Shortcuts, and About. Library is part of General, and Storage is part of Downloads.
+- Game settings shows the game's cover next to its sections.
 - Collections in the game menu opens beside the menu when you point at it, and the menu stays open.
+
+### Fixed
+
+- Fixed issue with the Connectors page where the "Use my browser" form moved the store's name and covered the next row in small windows.
 
 ## 26.1229.3 - 2026-12-29
 

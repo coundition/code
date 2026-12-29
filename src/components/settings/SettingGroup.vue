@@ -19,7 +19,7 @@ h3 {
 
 .rows {
   display: grid;
-  gap: 4px;
+  margin: 0 -12px;
 }
 
 .tiles {
@@ -31,41 +31,16 @@ h3 {
 
 .rows > :slotted(*) {
   margin: 0;
-  padding: 10px 16px;
+  padding: 10px 12px;
   border-radius: var(--round);
-  background: var(--row);
 }
 
 .rows:not(.dense) > :slotted(*) {
-  min-height: 56px;
-}
-
-.dense {
-  gap: 0;
-  padding-block: 4px;
-  border-radius: var(--round);
-  background: var(--row);
+  min-height: 52px;
 }
 
 .dense > :slotted(*) {
   min-height: 32px;
   padding-block: 2px;
-  background: none;
-}
-
-.rows :deep(.choice) {
-  background: var(--bg);
-}
-
-.rows :deep(.normal) {
-  background: var(--over);
-}
-
-.rows :deep(.normal:hover) {
-  background: var(--track);
-}
-
-.rows :deep(.normal:active) {
-  background: var(--raised);
 }
 </style>

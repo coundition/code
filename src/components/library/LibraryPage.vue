@@ -4,6 +4,7 @@ import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
 import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
+import { usePlace } from '../../composables/usePlace'
 import { openListMenu } from '../../lib/listMenus'
 import { openGameMenu } from '../../lib/menus'
 import BaseButton from '../ui/BaseButton.vue'
@@ -17,6 +18,7 @@ const { games, refreshing, problem } = useLibrary()
 const { scope, scopes, search, filters, clearFilters, place, open, collection, hidesHere, shown, hidesMatches, layout, coverSize, refreshList, selected, select, activate } = useView()
 const { showing, toggle } = useSupport()
 const { online } = useNetwork()
+const { current } = usePlace()
 const wall = ref<HTMLElement>()
 
 async function move(event: KeyboardEvent) {
@@ -33,7 +35,7 @@ async function move(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div v-if="games.length && showing !== 'only' && place !== 'hidden'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
+  <div v-if="games.length && showing !== 'only' && place !== 'hidden' && !current" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
   <div class="page" @contextmenu.prevent="openListMenu">
     <div v-if="!shown.length" class="empty">
       <template v-if="hidesMatches">

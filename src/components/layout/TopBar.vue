@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RefreshCw, Search, X } from '@lucide/vue'
+import { useLibrary } from '../../composables/useLibrary'
 import { useNetwork } from '../../composables/useNetwork'
+import { usePlace } from '../../composables/usePlace'
 import { useSupport } from '../../composables/useSupport'
 import { useView } from '../../composables/useView'
 import { storeNames } from '../../lib/stores'
+import ChoiceGroup from '../ui/ChoiceGroup.vue'
 import IconButton from '../ui/IconButton.vue'
 import LoaderMark from '../ui/LoaderMark.vue'
 import ListTools from './ListTools.vue'
 import OfflineBadge from './OfflineBadge.vue'
 import WindowControls from './WindowControls.vue'
 
-const { place, collection, isList, search, listRefreshing, refreshList, selected, shown } = useView()
+const { games } = useLibrary()
+const { current } = usePlace()
+const { place, scope, scopes, collection, isList, search, listRefreshing, refreshList, selected, shown } = useView()
 const { showing } = useSupport()
 const { online } = useNetwork()
 const titles: Record<string, string> = { all: 'Library', downloads: 'Downloads', connectors: 'Connectors', hidden: 'Hidden', ...storeNames }
@@ -20,8 +25,9 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
 </script>
 
 <template>
-  <header data-tauri-drag-region>
-    <h1>{{ showing === 'only' ? 'Unsupported' : title }} <small v-if="isList && showing === 'only'">{{ shown.length }}</small></h1>
+  <header :class="{ store: current }" data-tauri-drag-region>
+    <div v-if="current && games.length && showing !== 'only'" class="scope"><ChoiceGroup v-model="scope" label="Which games to show" :choices="scopes" /></div>
+    <h1 v-else>{{ showing === 'only' ? 'Unsupported' : title }} <small v-if="isList && showing === 'only'">{{ shown.length }}</small></h1>
     <IconButton
       v-if="isList && online"
       :label="refreshLabel"
@@ -38,7 +44,7 @@ const refreshLabel = computed(() => (place.value in storeNames ? `Refresh ${titl
       <IconButton v-if="search" class="clear" small label="Clear search" :icon="X" :size="13" @click="search = ''" />
     </label>
     <ListTools v-if="isList" />
-    <WindowControls v-if="!selected || !isList" />
+    <WindowControls v-if="!current && (!selected || !isList)" />
   </header>
 </template>
 
@@ -51,6 +57,23 @@ header {
   height: 52px;
   padding: 0 12px 0 20px;
   container-type: inline-size;
+}
+
+.store {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 52px;
+  padding-block: 10px;
+}
+
+.scope {
+  display: flex;
+  margin-right: auto;
+}
+
+.store .find {
+  flex: 1 1 80px;
+  max-width: 220px;
 }
 
 h1 small {
@@ -115,6 +138,17 @@ input::placeholder {
 
   .find {
     flex: 1;
+  }
+}
+
+@container (max-width: 560px) {
+  .scope {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .store .find {
+    max-width: none;
   }
 }
 </style>

@@ -36,10 +36,8 @@ onMounted(measure)
 </script>
 
 <template>
-  <SettingGroup>
+  <SettingGroup title="Storage">
     <DiskMeter :key="settings!.install_folder" class="space" />
-  </SettingGroup>
-  <SettingGroup>
     <SettingRow v-for="{ title, size, note } in kinds" :key="title" :title="title" :note="note">
       <span v-if="usage" class="size">{{ bytes(usage[size]) }}</span><LoadingText v-else>Checking</LoadingText>
     </SettingRow>
@@ -53,11 +51,7 @@ onMounted(measure)
 
 <style scoped>
 div.space {
-  padding: 20px 16px 16px;
-}
-
-.space :deep(.meter) {
-  background: var(--over);
+  padding-bottom: 16px;
 }
 
 .size {

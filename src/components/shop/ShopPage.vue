@@ -10,7 +10,7 @@ import BaseButton from '../ui/BaseButton.vue'
 const { area } = useShop()
 const { online } = useNetwork()
 const { notice } = useNotice()
-const { inside } = usePlace()
+const { current } = usePlace()
 const { open } = useView()
 const room = ref<HTMLElement>()
 
@@ -30,7 +30,7 @@ onUnmounted(() => {
   <div ref="room" class="room">
     <template v-if="!online">
       <p>You're offline. The store opens again once you're back online.</p>
-      <BaseButton @click="open(inside!)">Show your games</BaseButton>
+      <BaseButton @click="open(current!)">Show your games</BaseButton>
     </template>
   </div>
   <div v-if="notice" class="notice" />

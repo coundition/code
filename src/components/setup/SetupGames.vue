@@ -38,7 +38,7 @@ const games = computed(() => inOrder(visible.value.filter(isFace), true))
 
 .place {
   border-radius: var(--round);
-  background: var(--over);
+  background: var(--raised);
 }
 
 .covers {

@@ -82,9 +82,7 @@ const stats = computed<[string, string][]>(() => {
 article {
   display: grid;
   gap: 24px;
-  padding: 16px;
-  border-radius: var(--large);
-  background: var(--side);
+  padding-bottom: 8px;
 }
 
 .top {

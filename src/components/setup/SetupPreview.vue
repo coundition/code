@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { ArrowDownToLine, Library } from '@lucide/vue'
 import { useAccounts } from '../../composables/useAccounts'
 import { useSettings } from '../../composables/useSettings'
 import { steps, useSetup } from '../../composables/useSetup'
@@ -32,7 +33,8 @@ watch(
   <div class="window" aria-hidden="true">
     <aside>
       <div class="entry brand"><LogoMark />Coundition</div>
-      <div v-for="width in [56, 80]" :key="width" class="entry"><i /><b :style="{ width: `${width}px` }" /></div>
+      <div class="entry"><Library :size="15" />Library</div>
+      <div class="entry"><ArrowDownToLine :size="15" />Downloads</div>
       <TransitionGroup name="part">
         <div v-for="store in connected" :key="store" class="entry store"><StoreIcon :store="store" :size="16" />{{ storeNames[store] }}</div>
       </TransitionGroup>
@@ -75,19 +77,6 @@ aside {
   align-items: center;
   gap: 8px;
   height: 20px;
-}
-
-.entry i {
-  width: 16px;
-  height: 16px;
-  border-radius: var(--small);
-  background: var(--track-hover);
-}
-
-.entry b {
-  height: 8px;
-  border-radius: var(--small);
-  background: var(--track-hover);
 }
 
 .store {
