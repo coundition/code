@@ -32,7 +32,6 @@ function go(next: Place) {
 <template>
   <header :style="{ background: `var(--${store})` }" data-tauri-drag-region>
     <StoreIcon :store="store" :size="24" />
-    <strong>{{ storeNames[store] }}</strong>
     <nav :aria-label="storeNames[store]">
       <PressArea v-for="tab in tabs" :key="tab.place" class="tab" :aria-current="place === tab.place ? 'page' : undefined" @click="go(tab.place)">
         {{ tab.label }}<small v-if="tab.count">{{ tab.count }}</small>
@@ -55,16 +54,10 @@ header {
   container-type: inline-size;
 }
 
-header > svg,
-strong {
+header > svg {
+  flex: none;
+  margin-right: 12px;
   pointer-events: none;
-}
-
-strong {
-  margin: 0 20px 0 10px;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 nav {
@@ -112,14 +105,6 @@ small {
 }
 
 @container (max-width: 680px) {
-  strong {
-    display: none;
-  }
-
-  nav {
-    margin-left: 8px;
-  }
-
   .tab {
     padding: 0 8px;
   }
