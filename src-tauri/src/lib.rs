@@ -23,6 +23,7 @@ mod protondb;
 mod runner;
 mod settings;
 mod shop;
+mod shop_entrance;
 mod shortcuts;
 mod sign_in;
 mod storage;
@@ -36,6 +37,7 @@ use downloads::Downloads;
 use launch::Wanted;
 use paths::Paths;
 use runner::Sessions;
+use shop_entrance::Entrance;
 use tauri::{Manager, RunEvent, WindowEvent};
 use updates::Updates;
 use videos::Videos;
@@ -51,6 +53,7 @@ pub fn run() {
         .manage(Sessions::default())
         .manage(Updates::default())
         .manage(Videos::default())
+        .manage(Entrance::default())
         .manage(Wanted::default())
         .manage(background::TrayDownloads::default())
         .setup(|app| {

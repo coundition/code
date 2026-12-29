@@ -1,13 +1,16 @@
 use crate::commands::open::xdg_open;
 use crate::paths::Paths;
+use crate::shop_entrance::{self, Entrance};
 use crate::stores::Store;
 use serde::{Deserialize, Serialize};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::PathBuf;
 use tauri::webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder};
+use tauri::window::Color;
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Rect, Url, Webview, WebviewUrl};
 
 const LAUNCHER_SCHEMES: [&str; 2] = ["com.epicgames.launcher", "goggalaxy"];
+const BACKGROUND: Color = Color(23, 22, 20, 255);
 const PAUSE: &str = "document.querySelectorAll('video, audio').forEach((media) => media.pause())";
 
 const LINK_HOST: &str = "coundition.invalid";
@@ -125,7 +128,7 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
         return Ok(());
     };
     if let Some(webview) = find(app, store) {
-        if go {
+        if go && !app.state::<Entrance>().redirect(store, &url) {
             webview.navigate(url)?;
         }
         webview.set_bounds(area.into())?;
@@ -135,7 +138,10 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
         return Ok(());
     };
     let handle = app.clone();
-    let page = WebviewBuilder::new(label(store), WebviewUrl::External(url))
+    let enters = app.state::<Entrance>().needed(store);
+    let first = if enters { "about:blank".parse().unwrap_or_else(|_| url.clone()) } else { url.clone() };
+    let page = WebviewBuilder::new(label(store), WebviewUrl::External(first))
+        .background_color(BACKGROUND)
         .data_directory(folder(&app.state::<Paths>(), store)?)
         .initialization_script(OPEN_LINKS)
         .on_navigation(move |url| {
@@ -161,7 +167,9 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
             false
         })
         .on_page_load(move |webview, page| {
-            let host = page.url().host_str().unwrap_or_default().to_string();
+            let Some(host) = page.url().host_str().map(str::to_string) else {
+                return;
+            };
             let news = match page.event() {
                 PageLoadEvent::Started => News::Loading { host },
                 PageLoadEvent::Finished => News::Loaded { host },
@@ -169,7 +177,13 @@ pub fn open(app: &AppHandle, store: Store, section: Section, area: Area, go: boo
             tell(webview.app_handle(), store, news);
         });
     let Rect { position, size } = area.into();
-    window.add_child(page, position, size).map(|_| ())
+    let host = url.host_str().unwrap_or_default().to_string();
+    window.add_child(page, position, size)?;
+    if enters {
+        tell(app, store, News::Loading { host });
+        shop_entrance::enter(app, label(store), url);
+    }
+    Ok(())
 }
 
 pub fn resize(app: &AppHandle, store: Store, area: Area) -> tauri::Result<()> {
@@ -204,6 +218,7 @@ pub fn current(app: &AppHandle, store: Store) -> Option<Url> {
 }
 
 pub fn forget(app: &AppHandle, store: Store) -> Result<(), String> {
+    app.state::<Entrance>().forget(store);
     if let Some(webview) = find(app, store) {
         let _ = webview.clear_all_browsing_data();
         webview.close().map_err(|e| e.to_string())?;

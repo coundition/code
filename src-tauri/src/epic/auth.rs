@@ -41,6 +41,11 @@ pub async fn sign_in(paths: &Paths, code: &str) -> Result<String, String> {
     account(paths).ok_or_else(|| "Epic didn't accept the sign-in. Codes work once, so try again with a new one.".into())
 }
 
+pub async fn web_code(paths: &Paths) -> Result<String, String> {
+    let answer: serde_json::Value = cli::json(paths, &["get-token", "--json"]).await?;
+    answer["code"].as_str().map(str::to_string).ok_or_else(|| "Epic didn't send a sign-in code.".into())
+}
+
 pub async fn sign_out(paths: &Paths) -> Result<(), String> {
     cli::run(paths, &["auth", "--delete"]).await?;
     library::forget(paths, Store::Epic);
