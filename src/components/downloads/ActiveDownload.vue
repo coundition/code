@@ -57,7 +57,7 @@ const stats = computed<[string, string][]>(() => {
           <GameButton :game="game" />
           <CancelDownload :game="game" />
         </header>
-        <SpeedChart v-if="progress" :samples="samples" />
+        <SpeedChart v-if="progress" class="chart" :samples="samples" />
         <div class="numbers">
           <strong>{{ Math.floor(percentOf(game.id)) }}%</strong>
           <span v-if="job?.size && !checking">{{ bytes(job.done) }} of {{ bytes(job.size) }}</span>
@@ -120,6 +120,10 @@ p,
 .numbers span,
 dt {
   color: var(--dim);
+}
+
+.chart {
+  margin-top: 12px;
 }
 
 .numbers {

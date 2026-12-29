@@ -7,9 +7,7 @@
 
 ### Changed
 
-- The first start fits on one screen, with the stores, the install folder, and Covers or List together.
-- Settings has four sections: General, Downloads, Shortcuts, and About. Library and Playing are part of General, and Storage is part of Downloads.
-- The game panel shows play time, size, and the ProtonDB rating. Version, genres, and developer are in the window behind the game's name.
+- Settings has five sections: General, Playing, Downloads, Shortcuts, and About. Library is part of General, and Storage is part of Downloads.
 - The Connectors page shows each store in its own colour, and the store's name opens its games.
 - The storage bar on the Downloads page and in Settings > Downloads shows each installed game with its cover.
 - The Install window shows the game's cover.
