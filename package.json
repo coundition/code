@@ -2,7 +2,7 @@
   "name": "coundition",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "version": "26.1229.4",
+  "version": "26.1231.1",
   "type": "module",
   "scripts": {
     "tools": "node scripts/tools.mjs && node scripts/licences.mjs",
