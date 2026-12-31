@@ -1,5 +1,5 @@
-use super::{cli, library};
-use crate::downloads::{Downloads, Job, Status};
+use super::{cli, dlc, library};
+use crate::downloads::{Downloads, Job, Status, Work};
 use crate::leftovers;
 use crate::lines;
 use crate::paths::{write_file, Paths};
@@ -42,24 +42,55 @@ fn started_before(paths: &Paths, id: &str, folder: &Path) -> bool {
 pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &impl Fn(Status)) -> Result<(), String> {
     std::fs::create_dir_all(&job.folder)
         .map_err(|e| format!("Couldn't create {}: {e}", job.folder.display()))?;
-    let folder = job.folder.to_string_lossy();
-    let options = settings::load(paths);
-    let server = fastest_server(paths, downloads, &job.id).await;
-    if downloads.ended() {
-        return Ok(());
+    let mut record = String::new();
+    let result = work(paths, downloads, job, &mut record, tell).await;
+    let _ = write_file(&paths.log("epic", &format!("{}-download", job.id)), record.as_bytes());
+    result
+}
+
+async fn work(paths: &Paths, downloads: &Downloads, job: &Job, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
+    let mut extra = Vec::new();
+    let rest = match &job.work {
+        Work::Install => {
+            let server = fastest_server(paths, downloads, &job.id).await;
+            if downloads.ended() {
+                return Ok(());
+            }
+            if let Some(name) = library::folder_name(paths, &job.id).filter(|_| !library::is_installed(paths, &job.id)) {
+                let folder = job.folder.join(name);
+                leftovers::remember(paths, &job.id, &folder, started_before(paths, &job.id, &folder))?;
+            }
+            extra.extend(server.into_iter().flat_map(|server| ["--preferred-cdn".to_string(), server]));
+            fetch(paths, downloads, job, &job.id, &extra, record, tell).await?;
+            dlc::outdated(paths, &job.id)
+        }
+        Work::Repair => {
+            extra.push("--repair".into());
+            [vec![job.id.clone()], dlc::installed_for(paths, &job.id)].concat()
+        }
+        Work::Dlc { add, remove } => {
+            for id in remove.iter().filter(|id| library::is_installed(paths, id)) {
+                uninstall(paths, id).await?;
+            }
+            add.clone()
+        }
+    };
+    for id in rest {
+        if downloads.ended() {
+            return Ok(());
+        }
+        fetch(paths, downloads, job, &id, &extra, record, tell).await?;
     }
-    if let Some(name) = library::folder_name(paths, &job.id).filter(|_| !library::is_installed(paths, &job.id)) {
-        let folder = job.folder.join(name);
-        leftovers::remember(paths, &job.id, &folder, started_before(paths, &job.id, &folder))?;
-    }
-    let parts = options.parts_at_once.to_string();
+    Ok(())
+}
+
+async fn fetch(paths: &Paths, downloads: &Downloads, job: &Job, id: &str, extra: &[String], record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
+    let (folder, parts) = (job.folder.to_string_lossy(), settings::load(paths).parts_at_once.to_string());
     let mut args = vec![
-        "-y", "install", &job.id, "--base-path", &folder, "--platform", "Windows", "--skip-sdl", "--skip-dlcs",
+        "-y", "install", id, "--base-path", &folder, "--platform", "Windows", "--skip-sdl", "--skip-dlcs",
         "--max-workers", &parts,
     ];
-    if let Some(server) = &server {
-        args.extend(["--preferred-cdn", server]);
-    }
+    args.extend(extra.iter().map(String::as_str));
     let mut child = cli::python(paths, &paths.epic_install(), &args)
         .stdout(Stdio::null())
         .process_group(0)
@@ -70,7 +101,6 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     }
 
     let mut log = String::new();
-    let mut record = String::new();
     let mut problem = None;
     let mut progress = Progress::default();
     if let Some(stderr) = child.stderr.take() {
@@ -86,7 +116,7 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
                 tell(Status::Downloading(progress.clone()));
                 continue;
             }
-            if line.starts_with("[Servers]") || is_retry(&line) {
+            if line.starts_with("[Servers]") || is_retry(&line) || is_broken_file(&line) {
                 continue;
             }
             if let Some(text) = cli::problem_in(&line) {
@@ -99,14 +129,17 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
             log.push('\n');
         }
     }
-    let _ = write_file(&paths.log("epic", &format!("{}-download", job.id)), record.as_bytes());
     let status = child.wait().await.map_err(|e| e.to_string())?;
-    if status.success() && problem.is_none() && library::is_installed(paths, &job.id) {
+    if status.success() && problem.is_none() && library::is_installed(paths, id) {
         return Ok(());
     }
     Err(cli::explain(&log)
         .or(problem)
         .unwrap_or_else(|| "The download stopped before it finished. Resume it to continue.".into()))
+}
+
+fn is_broken_file(line: &str) -> bool {
+    ["File does not match hash: ", "File is missing: ", "Other failure (see log), ", "Verification failed, "].iter().any(|text| line.contains(text))
 }
 
 fn is_retry(line: &str) -> bool {

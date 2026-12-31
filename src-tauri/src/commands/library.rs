@@ -49,7 +49,7 @@ pub async fn install_size(paths: State<'_, Paths>, id: String) -> Answer<Install
     check_id(&id)?;
     match Store::of(&paths, &id) {
         Store::Epic => epic::library::install_size(&paths, &id).await,
-        Store::Gog => gog::install::install_size(&paths, &id).await,
+        Store::Gog => gog::info::install_size(&paths, &id).await,
     }
 }
 

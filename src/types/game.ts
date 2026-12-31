@@ -44,6 +44,8 @@ export interface Settings {
   minimize_while_playing: boolean
   keep_running: boolean
   start_page: 'all' | 'installed'
+  cloud_saves: boolean
+  back_up_saves: boolean
 }
 
 export interface Choices {
@@ -53,6 +55,7 @@ export interface Choices {
   proton: string | null
   overlay: boolean | null
   game_mode: boolean | null
+  cloud_saves: boolean | null
   opengl: boolean
   auto_update: boolean
   launch_options: string
@@ -126,9 +129,26 @@ export type Download =
 
 export type DownloadUpdate = { id: string } & (Download | { state: 'done' | 'cancelled' } | { state: 'failed'; error: string })
 
-export type Session = 'starting' | 'preparing' | 'running'
+export type Session = 'starting' | 'syncing' | 'preparing' | 'running'
 
 export type SessionUpdate = { id: string } & ({ state: Session } | { state: 'stopped'; error: string | null })
+
+export type Work = { kind: 'install' | 'repair' } | { kind: 'dlc'; add: string[]; remove: string[] }
+
+export interface Dlc {
+  id: string
+  title: string
+  size: number | null
+  downloadable: boolean
+  installed: boolean
+}
+
+export interface Backup {
+  name: string
+  size: number
+}
+
+export type SavesUpdate = { id: string } & ({ kind: 'conflict'; times: { local_time: number; cloud_time: number }; play: boolean } | { kind: 'problem'; text: string })
 
 export interface TrayGame {
   id: string

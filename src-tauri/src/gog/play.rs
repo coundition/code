@@ -1,5 +1,5 @@
 use super::install::info_file;
-use super::{library, setup};
+use super::{dlc, library, setup};
 use crate::paths::Paths;
 use crate::runner::{Launch, Setup};
 use crate::stores::Store;
@@ -33,7 +33,7 @@ pub fn prepare(paths: &Paths, id: &str) -> Result<Launch, String> {
         .filter_map(|task| Some((task.path.clone()?, task)))
         .max_by_key(|(_, task)| task.is_primary)
         .ok_or("GOG doesn't say which program starts this game.")?;
-    let state = format!("{} {}", record.build, record.folder);
+    let state = [vec![record.build.clone(), record.folder.clone()], dlc::installed(paths, id).unwrap_or_default()].concat().join(" ");
     let done = paths.prefix("gog", id).join(".coundition-setup");
     let ready = std::fs::read_to_string(&done).is_ok_and(|found| found == state);
     Ok(Launch {

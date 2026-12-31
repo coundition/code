@@ -16,7 +16,7 @@ class Meter:
 
     def add(self, size):
         self.done += size
-        percent = self.done * 100 // max(self.total, 1)
+        percent = min(self.done * 100 // max(self.total, 1), 100)
         if percent != self.told:
             self.told = percent
             logging.getLogger('Check').info(f'Checked: {percent}%')

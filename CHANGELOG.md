@@ -2,6 +2,11 @@
 
 ### Added
 
+- Cloud saves for Epic and GOG games, which sync before a game starts and after it closes.
+- "Which saves do you want to keep?" window, for saves that changed both on this computer and in the cloud.
+- Save backups in Game settings > Saves, made when you close a game, with Back up now and Restore.
+- "Repair files" in the game menu and in Game settings > Files, which checks an installed game and downloads broken or missing files again.
+- DLC window in the game menu and the right panel, which installs and removes the DLC you own.
 - Store, wishlist, and account pages of each connected store inside Coundition, already signed in, as tabs in a bar in the store's colour.
 - "On disk" label in the Library, for games that are in your install folder but not installed in Coundition yet.
 

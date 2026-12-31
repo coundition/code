@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useAbout } from '../../composables/useAbout'
+import { useDlc } from '../../composables/useDlc'
 import { useDownloads } from '../../composables/useDownloads'
 import { useFaces } from '../../composables/useFaces'
 import { useInstallSizes } from '../../composables/useInstallSizes'
@@ -18,6 +19,7 @@ import TextButton from '../ui/TextButton.vue'
 const CHECK_DELAY = 400
 const CHECKING = 'Checking'
 const PROTONDB = 'ProtonDB'
+const DLC = 'DLC'
 const VERDICTS: Record<Reports['tier'], string> = {
   platinum: 'Runs perfectly',
   gold: 'Runs well',
@@ -33,13 +35,15 @@ const { downloads } = useDownloads()
 const { sizes, check } = useInstallSizes()
 const { canInstall } = useSupport()
 const { playedOf } = useFaces()
-const { merged } = useView()
+const { merged, dialog } = useView()
+const { dlcOf, check: checkDlc } = useDlc()
 const { online } = useNetwork()
 const unknown = ref(false)
 const size = computed(() => sizes.value[props.game.id])
 const installable = computed(() => !props.game.installed && canInstall(props.game))
 const idle = computed(() => installable.value && !downloads.value[props.game.id])
 
+const dlc = computed(() => dlcOf(props.game))
 const found = computed(() => reports.value[props.game.id])
 
 const verdict = computed(() => {
@@ -60,6 +64,7 @@ const facts = computed(() => {
   }
   if (played) list.push(['Last played', day(played.last)], ['Play time', playTime(played.seconds)])
   if (installed) list.push(['Size', bytes(installed.size)], ['Version', installed.version])
+  if (installed && dlc.value.length) list.push([DLC, `${dlc.value.filter((item) => item.installed || !item.downloadable).length} of ${dlc.value.length} installed`])
   list.push(['Genres', info?.genres.join(', ')])
   if (props.full) list.push(['Modes', info?.modes.join(', ')])
   list.push(['Released', info?.released && date(info.released)], ['Developer', developer ?? info?.developers.join(', ')])
@@ -81,6 +86,16 @@ watch(
   },
   { immediate: true },
 )
+
+watch(
+  [() => props.game.id, () => props.game.store === 'gog' && !!props.game.installed && online.value],
+  ([id, wanted], _, onCleanup) => {
+    if (!wanted) return
+    const timer = setTimeout(() => checkDlc(id), CHECK_DELAY)
+    onCleanup(() => clearTimeout(timer))
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -88,6 +103,7 @@ watch(
     <template v-for="[label, value] in facts" :key="label">
       <dt>{{ label }}</dt>
       <dd v-if="label === PROTONDB && found"><TextButton class="reports" @click="backend.openReports(found.steam_id)">{{ value }}</TextButton></dd>
+      <dd v-else-if="label === DLC && !full"><TextButton aria-haspopup="dialog" @click="dialog = 'dlc'">{{ value }}</TextButton></dd>
       <dd v-else v-tip.cut="value"><LoadingText v-if="value === CHECKING">{{ value }}</LoadingText><template v-else>{{ value }}</template></dd>
     </template>
   </dl>

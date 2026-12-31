@@ -7,7 +7,7 @@ import { useFaces } from './useFaces'
 import { useLibrary } from './useLibrary'
 import { useNotice } from './useNotice'
 import { usePersonal } from './usePersonal'
-import { useSessions } from './useSessions'
+import { isBusy, useSessions } from './useSessions'
 import { useSettings } from './useSettings'
 import { statusOf } from './useStatus'
 import { useSetup } from './useSetup'
@@ -39,8 +39,8 @@ const games = computed<TrayGame[] | null>(() => {
       const session = sessions.value[id]
       return {
         id,
-        label: session && session !== 'starting' ? `Stop ${title}` : title,
-        enabled: session !== 'starting' && !downloads.value[id] && !removing.value.includes(id),
+        label: session && !isBusy(session) ? `Stop ${title}` : title,
+        enabled: !isBusy(session) && !downloads.value[id] && !removing.value.includes(id),
       }
     })
 })
@@ -61,11 +61,9 @@ function choose(item: string) {
   }
   const game = find(id)
   if (!game) return
-  if (sessions.value[id]) stop(id)
-  else {
-    if (mustAsk(game)) backend.showWindow().catch(fail)
-    activate(game, true)
-  }
+  if (sessions.value[id]) return isBusy(sessions.value[id]) ? undefined : stop(id)
+  if (mustAsk(game)) backend.showWindow().catch(fail)
+  activate(game, true)
 }
 
 function start() {

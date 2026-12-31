@@ -1,3 +1,4 @@
+use super::saves::{after_playing, before_playing};
 use super::{tell, updates, Answer, Update};
 use crate::background;
 use crate::epic;
@@ -43,6 +44,11 @@ fn start(app: AppHandle, id: String, game: bool) -> Answer<()> {
             tell(&app, "game://session", &id, session)
         };
         report(Session::Starting);
+        if game && !before_playing(&app, &id, &report).await {
+            sessions.end(&id);
+            background::show(&app);
+            return report(Session::Stopped { error: None });
+        }
         let launch = match Store::of(&paths, &id) {
             Store::Epic if !game => epic::play::rockstar_launcher(&paths, &id),
             Store::Epic => epic::play::prepare(&paths, &id).await,
@@ -53,6 +59,9 @@ fn start(app: AppHandle, id: String, game: bool) -> Answer<()> {
             Err(error) => Err(error),
         }
         .and_then(|time| if !game || time.is_zero() { Ok(()) } else { history::add(&paths, &id, time) });
+        if game {
+            after_playing(&app, &id, &report).await;
+        }
         sessions.end(&id);
         if result.is_err() {
             background::show(&app);

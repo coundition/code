@@ -19,6 +19,7 @@ pub struct Choices {
     pub proton: Option<String>,
     pub overlay: Option<bool>,
     pub game_mode: Option<bool>,
+    pub cloud_saves: Option<bool>,
     pub opengl: bool,
     pub auto_update: bool,
     pub launch_options: String,
@@ -52,6 +53,7 @@ pub fn for_game(paths: &Paths, id: &str) -> (Settings, Choices) {
     }
     settings.overlay = choices.overlay.unwrap_or(settings.overlay);
     settings.game_mode = choices.game_mode.unwrap_or(settings.game_mode);
+    settings.cloud_saves = choices.cloud_saves.unwrap_or(settings.cloud_saves);
     (settings, choices)
 }
 

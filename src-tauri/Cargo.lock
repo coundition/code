@@ -545,6 +545,7 @@ version = "26.1229.4"
 dependencies = [
  "base64 0.22.1",
  "dirs 6.0.0",
+ "glib",
  "ico",
  "minisign-verify",
  "nix",

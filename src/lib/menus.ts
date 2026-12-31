@@ -1,11 +1,12 @@
-import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, CircleArrowUp, Download, FileText, FolderCog, FolderOpen, LayoutGrid, Pause, Play, SlidersHorizontal, Square, Trash2, X } from '@lucide/vue'
+import { ArrowDownToLine, BookmarkMinus, BookmarkPlus, CircleArrowUp, Download, FileText, FolderCog, FolderOpen, LayoutGrid, Pause, Play, Puzzle, SlidersHorizontal, Square, Trash2, Wrench, X } from '@lucide/vue'
+import { useDlc } from '../composables/useDlc'
 import { useDownloads } from '../composables/useDownloads'
 import { useGameActions } from '../composables/useGameActions'
 import { hasUpdate } from '../composables/useLibrary'
 import { under, useMenu, type MenuEntry } from '../composables/useMenu'
 import { useNetwork } from '../composables/useNetwork'
-import { useSessions } from '../composables/useSessions'
-import { launcherOf, waitingFor } from '../composables/useStatus'
+import { isBusy, useSessions } from '../composables/useSessions'
+import { launcherOf, statusOf, waitingFor } from '../composables/useStatus'
 import { useStopDownload } from '../composables/useStopDownload'
 import { useView } from '../composables/useView'
 import type { Game } from '../types/game'
@@ -18,11 +19,12 @@ const isRockstar = (game: Game) => game.store === 'epic' && !!game.developer?.to
 const { online } = useNetwork()
 const { sessions, stop } = useSessions()
 const { downloads, leaving, pause, resume } = useDownloads()
+const { dlcOf } = useDlc()
 const { askStop } = useStopDownload()
 
 function mainEntries(game: Game): MenuEntry[] {
   const session = sessions.value[game.id]
-  if (session === 'starting') return [{ label: 'Starting', icon: Play, run: () => {}, disabled: true }]
+  if (isBusy(session)) return [{ label: statusOf(game), icon: Play, run: () => {}, disabled: true }]
   if (session) return [{ label: 'Stop', icon: Square, run: () => stop(game.id) }]
   const download = downloads.value[game.id]
   if (download) {
@@ -65,12 +67,14 @@ function gameEntries(game: Game): MenuEntry[] {
   return [
     ...first,
     'line',
+    ...(dlcOf(game).length ? [{ label: 'DLC', icon: Puzzle, run: () => (view.dialog.value = 'dlc') }] : []),
     { label: 'Open game folder', icon: FolderOpen, run: () => actions.openFolder(game) },
     { label: shortcut ? 'Remove shortcut' : 'Add shortcut', icon: shortcut ? BookmarkMinus : BookmarkPlus, run: () => actions.setShortcut(game, !shortcut), disabled: removing },
     'line',
     ...(isRockstar(game) ? [{ label: 'Rockstar Games Launcher', icon: RockstarIcon, run: () => (view.dialog.value = 'rockstar'), disabled: busy }] : []),
     { label: 'Open Proton folder', icon: FolderCog, run: () => actions.openPrefix(game) },
     { label: 'Open log', icon: FileText, run: () => actions.openLog(game) },
+    { label: 'Repair files', icon: Wrench, run: () => actions.repair(game), disabled: busy || !online.value },
     'line',
     { label: 'Uninstall', icon: Trash2, run: () => (view.dialog.value = 'uninstall'), disabled: busy, danger: true },
     ...last,

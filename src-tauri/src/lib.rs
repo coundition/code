@@ -3,6 +3,7 @@ mod addresses;
 mod background;
 mod commands;
 mod compat;
+mod dlc;
 mod downloads;
 mod epic;
 mod fixes;
@@ -21,6 +22,7 @@ mod personal;
 mod progress;
 mod protondb;
 mod runner;
+mod saves;
 mod settings;
 mod shop;
 mod shop_entrance;
@@ -115,11 +117,18 @@ pub fn run() {
             commands::install::install_cancel,
             commands::install::install_leftovers,
             commands::install::install_already_there,
+            commands::install::dlc_known,
+            commands::install::dlc_refresh,
             commands::install::games_on_disk,
             commands::install::uninstall,
             commands::play::game_play,
             commands::play::rockstar_launcher,
             commands::play::game_stop,
+            commands::saves::saves_backups,
+            commands::saves::saves_back_up,
+            commands::saves::saves_restore,
+            commands::saves::saves_settle,
+            commands::saves::saves_open,
             commands::app::show_window,
             commands::app::quit,
             commands::app::set_tray_games,

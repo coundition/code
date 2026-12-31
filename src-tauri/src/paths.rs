@@ -23,6 +23,14 @@ impl Paths {
         self.tools.join("epic_install.py")
     }
 
+    pub fn epic_saves(&self) -> PathBuf {
+        self.tools.join("epic_saves.py")
+    }
+
+    pub fn gog_saves(&self) -> PathBuf {
+        self.tools.join("gog_saves.py")
+    }
+
     pub fn epic_servers(&self) -> PathBuf {
         self.tools.join("epic_servers.py")
     }
@@ -57,6 +65,14 @@ impl Paths {
 
     pub fn prefix(&self, store: &str, id: &str) -> PathBuf {
         self.data.join("prefixes").join(store).join(id)
+    }
+
+    pub fn profile(&self, store: &str, id: &str) -> PathBuf {
+        self.prefix(store, id).join("drive_c/users/steamuser")
+    }
+
+    pub fn synced(&self, store: &str, id: &str) -> PathBuf {
+        self.data.join("saves").join(format!("{store}-{id}.json"))
     }
 
     pub fn logs(&self) -> PathBuf {

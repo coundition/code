@@ -36,3 +36,8 @@ export function date(iso: string): string {
   if (iso.endsWith('-12-31')) return iso.slice(0, 4)
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
+
+export function moment(then: Date): string {
+  const time = then.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return `${day(then.getTime() / 1000)}, ${time}`
+}

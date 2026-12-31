@@ -1,6 +1,9 @@
 pub mod auth;
 pub mod cli;
+pub mod dlc;
+pub mod info;
 pub mod install;
 pub mod library;
 pub mod play;
+pub mod repair;
 pub mod setup;

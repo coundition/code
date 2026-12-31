@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { backend, onDownload } from '../lib/backend'
-import type { Download, DownloadUpdate } from '../types/game'
+import type { Download, DownloadUpdate, Work } from '../types/game'
 import { useLibrary } from './useLibrary'
 import { useNetwork } from './useNetwork'
 import { useNotice } from './useNotice'
@@ -10,6 +10,7 @@ interface Job {
   shortcut?: boolean
   size: number
   done: number
+  work?: Work
 }
 
 export interface Sample {
@@ -37,6 +38,8 @@ const library = useLibrary()
 const { online, check, checkSometimes } = useNetwork()
 
 watch(jobs, (value) => localStorage.setItem('downloads', JSON.stringify(value)), { deep: true })
+
+const kindOf = (id: string) => jobs.value[id]?.work?.kind ?? 'install'
 
 const activeId = computed(() =>
   Object.keys(downloads.value).find((id) => ['preparing', 'checking', 'downloading'].includes(downloads.value[id].state)),
@@ -102,12 +105,13 @@ async function onUpdate(update: DownloadUpdate) {
   const how = leaving.value[id]
   delete leaving.value[id]
   const title = library.find(id)?.title ?? 'The game'
+  const kind = kindOf(id)
   if (state === 'done') {
     if (jobs.value[id]?.shortcut) await backend.setShortcut(id, true).catch(fail)
     await library.reload()
     forget(id)
     finished.value = [id, ...finished.value.filter((other) => other !== id)]
-    say(`${title} is ready to play`)
+    say(kind === 'repair' ? `The files of ${title} are complete` : `${title} is ready to play`)
     return
   }
   if (state === 'failed' || how === 'Pausing') {
@@ -117,7 +121,8 @@ async function onUpdate(update: DownloadUpdate) {
     return
   }
   forget(id)
-  say(how === 'Deleting' ? `Deleted the files of ${title}` : `Stopped downloading ${title}. Install it again to pick up where you left off.`)
+  if (kind !== 'install') say(kind === 'repair' ? `Stopped repairing ${title}` : `Stopped changing the DLC of ${title}`)
+  else say(how === 'Deleting' ? `Deleted the files of ${title}` : `Stopped downloading ${title}. Install it again to pick up where you left off.`)
 }
 
 async function start() {
@@ -128,18 +133,18 @@ async function start() {
   return stop
 }
 
-async function install(id: string, folder: string, shortcut = false) {
+async function install(id: string, folder: string, shortcut = false, work: Work = { kind: 'install' }) {
   const before = jobs.value[id]
-  jobs.value[id] = { folder, shortcut, size: before?.size ?? 0, done: before?.done ?? 0 }
+  jobs.value[id] = { folder, shortcut, size: before?.size ?? 0, done: before?.done ?? 0, work }
   try {
-    await backend.install(id, folder)
+    await backend.install(id, folder, work)
   } catch (error) {
     if (!downloads.value[id]) delete jobs.value[id]
     fail(error)
   }
 }
 
-const resume = (id: string) => install(id, jobs.value[id].folder, jobs.value[id].shortcut)
+const resume = (id: string) => install(id, jobs.value[id].folder, jobs.value[id].shortcut, jobs.value[id].work)
 
 function leave(id: string, how: Leaving) {
   leaving.value[id] = how
@@ -165,6 +170,7 @@ export const useDownloads = () => ({
   samples,
   activeId,
   percentOf,
+  kindOf,
   jobs,
   start,
   install,

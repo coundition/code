@@ -48,6 +48,7 @@ pub struct Step {
 #[serde(tag = "state", rename_all = "lowercase")]
 pub enum Session {
     Starting,
+    Syncing,
     Preparing,
     Running,
     Stopped { error: Option<String> },
@@ -82,6 +83,9 @@ impl Sessions {
 
     pub fn set(&self, id: &str, state: Session) {
         if let Some(session) = self.0.lock().unwrap().get_mut(id) {
+            if state == Session::Syncing {
+                session.id = None;
+            }
             session.state = state;
         }
     }

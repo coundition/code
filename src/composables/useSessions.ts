@@ -9,6 +9,8 @@ import { useSettings } from './useSettings'
 const sessions = ref<Record<string, Session>>({})
 let minimized = false
 
+export const isBusy = (session?: Session) => session === 'starting' || session === 'syncing'
+
 const { fail } = useNotice()
 const { settings } = useSettings()
 const library = useLibrary()

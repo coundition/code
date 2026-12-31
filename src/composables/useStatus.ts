@@ -3,15 +3,22 @@ import { useDownloads } from './useDownloads'
 import { hasUpdate, isOnDisk } from './useLibrary'
 import { useSessions } from './useSessions'
 
-const { downloads, leaving, waiting, percentOf } = useDownloads()
+const { downloads, leaving, waiting, percentOf, kindOf } = useDownloads()
 const { sessions } = useSessions()
+
+function doing(game: Game) {
+  const kind = kindOf(game.id)
+  if (kind === 'repair') return 'Repairing'
+  if (kind === 'dlc') return 'Downloading DLC'
+  return game.installed ? 'Updating' : 'Downloading'
+}
 
 export function statusOf(game: Game): string {
   const session = sessions.value[game.id]
   const download = downloads.value[game.id]
-  if (session) return session === 'running' ? 'Running' : 'Starting'
+  if (session) return session === 'running' ? 'Running' : session === 'syncing' ? 'Checking saves' : 'Starting'
   if (leaving.value[game.id]) return leaving.value[game.id]
-  if (download?.state === 'downloading') return `${game.installed ? 'Updating' : 'Downloading'} ${Math.floor(percentOf(game.id))}%`
+  if (download?.state === 'downloading') return `${doing(game)} ${Math.floor(percentOf(game.id))}%`
   if (download?.state === 'checking') return `Checking files ${Math.floor(download.percent)}%`
   if (waiting.value.includes(game.id)) return 'Waiting for internet'
   if (download?.state === 'paused') return 'Paused'

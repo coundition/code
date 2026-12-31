@@ -1,28 +1,18 @@
-use super::library::{self, newest, text, Record};
-use super::{auth, cli, setup};
-use crate::downloads::{Downloads, Job, Status};
+use super::library::{self, Record};
+use super::{cli, dlc, info, repair, setup};
+use crate::downloads::{Downloads, Job, Status, Work};
 use crate::leftovers;
-use crate::library::InstallSize;
 use crate::lines;
 use crate::paths::{write_file, Paths};
 use crate::progress::{self, Progress};
 use crate::settings;
 use nix::unistd::Pid;
-use serde_json::Value;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use tokio::io::BufReader;
 
-#[derive(Debug, PartialEq)]
-struct Info {
-    folder: String,
-    version: String,
-    build: String,
-    size: InstallSize,
-}
-
 const NO_SPACE: i32 = 2;
-const RESUME_FILE: &str = ".gogdl-resume";
+pub const RESUME_FILE: &str = ".gogdl-resume";
 
 pub fn info_file(id: &str) -> String {
     format!("goggame-{id}.info")
@@ -32,40 +22,22 @@ pub fn manifest(paths: &Paths, id: &str) -> PathBuf {
     paths.gog().join("heroic_gogdl/manifests").join(id)
 }
 
-pub async fn install_size(paths: &Paths, id: &str) -> Result<InstallSize, String> {
-    Ok(info(paths, id).await?.size)
-}
-
-async fn info(paths: &Paths, id: &str) -> Result<Info, String> {
-    auth::credentials(paths).await?;
-    let answer: Value = cli::json(paths, &["info", id, "--platform", "windows"]).await?;
-    read_info(&answer).ok_or_else(|| "GOG didn't say how to download this game.".into())
-}
-
-fn read_info(answer: &Value) -> Option<Info> {
-    let dlcs = answer["dlcs"].as_array().into_iter().flatten().map(|dlc| &dlc["size"]);
-    let parts: Vec<&Value> = dlcs.chain([&answer["size"]]).flat_map(|size| [&size["*"], &size["en-US"]]).collect();
-    let sum = |key: &str| parts.iter().filter_map(|part| part[key].as_u64()).sum();
-    let folder = text(&answer["folder_name"])?;
-    let inside = Path::new(&folder).components().all(|part| matches!(part, Component::Normal(_)));
-    let build = newest(&answer["builds"])?;
-    let id = text(&build["build_id"])?;
-    inside.then_some(Info {
-        folder,
-        version: text(&build["version_name"]).unwrap_or_else(|| id.clone()),
-        build: id,
-        size: InstallSize { download: sum("download_size"), disk: sum("disk_size") },
-    })
-}
-
 pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &impl Fn(Status)) -> Result<(), String> {
     let id = job.id.as_str();
     std::fs::create_dir_all(&job.folder).map_err(|e| format!("Couldn't create {}: {e}", job.folder.display()))?;
-    let info = info(paths, id).await?;
+    let old = library::installed(paths).remove(id).filter(|record| Path::new(&record.folder).is_dir());
+    if job.work == Work::Repair {
+        return repair::run(paths, downloads, id, &old.ok_or("This game isn't installed.")?, tell).await;
+    }
+    let dlc = dlc::wanted(&job.work, old.as_ref().and_then(|_| dlc::installed(paths, id)));
+    let mut info = info::load(paths, id, dlc.as_deref()).await?;
     if downloads.ended() {
         return Ok(());
     }
-    let before = library::installed(paths).remove(id).map(|record| PathBuf::from(record.folder)).filter(|folder| folder.is_dir());
+    if let (Work::Dlc { .. }, Some(old)) = (&job.work, &old) {
+        (info.build, info.version) = (old.build.clone(), old.version.clone());
+    }
+    let before = old.map(|record| PathBuf::from(record.folder));
     let (verb, target, folder) = match before {
         Some(folder) => ("update", folder.clone(), folder),
         None => ("download", job.folder.clone(), job.folder.join(&info.folder)),
@@ -79,7 +51,13 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
     let parts = settings::load(paths).parts_at_once.to_string();
     let mut record = String::new();
     let target = target.to_string_lossy();
-    let game = [verb, id, "--platform", "windows", "--build", &info.build, "--path", &target, "--with-dlcs", "--max-workers", &parts];
+    let (every, list) = (dlc.is_none(), dlc.unwrap_or_default().join(","));
+    let mut game = vec![verb, id, "--platform", "windows", "--build", &info.build, "--path", &target, "--max-workers", &parts];
+    game.extend(match (every, list.is_empty()) {
+        (true, _) => vec!["--with-dlcs"],
+        (_, true) => vec!["--skip-dlcs"],
+        _ => vec!["--with-dlcs", "--dlcs", &list],
+    });
     let mut result = run(paths, downloads, &game, &folder, &mut record, tell).await;
     if result.is_ok() && !downloads.ended() {
         let libraries = setup::libraries(paths, id);
@@ -98,7 +76,9 @@ pub async fn download(paths: &Paths, downloads: &Downloads, job: &Job, tell: &im
         return Err("The download finished, but the file that says how to start the game is missing.".into());
     }
     let mut records = library::installed(paths);
-    library::set_latest(paths, id, &info.build)?;
+    if matches!(job.work, Work::Install) {
+        library::set_latest(paths, id, &info.build)?;
+    }
     let entry = Record { folder: folder.to_string_lossy().into(), size: info.size.disk, version: info.version, build: info.build };
     records.insert(id.into(), entry);
     library::save_installed(paths, &records)
@@ -108,8 +88,8 @@ fn files_done(folder: &Path) -> u64 {
     std::fs::read(folder.join(RESUME_FILE)).map_or(0, |list| list.iter().filter(|byte| **byte == b'\n').count() as u64)
 }
 
-async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
-    let program = if args[0] == "download" { paths.gog_install() } else { paths.gogdl() };
+pub async fn run(paths: &Paths, downloads: &Downloads, args: &[&str], folder: &Path, record: &mut String, tell: &impl Fn(Status)) -> Result<(), String> {
+    let program = if matches!(args[0], "download" | "repair") { paths.gog_install() } else { paths.gogdl() };
     let mut child = cli::python(paths, &program, args)
         .stdout(Stdio::null())
         .process_group(0)
@@ -202,7 +182,7 @@ elif args[0] in ('download', 'update'):
         }
         std::fs::write(root.join("build"), "1").unwrap();
         let paths = Paths { data: root.join("data"), tools: root.clone() };
-        (folder, paths, Job { store: Store::Gog, id: "7".into(), folder: root.join("games") })
+        (folder, paths, Job { store: Store::Gog, id: "7".into(), folder: root.join("games"), work: Work::Install })
     }
 
     async fn collect(paths: &Paths, job: &Job) -> Vec<Status> {
@@ -272,9 +252,9 @@ elif args[0] in ('download', 'update'):
     #[test]
     fn refuses_folders_outside_the_chosen_one() {
         let answer = |folder: &str| json!({ "folder_name": folder, "size": {}, "builds": { "items": [{ "build_id": "1", "branch": null }] } });
-        assert!(read_info(&answer("Game")).is_some());
+        assert!(info::read_info(&answer("Game"), None).is_some());
         for bad in ["", "..", "../x", "/etc"] {
-            assert!(read_info(&answer(bad)).is_none(), "{bad}");
+            assert!(info::read_info(&answer(bad), None).is_none(), "{bad}");
         }
     }
 

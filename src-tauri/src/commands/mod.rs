@@ -4,6 +4,7 @@ pub mod install;
 pub mod library;
 pub mod open;
 pub mod play;
+pub mod saves;
 pub mod shop;
 pub mod update;
 

@@ -1,5 +1,6 @@
 use super::{tell, updates, Answer, Update};
-use crate::downloads::{self, Cancel, Downloads, Job, Status};
+use crate::dlc::{self, Dlc};
+use crate::downloads::{self, Cancel, Downloads, Job, Status, Work};
 use crate::epic;
 use crate::gog;
 use crate::leftovers::{self, Leftovers};
@@ -9,6 +10,7 @@ use crate::runner::Sessions;
 use crate::settings;
 use crate::shortcuts::Shortcuts;
 use crate::stores::Store;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager, State};
 
@@ -18,8 +20,11 @@ pub fn active_downloads(downloads: State<Downloads>) -> Vec<Update<Status>> {
 }
 
 #[tauri::command]
-pub fn install_start(app: AppHandle, id: String, folder: PathBuf) -> Answer<()> {
+pub fn install_start(app: AppHandle, id: String, folder: PathBuf, work: Work) -> Answer<()> {
     check_id(&id)?;
+    if let Work::Dlc { add, remove } = &work {
+        add.iter().chain(remove).try_for_each(|dlc| check_id(dlc))?;
+    }
     if !folder.is_absolute() {
         return Err("Choose a full folder path.".into());
     }
@@ -27,15 +32,15 @@ pub fn install_start(app: AppHandle, id: String, folder: PathBuf) -> Answer<()> 
         return Err("Close the game before updating it.".into());
     }
     let store = Store::of(&app.state::<Paths>(), &id);
-    let first = app.state::<Downloads>().add(Job { store, id: id.clone(), folder })?;
+    let first = app.state::<Downloads>().add(Job { store, id: id.clone(), folder, work })?;
     tell(&app, "install://status", &id, Status::Queued);
     if first {
-        tauri::async_runtime::spawn(work(app));
+        tauri::async_runtime::spawn(run_all(app));
     }
     Ok(())
 }
 
-async fn work(app: AppHandle) {
+async fn run_all(app: AppHandle) {
     let list = app.state::<Downloads>();
     while let Some(job) = list.next() {
         downloads::run(&app.state::<Paths>(), &list, &job, |status| {
@@ -73,6 +78,17 @@ pub async fn install_leftovers(paths: State<'_, Paths>, id: String) -> Answer<Op
 pub async fn install_already_there(paths: State<'_, Paths>, id: String, folder: PathBuf) -> Answer<Option<Leftovers>> {
     check_id(&id)?;
     Ok(leftovers::already_there(&paths, Store::of(&paths, &id), &id, &folder))
+}
+
+#[tauri::command]
+pub async fn dlc_known(paths: State<'_, Paths>) -> Answer<BTreeMap<String, Vec<Dlc>>> {
+    Ok(dlc::known(&paths))
+}
+
+#[tauri::command]
+pub async fn dlc_refresh(paths: State<'_, Paths>, id: String) -> Answer<Vec<Dlc>> {
+    check_id(&id)?;
+    dlc::refresh(&paths, &id).await
 }
 
 #[tauri::command]

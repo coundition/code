@@ -35,7 +35,7 @@ const scope = ref<Scope>('all')
 const filters = ref<Filter[]>([])
 const search = ref('')
 const selectedId = ref(localStorage.getItem('selected'))
-const dialog = ref<'choose' | 'install' | 'uninstall' | 'about' | 'settings' | 'rockstar' | null>(null)
+const dialog = ref<'choose' | 'install' | 'uninstall' | 'about' | 'settings' | 'rockstar' | 'dlc' | null>(null)
 const startingId = ref('')
 
 watch(place, () => {

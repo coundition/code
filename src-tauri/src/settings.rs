@@ -13,6 +13,8 @@ pub struct Settings {
     pub minimize_while_playing: bool,
     pub keep_running: bool,
     pub start_page: String,
+    pub cloud_saves: bool,
+    pub back_up_saves: bool,
 }
 
 impl Default for Settings {
@@ -26,6 +28,8 @@ impl Default for Settings {
             minimize_while_playing: false,
             keep_running: true,
             start_page: "all".into(),
+            cloud_saves: true,
+            back_up_saves: true,
         }
     }
 }

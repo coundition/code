@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import type { About, Area, Connectable, Disk, DownloadUpdate, Game, InstallSize, Leftovers, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, Reports, Section, ShopUpdate, TrayGame, UpdateKind, UpdateProgress, Usage } from '../types/game'
+import type { About, Area, Backup, Connectable, Disk, Dlc, DownloadUpdate, Game, InstallSize, Leftovers, Obstacle, Offer, Personal, SessionUpdate, Settings, SignInUpdate, PlayTools, Reports, SavesUpdate, Section, ShopUpdate, TrayGame, UpdateKind, UpdateProgress, Usage, Work } from '../types/game'
 
 export const backend = {
   accounts: () => invoke<Partial<Record<Connectable, string>>>('accounts'),
@@ -27,7 +27,14 @@ export const backend = {
   openProjectPage: (page: 'home' | 'issue' | 'changelog') => invoke<void>('open_project_page', { page }),
   systemDetails: () => invoke<string>('system_details'),
   diskSpace: (folder: string) => invoke<Disk | null>('disk_space', { folder }),
-  install: (id: string, folder: string) => invoke<void>('install_start', { id, folder }),
+  install: (id: string, folder: string, work: Work) => invoke<void>('install_start', { id, folder, work }),
+  knownDlc: () => invoke<Record<string, Dlc[]>>('dlc_known'),
+  refreshDlc: (id: string) => invoke<Dlc[]>('dlc_refresh', { id }),
+  backups: (id: string) => invoke<Backup[]>('saves_backups', { id }),
+  backUp: (id: string) => invoke<boolean>('saves_back_up', { id }),
+  restore: (id: string, name: string) => invoke<void>('saves_restore', { id, name }),
+  settleSaves: (id: string, keep: 'computer' | 'cloud') => invoke<void>('saves_settle', { id, keep }),
+  openBackups: (id: string) => invoke<void>('saves_open', { id }),
   cancelInstall: (id: string, remove: boolean) => invoke<void>('install_cancel', { id, delete: remove }),
   leftovers: (id: string) => invoke<Leftovers | null>('install_leftovers', { id }),
   gamesOnDisk: () => invoke<string[]>('games_on_disk'),
@@ -70,6 +77,9 @@ export const onDownload = (run: (update: DownloadUpdate) => void) =>
 
 export const onSession = (run: (update: SessionUpdate) => void) =>
   listen<SessionUpdate>('game://session', (event) => run(event.payload))
+
+export const onSaves = (run: (update: SavesUpdate) => void) =>
+  listen<SavesUpdate>('game://saves', (event) => run(event.payload))
 
 export const onObstacle = (run: (obstacle: Obstacle) => void) =>
   listen<Obstacle>('app://obstacle', (event) => run(event.payload))

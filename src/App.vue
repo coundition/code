@@ -28,6 +28,7 @@ import { useNotice } from './composables/useNotice'
 import { usePersonal } from './composables/usePersonal'
 import { usePlace } from './composables/usePlace'
 import { useQuit } from './composables/useQuit'
+import { useSaves } from './composables/useSaves'
 import { useSessions } from './composables/useSessions'
 import { useSettings } from './composables/useSettings'
 import { useSetup } from './composables/useSetup'
@@ -57,7 +58,7 @@ onMounted(async () => {
   try {
     await Promise.all([load(), usePersonal().load()])
     scope.value = settings.value!.start_page
-    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useQuit().start(), useTray().start(), useShop().start()])))
+    stops.push(...(await Promise.all([useDownloads().start(), useSessions().start(), useSaves().start(), useQuit().start(), useTray().start(), useShop().start()])))
     stops.push(await useLaunch().start())
     await start()
     stops.push(useAutoUpdate().start())

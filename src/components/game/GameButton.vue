@@ -4,8 +4,8 @@ import { Download, Pause, Play, Square } from '@lucide/vue'
 import { useDownloads } from '../../composables/useDownloads'
 import { useGameActions } from '../../composables/useGameActions'
 import { useNetwork } from '../../composables/useNetwork'
-import { useSessions } from '../../composables/useSessions'
-import { waitingFor } from '../../composables/useStatus'
+import { isBusy, useSessions } from '../../composables/useSessions'
+import { statusOf, waitingFor } from '../../composables/useStatus'
 import { useView } from '../../composables/useView'
 import type { Game } from '../../types/game'
 import BaseButton from '../ui/BaseButton.vue'
@@ -34,7 +34,7 @@ const action = computed<Action>(() => {
   const session = sessions.value[game.id]
   const download = downloads.value[game.id]
   const waiting = waitingFor(game)
-  if (session === 'starting') return busy('Starting')
+  if (isBusy(session)) return busy(statusOf(game))
   if (session) return { label: 'Stop', icon: Square, run: () => stop(game.id) }
   if (waiting) return busy(waiting)
   if (download?.state === 'paused') return { label: 'Resume', icon: Play, look: 'main', download: true, run: () => resume(game.id) }

@@ -4,7 +4,7 @@ use crate::stores::Store;
 use crate::{epic, gog, leftovers};
 use nix::sys::signal::{killpg, Signal};
 use nix::unistd::Pid;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -14,6 +14,15 @@ pub struct Job {
     pub store: Store,
     pub id: String,
     pub folder: PathBuf,
+    pub work: Work,
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Work {
+    Install,
+    Repair,
+    Dlc { add: Vec<String>, remove: Vec<String> },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -169,7 +178,7 @@ mod tests {
         std::fs::write(root.join("legendary"), script).unwrap();
         std::fs::write(root.join("epic_install.py"), script).unwrap();
         let paths = Paths { data: root.clone(), tools: root.clone() };
-        (folder, paths, Job { store: Store::Epic, id: "Game".into(), folder: root.join("games") })
+        (folder, paths, Job { store: Store::Epic, id: "Game".into(), folder: root.join("games"), work: Work::Install })
     }
 
     async fn collect(paths: &Paths, downloads: &Downloads, job: &Job) -> Vec<Status> {
