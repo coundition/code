@@ -6,16 +6,14 @@ body:
     id: need
     attributes:
       label: What are you trying to do?
-      description: Describe the situation you run into and how you get around it today.
+      description: Tell us about the last time you ran into this, and how you got around it.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: What should Coundition do?
-      description: A rough idea is enough. A sketch or a screenshot helps if it's about the interface.
-    validations:
-      required: true
+      description: Leave this empty if you only know the problem. For the interface, a rough sketch says more than a long text.
   - type: checkboxes
     id: help
     attributes:

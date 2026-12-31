@@ -1,0 +1,54 @@
+name: Trouble with a game
+description: A game won't install or start, or it runs badly.
+labels: [bug]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Which game?
+    validations:
+      required: true
+  - type: dropdown
+    id: moment
+    attributes:
+      label: Where does it get stuck?
+      options:
+        - It won't install or update
+        - It won't start
+        - It starts, then closes or freezes
+        - It runs, but something is off (picture, sound, controller, speed)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you see?
+      description: |
+        Copy any error word for word, or drag in a screenshot. If the game used to work, tell us what changed since then.
+        Got a theory about the cause, your own or from an AI? Put it last and say that it's a guess.
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: Your system
+      description: In Coundition, open Settings > About, press Copy next to "Your system", and paste it here.
+      placeholder: |
+        Coundition 26.1229.3
+        Fedora Linux 45, GNOME, Wayland, kernel 7.3.10
+    validations:
+      required: true
+  - type: input
+    id: graphics
+    attributes:
+      label: Graphics card
+      description: Skip this if the game won't install. Otherwise, your desktop's settings usually name the card on their About page.
+  - type: upload
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Make the problem happen once more. Then press Open next to "Data folder" in Coundition's settings, go into `logs`, and drag in the newest file.
+        Everyone can read it here, so take out login codes and tokens first. Never attach anything from the `epic` or `gog` folders, because they hold your sign-in.
+    validations:
+      accept: ".log,.txt"

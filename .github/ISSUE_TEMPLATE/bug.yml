@@ -1,31 +1,39 @@
-name: Something is broken
-description: A game won't install or start, or the app does something wrong.
+name: Problem with Coundition itself
+description: The window, sign-in, downloads list, settings, or an update of the app does something wrong.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: Is it about one game that won't install, start, or run well? Use [the game form](https://github.com/coundition/code/issues/new?template=game.yml). It asks for the right log.
   - type: textarea
     id: problem
     attributes:
       label: What went wrong?
-      description: Tell us what you did, what you expected, and what you got. If the app showed an error, copy its exact text.
+      description: |
+        Say what you expected and what you got. Copy any error word for word, or drag in a screenshot.
+        Got a theory about the cause, your own or from an AI? Put it last and say that it's a guess.
     validations:
       required: true
-  - type: input
-    id: game
+  - type: textarea
+    id: steps
     attributes:
-      label: Game
-      description: Leave this empty if it has nothing to do with one game.
+      label: How can we make it happen?
+      description: List your clicks, starting from opening Coundition. If it happened only once, tell us what you were doing at the time.
+    validations:
+      required: true
   - type: textarea
     id: system
     attributes:
       label: Your system
-      description: In Coundition, open Settings > Updates and press Copy next to "Your system". If the app won't open, write down your distro and the Coundition version. Add your graphics card if a game won't start or looks wrong.
+      description: Open Settings > About, press Copy next to "Your system", and paste it here. If Coundition won't open, write down its version and your distro.
+      placeholder: |
+        Coundition 26.1229.3
+        Fedora Linux 45, GNOME, Wayland, kernel 7.3.10
     validations:
       required: true
   - type: textarea
-    id: log
+    id: terminal
     attributes:
-      label: Log
-      description: |
-        Right-click the game and choose Open log. For a failed download, use the file ending in `-download.log` in `~/.local/share/coundition/logs`.
-        Read it through first and take out login codes and tokens.
+      label: Terminal output
+      description: Only needed if Coundition won't open or closes by itself. Run `coundition` (or the AppImage) in a terminal and paste what it prints, without login codes and tokens.
       render: text
