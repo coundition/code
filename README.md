@@ -6,6 +6,12 @@ Coundition is a desktop launcher for Linux that puts your Epic Games and GOG lib
 
 The interface is Vue 3 and TypeScript. The backend is Rust, and [Tauri 2](https://v2.tauri.app) holds the two together.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/pictures/code-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/pictures/code-dark.svg">
+  <img src=".github/pictures/code-dark.svg" width="1000" alt="The Coundition window with the file behind each part written next to it. SideBar.vue is on the left, TopBar.vue and LibraryPage.vue in the middle, GameDetail.vue on the right. Rust fills in the rest: epic/ and gog/ for the stores, downloads.rs for the queue, runner.rs for Play, protondb.rs, history.rs for play time, and about.rs for genres.">
+</picture>
+
 ## Install it
 
 Get the newest version from the [releases page](https://github.com/coundition/code/releases/latest). It runs on 64-bit Intel and AMD computers and needs Python 3.
@@ -61,7 +67,23 @@ Coundition leaves most of the store work to other programs: [legendary](https://
 
 The window calls Rust through the commands in `src-tauri/src/commands/`. Rust answers with events: `store://sign-in`, `install://status`, and `game://session`. On the interface side, all of that goes through `src/lib/backend.ts`.
 
+**Install** goes through these files:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/pictures/install-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/pictures/install-dark.svg">
+  <img src=".github/pictures/install-dark.svg" width="1000" alt="InstallDialog.vue calls useDownloads.ts, which calls backend.ts. That sends install_start to commands/install.rs. The job waits in downloads.rs until epic/install.rs or gog/install.rs starts a Python process: epic_servers.py and epic_install.py for Epic, gog_install.py for GOG. progress.rs reads their stderr, and commands/install.rs sends the result back as install://status.">
+</picture>
+
 Epic downloads get some extra code. legendary can wait forever on a server that has gone silent, so we replace its download worker with our own. It moves to the next server after five seconds without data. Before a download over 200 MB, Coundition also times each of Epic's servers for about a second and starts with the fastest.
+
+**Play** moves through the states of `game://session`. The syncing steps depend on two settings, cloud saves and save backups:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/pictures/play-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/pictures/play-dark.svg">
+  <img src=".github/pictures/play-dark.svg" width="1000" alt="A timeline of the states: starting, syncing, starting, preparing, running, syncing, stopped. Each one says which file does the work.">
+</picture>
 
 ### Where things are
 
@@ -118,3 +140,5 @@ Security problems go through the private form in [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Small fixes can go straight to a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run first. The programs we ship and their licences are in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+The games in the first picture are a sample library. Their art belongs to the studios on the [credits page](https://coundition.net/credits).
