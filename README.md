@@ -1,4 +1,4 @@
-# ![](.github/pictures/logo.svg) Coundition
+<h1><img src=".github/pictures/logo.svg" align="absmiddle" alt=""> Coundition</h1>
 
 [![check-app](https://github.com/coundition/code/actions/workflows/check-app.yml/badge.svg)](https://github.com/coundition/code/actions/workflows/check-app.yml)
 
