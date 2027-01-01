@@ -1,7 +1,10 @@
 use crate::commands::open::xdg_open;
 use crate::paths::Paths;
+use crate::shop_address::{address, belongs, section};
+pub use crate::shop_address::Section;
 use crate::shop_entrance::{self, Entrance};
 use crate::stores::Store;
+use glib::object::ObjectExt;
 use serde::{Deserialize, Serialize};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::PathBuf;
@@ -24,16 +27,6 @@ addEventListener('click', (event) => {
 })
 "#;
 
-#[derive(Clone, Copy, Debug, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Section {
-    Store,
-    Wishlist,
-    Free,
-    Dreamlist,
-    Account,
-}
-
 #[derive(Clone, Copy, Deserialize)]
 pub struct Area {
     x: f64,
@@ -55,6 +48,7 @@ pub enum Step {
 enum News {
     Loading { host: String },
     Loaded { host: String },
+    Moved { section: Section },
     Library,
     Download,
 }
@@ -75,21 +69,6 @@ impl From<Area> for Rect {
     }
 }
 
-fn address(store: Store, section: Section) -> Option<&'static str> {
-    match (store, section) {
-        (Store::Epic, Section::Store) => Some("https://store.epicgames.com/"),
-        (Store::Epic, Section::Wishlist) => Some("https://store.epicgames.com/wishlist"),
-        (Store::Epic, Section::Free) => Some("https://store.epicgames.com/free-games"),
-        (Store::Epic, Section::Account) => Some("https://www.epicgames.com/account/personal"),
-        (Store::Epic, Section::Dreamlist) => None,
-        (Store::Gog, Section::Store) => Some("https://www.gog.com/"),
-        (Store::Gog, Section::Wishlist) => Some("https://www.gog.com/account/wishlist"),
-        (Store::Gog, Section::Dreamlist) => Some("https://www.gog.com/dreamlist"),
-        (Store::Gog, Section::Account) => Some("https://www.gog.com/account"),
-        (Store::Gog, Section::Free) => None,
-    }
-}
-
 fn label(store: Store) -> String {
     format!("{}-shop", store.id())
 }
@@ -102,14 +81,6 @@ pub fn folder(paths: &Paths, store: Store) -> std::io::Result<PathBuf> {
 
 fn find(app: &AppHandle, store: Store) -> Option<Webview> {
     app.get_webview(&label(store))
-}
-
-fn belongs(store: Store, url: &Url) -> bool {
-    let home = match store {
-        Store::Epic => "epicgames.com",
-        Store::Gog => "gog.com",
-    };
-    url.scheme() == "https" && url.host_str().is_some_and(|host| host == home || host.ends_with(&format!(".{home}")))
 }
 
 fn new_tab(url: &Url) -> Option<Url> {
@@ -195,12 +166,24 @@ fn add(app: &AppHandle, store: Store, url: Url, area: Area, focused: bool) -> ta
         });
     let Rect { position, size } = area.into();
     let host = url.host_str().unwrap_or_default().to_string();
-    window.add_child(page, position, size)?;
+    follow(app, store, &window.add_child(page, position, size)?)?;
     if enters {
         tell(app, store, News::Loading { host });
         shop_entrance::enter(app, store, label(store), url);
     }
     Ok(())
+}
+
+fn follow(app: &AppHandle, store: Store, webview: &Webview) -> tauri::Result<()> {
+    let app = app.clone();
+    webview.with_webview(move |page| {
+        page.inner().connect_notify_local(Some("uri"), move |page, _| {
+            let url = page.property::<Option<String>>("uri").and_then(|url| url.parse().ok());
+            if let Some(section) = url.and_then(|url| section(store, &url)) {
+                tell(&app, store, News::Moved { section });
+            }
+        });
+    })
 }
 
 pub fn resize(app: &AppHandle, store: Store, area: Area) -> tauri::Result<()> {
@@ -249,24 +232,6 @@ pub fn forget(app: &AppHandle, store: Store) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn every_address_belongs_to_its_store() {
-        for store in Store::ALL {
-            for section in [Section::Store, Section::Wishlist, Section::Free, Section::Dreamlist, Section::Account] {
-                if let Some(address) = address(store, section) {
-                    assert!(belongs(store, &address.parse().unwrap()), "{address}");
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn other_sites_do_not_belong_to_a_store() {
-        for address in ["https://notgog.com/", "https://gog.com.example.org/", "http://www.gog.com/", "https://www.epicgames.com/"] {
-            assert!(!belongs(Store::Gog, &address.parse().unwrap()), "{address}");
-        }
-    }
 
     #[test]
     fn only_web_links_open_from_a_new_tab_link() {

@@ -11,7 +11,7 @@ export interface Area {
   height: number
 }
 
-export type ShopUpdate = { store: Connectable } & ({ event: 'loading' | 'loaded'; host: string } | { event: 'library' } | { event: 'download' })
+export type ShopUpdate = { store: Connectable } & ({ event: 'loading' | 'loaded'; host: string } | { event: 'moved'; section: Section } | { event: 'library' } | { event: 'download' })
 
 export interface Installed {
   folder: string

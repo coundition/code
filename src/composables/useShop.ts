@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { backend, onShop } from '../lib/backend'
 import { shopAt } from '../lib/shops'
 import { connectable } from '../lib/stores'
-import type { Area, Connectable } from '../types/game'
+import type { Area, Connectable, Section } from '../types/game'
 import { useAccounts } from './useAccounts'
 import { useDialogs } from './useDialogs'
 import { useLibrary } from './useLibrary'
@@ -68,6 +68,14 @@ function openInBrowser() {
   if (shop.value) backend.openShopInBrowser(shop.value.store).catch(fail)
 }
 
+function follow(store: Connectable, section: Section) {
+  const before = shownPlace[store]
+  if (!before) return
+  const now: Place = `${store}:${section}`
+  shownPlace[store] = now
+  if (place.value === before) place.value = now
+}
+
 function leave(store: Connectable) {
   delete shownPlace[store]
   delete pages.value[store]
@@ -93,6 +101,7 @@ async function start() {
   })
   return onShop((update) => {
     if (update.event === 'library') place.value = update.store
+    else if (update.event === 'moved') follow(update.store, update.section)
     else if (update.event === 'download') say("Store pages can't download files here. Install your games from the Library.")
     else {
       pages.value[update.store] = { host: update.host, loading: update.event === 'loading' }

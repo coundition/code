@@ -25,6 +25,7 @@ mod runner;
 mod saves;
 mod settings;
 mod shop;
+mod shop_address;
 mod shop_entrance;
 mod shortcuts;
 mod sign_in;
