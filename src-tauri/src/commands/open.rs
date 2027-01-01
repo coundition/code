@@ -73,7 +73,7 @@ pub fn open_project_page(page: ProjectPage) -> Answer<()> {
     xdg_open(match page {
         ProjectPage::Home => PROJECT.into(),
         ProjectPage::Issue => format!("{PROJECT}/issues/new?template=bug.yml"),
-        ProjectPage::Changelog => addresses::site("changelog"),
+        ProjectPage::Changelog => addresses::site(concat!("changelog#", env!("CARGO_PKG_VERSION"))),
     })
 }
 
