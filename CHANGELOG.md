@@ -1,3 +1,13 @@
+## 27.101.1 - 2027-01-01
+
+### Changed
+
+- Changelog in Settings > About opens the notes of the version you have installed.
+
+### Fixed
+
+- Fixed issue with the Epic and GOG store pages where the Store tab stayed marked after opening the account or wishlist from the website's own menu.
+
 ## 26.1231.1 - 2026-12-31
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "coundition"
-version = "26.1231.1"
+version = "27.101.1"
 description = "Coundition, one launcher for every game store"
 edition = "2021"
 license-file = "../LICENSE"
