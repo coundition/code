@@ -19,7 +19,7 @@ const { version, kind, phase, offer, percent, checked, open, check } = useUpdate
 const system = ref('')
 
 const status = computed(() => {
-  if (!kind.value) return "You built this copy yourself, so it doesn't update on its own."
+  if (!kind.value) return "This copy doesn't update on its own. Update it the way you installed it."
   if (phase.value === 'downloading') return `Downloading ${offer.value!.version}, ${Math.floor(percent.value)}%`
   if (phase.value === 'failed') return `Couldn't download ${offer.value!.version}.`
   if (phase.value === 'ready' || phase.value === 'installing') return `${offer.value!.version} is ready to install.`

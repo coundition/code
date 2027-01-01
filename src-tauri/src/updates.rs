@@ -1,6 +1,7 @@
 use crate::addresses;
 use crate::system;
 use serde::Serialize;
+use std::path::Path;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -50,7 +51,7 @@ pub fn kind() -> Option<Kind> {
     }
     match bundle_type() {
         Some(BundleType::AppImage) => std::env::var_os("APPIMAGE").map(|_| Kind::AppImage),
-        found => is_package(found).then_some(Kind::Package),
+        found => (is_package(found) && Path::new(HELPER).exists()).then_some(Kind::Package),
     }
 }
 
